@@ -4,7 +4,7 @@
 
 ## 1. Conventions
 
-- **Sprint length:** 2 weeks (10 working days). Sprint IDs run `SP00` to `SP07`.
+- **Sprint length:** 14 days (weekends included). Sprint IDs run `SP00` to `SP07`.
 - **Scope of this plan:** Repository work only. Reports, presentations, demo videos and other documents are produced outside GitHub and have no task or branch here.
 - **Task ID:** `T###`. IDs are permanent and never reused, so the numbering may skip. Dependencies refer to these IDs.
 - **Owner:** Placeholder members `A`, `B`, `C`, `D`, to be replaced with real names.
@@ -22,21 +22,20 @@
 
 | Sprint ID | Name | Dates | Short description |
 |---|---|---|---|
-| SP00 | Setup | 19 Nov – 22 Nov 2026 | Repository, CI, API smoke tests, draft contracts, app scaffold |
-| SP01 | Walking Skeleton | 23 Nov – 4 Dec 2026 | UI demo on mock data, frozen contracts, pipeline interface, backend base, dataset started |
-| SP02 | Router v1 and First Lanes | 7 Dec – 18 Dec 2026 | Router with uncertainty path; text, equation and product lanes wired end to end |
-| SP03 | All Five Domains and Grounded Chat | 21 Dec 2026 – 1 Jan 2027 | Food and flora/fauna lanes, conversation layer, router baseline (reduced capacity) |
-| SP04 | Extended Features I | 4 Jan – 15 Jan 2027 | On-device model, cascade, multilingual, document scanning, comparison, search, speech, export |
-| SP05 | Extended Features II | 18 Jan – 29 Jan 2027 | Video, multi-image, multi-label routing, offline mode, privacy scrubbing |
-| SP06 | Integration and Evaluation | 1 Feb – 12 Feb 2027 | Final evaluation, integration tests, release candidate, **feature freeze 12 Feb** |
-| SP07 | Hardening and Release | 15 Feb – 26 Feb 2027 | Bug fixes only, v1.0 release, repository finalisation |
-| Buffer | Contingency | 27 Feb – 28 Feb 2027 | Reserved for slippage only |
+| SP00 | Setup | 19 Nov – 23 Nov 2026 | Repository, CI, API smoke tests, draft contracts, app scaffold |
+| SP01 | Walking Skeleton | 24 Nov – 7 Dec 2026 | UI demo on mock data, frozen contracts, pipeline interface, backend base, dataset started |
+| SP02 | Router v1 and First Lanes | 8 Dec – 21 Dec 2026 | Router with uncertainty path; text, equation and product lanes wired end to end |
+| SP03 | All Five Domains and Grounded Chat | 22 Dec 2026 – 4 Jan 2027 | Food and flora/fauna lanes, conversation layer, router baseline (reduced capacity) |
+| SP04 | Extended Features I | 5 Jan – 18 Jan 2027 | On-device model, cascade, multilingual, document scanning, comparison, search, speech, export |
+| SP05 | Extended Features II | 19 Jan – 1 Feb 2027 | Video, multi-image, multi-label routing, offline mode, privacy scrubbing |
+| SP06 | Integration and Evaluation | 2 Feb – 15 Feb 2027 | Final evaluation, integration tests, release candidate, **feature freeze 15 Feb** |
+| SP07 | Hardening and Release | 16 Feb – 28 Feb 2027 | Bug fixes only, v1.0 release, repository finalisation |
 
 ---
 
 ## 3. Sprint Details
 
-### SP00: Setup (19 Nov – 22 Nov 2026)
+### SP00: Setup (19 Nov – 23 Nov 2026)
 
 **Goal:** Repository, CI, API smoke tests, draft contracts and the app scaffold are ready.
 
@@ -55,7 +54,7 @@
 
 ---
 
-### SP01: Walking Skeleton (23 Nov – 4 Dec 2026)
+### SP01: Walking Skeleton (24 Nov – 7 Dec 2026)
 
 **Goal:** UI demo running on mock data from the first day of the sprint, frozen contracts, backend base and dataset work started. The UI is wired to the backend in later sprints.
 
@@ -85,7 +84,7 @@
 
 ---
 
-### SP02: Router v1 and First Lanes (7 Dec – 18 Dec 2026)
+### SP02: Router v1 and First Lanes (8 Dec – 21 Dec 2026)
 
 **Goal:** Router v1 with an uncertainty path; text, equation and product lanes working end to end, with the UI wired to live data.
 
@@ -112,7 +111,7 @@
 
 ---
 
-### SP03: All Five Domains and Grounded Chat (21 Dec 2026 – 1 Jan 2027)
+### SP03: All Five Domains and Grounded Chat (22 Dec 2026 – 4 Jan 2027)
 
 **Goal:** All five domains live, grounded conversation v1, router baseline measured. Plan for about 70% capacity.
 
@@ -138,7 +137,7 @@
 
 ---
 
-### SP04: Extended Features I (4 Jan – 15 Jan 2027)
+### SP04: Extended Features I (5 Jan – 18 Jan 2027)
 
 **Goal:** On-device model, cascade design, multilingual text, scanning, comparison, search, speech and export.
 
@@ -165,7 +164,7 @@
 
 ---
 
-### SP05: Extended Features II (18 Jan – 29 Jan 2027)
+### SP05: Extended Features II (19 Jan – 1 Feb 2027)
 
 **Goal:** Video, multi-image, multi-label routing, cascade integration, offline mode and privacy scrubbing.
 
@@ -191,9 +190,9 @@
 
 ---
 
-### SP06: Integration and Evaluation (1 Feb – 12 Feb 2027)
+### SP06: Integration and Evaluation (2 Feb – 15 Feb 2027)
 
-**Goal:** Final evaluation, all features merged, release candidate. **Feature freeze on 12 Feb.** Merge everything to `develop` by 10 Feb.
+**Goal:** Final evaluation, all features merged, release candidate. **Feature freeze on 15 Feb.** Merge everything to `develop` before the freeze.
 
 | Task ID | Task | Description | Owner | Branch | Depends on |
 |---|---|---|---|---|---|
@@ -215,7 +214,7 @@
 
 ---
 
-### SP07: Hardening and Release (15 Feb – 26 Feb 2027)
+### SP07: Hardening and Release (16 Feb – 28 Feb 2027)
 
 **Goal:** Bug fixes only, no new features. Release v1.0 and finalise the repository.
 

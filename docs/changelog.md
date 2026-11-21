@@ -25,6 +25,13 @@ also delivered with the APK [SRS §2.6 Release notes].
   title — no YAML frontmatter and no metadata tables in any document. Ownership, status and version
   are tracked centrally in docs/README.md instead.
 
+### Changed
+- Sprint calendar revised to 14-day sprints (SP00 ends 23 Nov 2026; SP06 feature freeze moved to
+  15 Feb 2027; the separate buffer row is merged into SP07, which now runs to the 28 Feb 2027
+  completion target) — updated in the sprint plan and sprint files.
+- docs/task.md restructured to the full task-plan board: Status (Blocked / Ready / Review / Done),
+  Sprint, Days and Primary-area columns per NexLens_Task_Plan.md.
+
 ### Unreleased (code)
 - Application, backend and ML code: not started — Flutter scaffold is task T007 (SP01), proxy T018
   (SP01) [Sprint Plan §3].

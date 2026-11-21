@@ -4,7 +4,7 @@ Extracted verbatim from the sprint plan of record
 ([../NexLens_Sprint_Plan.md](../NexLens_Sprint_Plan.md) §3); that file governs if they diverge.
 Task-dependency diagram: [../../diagrams/sp06.svg](../../diagrams/sp06.svg).
 
-**Goal:** Final evaluation, all features merged, release candidate. **Feature freeze on 12 Feb.** Merge everything to `develop` by 10 Feb.
+**Goal:** Final evaluation, all features merged, release candidate. **Feature freeze on 15 Feb.** Merge everything to `develop` before the freeze.
 
 | Task ID | Task | Description | Owner | Branch | Depends on |
 |---|---|---|---|---|---|
