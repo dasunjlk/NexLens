@@ -1,15 +1,5 @@
 # Changelog
 
-| | |
-|---|---|
-| **Document** | Changelog |
-| **Owner** | Team Leader |
-| **Status** | Draft |
-| **Version** | 0.1 |
-| **Last updated** | 2026-11-21 |
-| **Related** | task.md, project-management/NexLens_Sprint_Plan.md |
-
-
 App releases are tagged `v<sprint>` at sprint end [Sprint Plan §1]; release notes per release are
 also delivered with the APK [SRS §2.6 Release notes].
 
@@ -30,9 +20,9 @@ also delivered with the APK [SRS §2.6 Release notes].
 - Sprint task-dependency diagrams SP00–SP07 in `docs/diagrams/` (SVG, per the diagram-design skill).
 
 ### Changed
-- Documentation header format: a visible metadata table (Document, Owner, Status, Version,
-  Last updated, Related) directly under each title — matching the team's sprint-plan / SRS house
-  style — replacing YAML frontmatter (which GitHub renders as an unfamiliar key-value table).
+- Documentation header convention (team decision, 2026-11-21): documents open directly with their
+  title — no YAML frontmatter and no metadata tables in any document. Ownership, status and version
+  are tracked centrally in docs/README.md instead.
 
 ### Unreleased (code)
 - Application, backend and ML code: not started — Flutter scaffold is task T007 (SP01), proxy T018

@@ -1,15 +1,5 @@
 # Evidence
 
-| | |
-|---|---|
-| **Document** | Evidence |
-| **Owner** | QA Lead |
-| **Status** | Draft |
-| **Version** | 0.1 |
-| **Last updated** | 2026-11-21 |
-| **Related** | ../testing.md, ../ml.md |
-
-
 Evaluation results, test reports and demo captures that back the claims made in the docs.
 
 ## What goes in here

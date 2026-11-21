@@ -1,10 +1,3 @@
----
-name: Bug report
-about: Something in NexLens does not work as specified
-title: "fix(scope): <short summary>"
-labels: ["bug"]
----
-
 ## Summary
 What is broken, in one or two lines.
 

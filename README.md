@@ -1,15 +1,5 @@
 # NexLens
 
-| | |
-|---|---|
-| **Document** | NexLens Repository README |
-| **Owner** | Team Leader |
-| **Status** | Draft |
-| **Version** | 0.1 |
-| **Last updated** | 2026-11-21 |
-| **Related** | AGENTS.md, docs/README.md, docs/setup.md, docs/git-workflow.md |
-
-
 NexLens (Team Cyclops) is a context-aware visual recognition assistant for Android: the user
 captures an image, the system infers the recognition domain automatically — Text, Packaged Product,
 Prepared Food, Flora & Fauna, or Equation — returns a structured result for that domain, and answers

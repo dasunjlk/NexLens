@@ -1,15 +1,5 @@
 # Specifications
 
-| | |
-|---|---|
-| **Document** | Specifications Index |
-| **Owner** | Team Leader |
-| **Status** | Draft |
-| **Version** | 0.1 |
-| **Last updated** | 2026-11-21 |
-| **Related** | ../README.md, ../product.md, labelling-protocol.md, interface-contracts.md |
-
-
 Approved source documents. The PDFs are the authoritative baseline [AGENTS.md — sources of truth];
 condensed working views live in [../product.md](../product.md), [../design.md](../design.md) and
 [../ml.md](../ml.md).

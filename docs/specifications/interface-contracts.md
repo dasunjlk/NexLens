@@ -1,15 +1,5 @@
 # Interface Contracts (I1–I7)
 
-| | |
-|---|---|
-| **Document** | Interface Contracts (I1–I7) |
-| **Owner** | System Architect |
-| **Status** | Draft |
-| **Version** | 0.1 |
-| **Last updated** | 2026-11-21 |
-| **Related** | ../design.md, ../api.md |
-
-
 SRS IR-42 requires the data contract for I1–I7 to specify field names, data formats and confidence
 values, agreed between the owners of both sides [SRS IR-42]; exact field-level contracts are open
 item OI-13 [HLD App. B]. This file tracks that agreement. The interface topology below is fixed by

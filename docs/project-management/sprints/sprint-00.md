@@ -1,15 +1,5 @@
 # Sprint SP00: Setup
 
-| | |
-|---|---|
-| **Document** | Sprint SP00 — Setup |
-| **Owner** | Team Leader |
-| **Status** | Draft |
-| **Version** | 0.1 |
-| **Last updated** | 2026-11-21 |
-| **Related** | ../NexLens_Sprint_Plan.md, ../../diagrams/sp00.svg |
-
-
 Extracted verbatim from the sprint plan of record
 ([../NexLens_Sprint_Plan.md](../NexLens_Sprint_Plan.md) §3); that file governs if they diverge.
 Task-dependency diagram: [../../diagrams/sp00.svg](../../diagrams/sp00.svg).

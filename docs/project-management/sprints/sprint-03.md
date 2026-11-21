@@ -1,15 +1,5 @@
 # Sprint SP03: All Five Domains and Grounded Chat
 
-| | |
-|---|---|
-| **Document** | Sprint SP03 — All Five Domains and Grounded Chat |
-| **Owner** | Team Leader |
-| **Status** | Draft |
-| **Version** | 0.1 |
-| **Last updated** | 2026-11-21 |
-| **Related** | ../NexLens_Sprint_Plan.md, ../../diagrams/sp03.svg |
-
-
 Extracted verbatim from the sprint plan of record
 ([../NexLens_Sprint_Plan.md](../NexLens_Sprint_Plan.md) §3); that file governs if they diverge.
 Task-dependency diagram: [../../diagrams/sp03.svg](../../diagrams/sp03.svg).

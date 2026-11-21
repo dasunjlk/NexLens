@@ -1,15 +1,5 @@
 # Security and Privacy
 
-| | |
-|---|---|
-| **Document** | Security and Privacy |
-| **Owner** | Security Lead |
-| **Status** | Draft |
-| **Version** | 0.1 |
-| **Last updated** | 2026-11-21 |
-| **Related** | design.md, api.md, testing.md, specifications/hld-nexlens-v1.0.pdf |
-
-
 Derived from HLD §7 (Security and Privacy Design), SRS §5.3 (Security Requirements), §2.5.1 (Data
 Locality & Privacy), §5.2 (Safety) and AI/ML §10.
 

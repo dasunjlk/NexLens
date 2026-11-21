@@ -1,15 +1,5 @@
 # Retrospective — SP<NN> (<dates>)
 
-| | |
-|---|---|
-| **Document** | Retrospective Template |
-| **Owner** | Team Leader |
-| **Status** | Draft |
-| **Version** | 0.1 |
-| **Last updated** | 2026-11-21 |
-| **Related** | ../NexLens_Sprint_Plan.md |
-
-
 Participants: 
 
 ## 1. Sprint results vs goal

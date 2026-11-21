@@ -1,15 +1,5 @@
 # Learning
 
-| | |
-|---|---|
-| **Document** | Learning |
-| **Owner** | All members |
-| **Status** | Draft |
-| **Version** | 0.1 |
-| **Last updated** | 2026-11-21 |
-| **Related** | ../README.md |
-
-
 Study cards and research notes the team produces while getting up to speed.
 
 ## What goes in here

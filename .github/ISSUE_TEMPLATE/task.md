@@ -1,10 +1,3 @@
----
-name: Task
-about: A sprint task or piece of work (use the task ID from the sprint plan)
-title: "Task T<NNN>: <short name>"
-labels: ["task"]
----
-
 ## Task
 - **Task ID:** T<NNN> (from [docs/project-management/NexLens_Sprint_Plan.md](../docs/project-management/NexLens_Sprint_Plan.md))
 - **Sprint:** SP<NN>

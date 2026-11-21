@@ -1,15 +1,5 @@
 # Sprint SP04: Extended Features I
 
-| | |
-|---|---|
-| **Document** | Sprint SP04 — Extended Features I |
-| **Owner** | Team Leader |
-| **Status** | Draft |
-| **Version** | 0.1 |
-| **Last updated** | 2026-11-21 |
-| **Related** | ../NexLens_Sprint_Plan.md, ../../diagrams/sp04.svg |
-
-
 Extracted verbatim from the sprint plan of record
 ([../NexLens_Sprint_Plan.md](../NexLens_Sprint_Plan.md) §3); that file governs if they diverge.
 Task-dependency diagram: [../../diagrams/sp04.svg](../../diagrams/sp04.svg).

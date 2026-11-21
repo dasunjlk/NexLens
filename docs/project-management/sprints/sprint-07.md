@@ -1,15 +1,5 @@
 # Sprint SP07: Hardening and Release
 
-| | |
-|---|---|
-| **Document** | Sprint SP07 — Hardening and Release |
-| **Owner** | Team Leader |
-| **Status** | Draft |
-| **Version** | 0.1 |
-| **Last updated** | 2026-11-21 |
-| **Related** | ../NexLens_Sprint_Plan.md, ../../diagrams/sp07.svg |
-
-
 Extracted verbatim from the sprint plan of record
 ([../NexLens_Sprint_Plan.md](../NexLens_Sprint_Plan.md) §3); that file governs if they diverge.
 Task-dependency diagram: [../../diagrams/sp07.svg](../../diagrams/sp07.svg).

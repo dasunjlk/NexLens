@@ -1,15 +1,5 @@
 # References
 
-| | |
-|---|---|
-| **Document** | References |
-| **Owner** | Team Leader |
-| **Status** | Draft |
-| **Version** | 0.1 |
-| **Last updated** | 2026-11-21 |
-| **Related** | ../api.md, ../security.md |
-
-
 Papers, external API documentation and licence records.
 
 ## What goes in here

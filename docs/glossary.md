@@ -1,15 +1,5 @@
 # Glossary
 
-| | |
-|---|---|
-| **Document** | Glossary |
-| **Owner** | Team Leader |
-| **Status** | Draft |
-| **Version** | 0.1 |
-| **Last updated** | 2026-11-21 |
-| **Related** | product.md, design.md, ml.md |
-
-
 Terms compiled from SRS Appendix A, HLD §1.3 and the Brief. First use of a bolded term in other
 docs should match the definition here.
 

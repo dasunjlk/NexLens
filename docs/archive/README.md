@@ -1,15 +1,5 @@
 # Archive
 
-| | |
-|---|---|
-| **Document** | Archive |
-| **Owner** | Team Leader |
-| **Status** | Draft |
-| **Version** | 0.1 |
-| **Last updated** | 2026-11-21 |
-| **Related** | ../README.md |
-
-
 Superseded documents, kept for traceability — never deleted [project-structure §1].
 
 ## What goes in here

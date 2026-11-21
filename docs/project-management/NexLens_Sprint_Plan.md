@@ -1,13 +1,5 @@
 # NexLens: Sprint Plan
 
-| | |
-|---|---|
-| **Project** | NexLens, Context-Aware Visual Recognition Assistant (Team Cyclops) |
-| **Document** | Sprint Plan and Task Breakdown |
-| **Version / Status** | 1.1 / Draft |
-| **Date** | 21 November 2026 |
-| **Project completion target** | 28 February 2027 |
-
 ---
 
 ## 1. Conventions

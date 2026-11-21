@@ -1,15 +1,5 @@
 # Contributing
 
-| | |
-|---|---|
-| **Document** | Contributing to NexLens |
-| **Owner** | Team Leader |
-| **Status** | Draft |
-| **Version** | 0.1 |
-| **Last updated** | 2026-11-21 |
-| **Related** | AGENTS.md, docs/git-workflow.md, docs/task.md |
-
-
 1. Read [AGENTS.md](AGENTS.md) before any task — it defines sources of truth, hard scope
    boundaries, code rules and the Definition of Done [AGENTS.md].
 2. Work only on items in the current sprint board ([docs/task.md](docs/task.md)) [AGENTS.md].

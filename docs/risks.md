@@ -1,15 +1,5 @@
 # Risk Register
 
-| | |
-|---|---|
-| **Document** | Risk Register |
-| **Owner** | Project Manager |
-| **Status** | Draft |
-| **Version** | 0.1 |
-| **Last updated** | 2026-11-21 |
-| **Related** | decisions.md, product.md, ml.md, security.md |
-
-
 R1–R17 are stated by the HLD [HLD §10.2] with impact and mitigation as given there; likelihood
 ratings and owners are initial assignments for review (likelihood values are the team's initial
 estimates, to be confirmed at the first retrospective — the sources do not provide them).

@@ -1,15 +1,5 @@
 # Operations
 
-| | |
-|---|---|
-| **Document** | Operations |
-| **Owner** | DevOps Lead |
-| **Status** | Draft |
-| **Version** | 0.1 |
-| **Last updated** | 2026-11-21 |
-| **Related** | ../setup.md, ../security.md |
-
-
 CI/CD, release process, runbooks and environment records.
 
 ## What goes in here

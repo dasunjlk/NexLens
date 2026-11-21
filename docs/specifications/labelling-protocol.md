@@ -1,15 +1,5 @@
 # Labelling Protocol
 
-| | |
-|---|---|
-| **Document** | Labelling Protocol |
-| **Owner** | AI Lead |
-| **Status** | Draft |
-| **Version** | 0.1 |
-| **Last updated** | 2026-11-21 |
-| **Related** | ../ml.md, ../product.md, interface-contracts.md |
-
-
 Feasibility gate 3: a written definition of the correct domain for ambiguous subjects, agreed
 **before any annotation takes place** [Brief §7; HLD OI-06]. This file is the protocol skeleton;
 the definitions below are constraints already fixed by the sources, and the remaining decisions are

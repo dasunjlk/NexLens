@@ -1,15 +1,5 @@
 # System Design
 
-| | |
-|---|---|
-| **Document** | System Design |
-| **Owner** | System Architect |
-| **Status** | Draft |
-| **Version** | 0.1 |
-| **Last updated** | 2026-11-21 |
-| **Related** | product.md, ml.md, decisions.md, specifications/hld-nexlens-v1.0.pdf, specifications/interface-contracts.md |
-
-
 Condensed, implementation-oriented view of the High-Level Design ([HLD]; the PDF in
 [specifications/](specifications/) remains authoritative). Sources: HLD, SRS, AI/ML specification,
 Brief.
