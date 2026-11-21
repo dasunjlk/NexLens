@@ -37,6 +37,11 @@ also delivered with the APK [SRS §2.6 Release notes].
   ID-only circles grouped by dashed sprint boundaries, coloured by owner, all 176 dependencies
   drawn; embedded in docs/task.md.
 
+### Added
+- `.gitignore`: secrets and env files (`.env*` except the `.env.example` template, keystores),
+  Flutter/Dart and Android/iOS build artefacts, Python backend caches, ML datasets and model
+  weights (manifests stay, per project-structure.md §3), coverage output and editor/OS junk.
+
 ### Unreleased (code)
 - Application, backend and ML code: not started — Flutter scaffold is task T007 (SP01), proxy T018
   (SP01) [Sprint Plan §3].

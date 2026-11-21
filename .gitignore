@@ -1,0 +1,119 @@
+# =============================================================================
+# NexLens — .gitignore
+# Stack: Flutter/Dart client (app/), FastAPI backend (backend/), ML pipelines (ml/).
+# Rules: secrets never enter the repo [AGENTS.md]; large datasets and model weights
+# stay out of git (manifests only) [project-structure.md §3].
+# =============================================================================
+
+# --- Secrets and credentials (NEVER commit; .env.example is the template) ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.keystore
+*.jks
+key.properties
+secrets/
+
+# --- Operating system junk ---
+.DS_Store
+Thumbs.db
+desktop.ini
+$RECYCLE.BIN/
+
+# --- Editor / IDE ---
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+*.swp
+*.swo
+*~
+
+# --- Flutter / Dart (app/) ---
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+build/
+/app/build/
+generated_plugin_registrant.dart
+.flutter-devtools/
+**/doc/api/
+
+# --- Android (generated / local) ---
+android/.gradle/
+local.properties
+*.hprof
+/android/app/debug
+/android/app/profile
+/android/app/release
+
+# --- iOS (developer testing only, per HLD §8.2) ---
+ios/Pods/
+ios/Flutter/.last_build_id
+ios/Flutter/Flutter.framework
+ios/Flutter/Flutter.podspec
+ios/Generated.xcconfig
+**/ios/Flutter/flutter_export_environment.sh
+
+# --- Python / FastAPI backend (backend/) ---
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+wheelhouse/
+
+# --- Test and coverage artefacts ---
+coverage/
+.coverage
+.coverage.*
+htmlcov/
+test_reports/
+
+# --- ML: datasets, model weights and experiment output ---
+# Raw data and weights live outside git; version manifests and small metric
+# files (CSV/JSON/YAML) are committed [project-structure.md §3].
+ml/datasets/raw/
+ml/datasets/images/
+ml/datasets/**/data/
+ml/training/runs/
+ml/notebooks/.ipynb_checkpoints/
+wandb/
+*.tflite
+*.onnx
+*.h5
+*.keras
+*.pb
+*.pt
+*.pth
+*.ckpt
+*.pkl
+*.joblib
+*.npy
+*.npz
+*.parquet
+*.arrow
+ml/**/*.zip
+ml/**/*.tar
+ml/**/*.tar.gz
+ml/**/*.tgz
+ml/**/*.7z
+
+# --- Logs and temporary files ---
+*.log
+logs/
+*.tmp
+*.bak
+*.orig
