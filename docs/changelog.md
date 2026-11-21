@@ -17,7 +17,8 @@ also delivered with the APK [SRS §2.6 Release notes].
   plus labelling-protocol and interface-contracts stubs.
 - Project management: sprint plan v1.1 moved to `docs/project-management/` (image links adjusted to
   the new location), sprint files `sprint-00…07`, backlog format, retro and meeting templates.
-- Sprint task-dependency diagrams SP00–SP07 in `docs/diagrams/` (SVG, per the diagram-design skill).
+- Sprint task-dependency diagrams SP00–SP07 in `docs/diagrams/` (SVG, per the diagram-design skill)
+  plus PNG copies at 2x resolution (rasterized via headless Edge; SVGs remain the editable source).
 
 ### Changed
 - Documentation header convention (team decision, 2026-11-21): documents open directly with their

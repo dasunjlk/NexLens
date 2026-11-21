@@ -37,7 +37,7 @@ statuses are draft / in review / approved. Every doc carries the standard header
 |---|---|---|
 | [specifications/](specifications/) | Team Leader | [README.md](specifications/README.md) (index) · authoritative PDFs: `srs-nexlens-v1.0.pdf`, `hld-nexlens-v1.0.pdf`, `ai-ml-design-nexlens-v1.0.pdf` · [labelling-protocol.md](specifications/labelling-protocol.md) · [interface-contracts.md](specifications/interface-contracts.md) |
 | [project-management/](project-management/) | Team Leader | [NexLens_Sprint_Plan.md](project-management/NexLens_Sprint_Plan.md) (plan of record) · [backlog.md](project-management/backlog.md) · [sprints/](project-management/sprints/): `sprint-00.md`, `sprint-01.md`, `sprint-02.md`, `sprint-03.md`, `sprint-04.md`, `sprint-05.md`, `sprint-06.md`, `sprint-07.md` · [retrospectives/retro-template.md](project-management/retrospectives/retro-template.md) · [meetings/meeting-minutes-template.md](project-management/meetings/meeting-minutes-template.md) |
-| [diagrams/](diagrams/) | System Architect | Sprint task-dependency diagrams `sp00.svg`…`sp07.svg` (embedded in the sprint plan) |
+| [diagrams/](diagrams/) | System Architect | Sprint task-dependency diagrams `sp00.svg`…`sp07.svg` (embedded in the sprint plan) with PNG copies `sp00.png`…`sp07.png` (2x) |
 | [screens/](screens/) | Application & Experience Lead | Wireframes and per-screen specs (empty — pending team input) |
 | [operations/](operations/) | DevOps Lead | Environments, CI/CD, runbooks, smoke-test results |
 | [evidence/](evidence/) | QA Lead | Evaluation results, test reports, usability records |
