@@ -1,13 +1,14 @@
----
-title: Setup Guide
-owner: DevOps Lead
-status: draft
-version: 0.1
-last_updated: 2026-11-21
-related: [README.md, ../AGENTS.md, operations/README.md]
----
-
 # Setup Guide
+
+| | |
+|---|---|
+| **Document** | Setup Guide |
+| **Owner** | DevOps Lead |
+| **Status** | Draft |
+| **Version** | 0.1 |
+| **Last updated** | 2026-11-21 |
+| **Related** | README.md, ../AGENTS.md, operations/README.md |
+
 
 Values marked TBD are filled in as the corresponding tasks land (T002 CI, T007 Flutter scaffold,
 T018 proxy). This file is what [../AGENTS.md](../AGENTS.md) §Commands points at.

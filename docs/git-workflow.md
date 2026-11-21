@@ -1,13 +1,14 @@
----
-title: Git Workflow
-owner: Team Leader
-status: draft
-version: 0.1
-last_updated: 2026-11-21
-related: [AGENTS.md, docs/task.md]
----
-
 # Git Workflow — NexLens
+
+| | |
+|---|---|
+| **Document** | Git Workflow |
+| **Owner** | Team Leader |
+| **Status** | Draft |
+| **Version** | 0.1 |
+| **Last updated** | 2026-11-21 |
+| **Related** | AGENTS.md, docs/task.md |
+
 
 ## 1. Branching Strategy
 

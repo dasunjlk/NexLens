@@ -1,13 +1,14 @@
----
-title: API and Integrations
-owner: Backend Lead
-status: draft
-version: 0.1
-last_updated: 2026-11-21
-related: [design.md, security.md, specifications/hld-nexlens-v1.0.pdf]
----
-
 # API and Integrations
+
+| | |
+|---|---|
+| **Document** | API and Integrations |
+| **Owner** | Backend Lead |
+| **Status** | Draft |
+| **Version** | 0.1 |
+| **Last updated** | 2026-11-21 |
+| **Related** | design.md, security.md, specifications/hld-nexlens-v1.0.pdf |
+
 
 There is **no project-managed application backend**. A thin stateless proxy holds third-party API
 keys (Gemini, Pl@ntNet) and runs the SymPy solver; it stores no images [AI/ML §3.1; HLD §5.5, ADR-03].

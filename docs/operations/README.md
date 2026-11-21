@@ -1,13 +1,14 @@
----
-title: Operations
-owner: DevOps Lead
-status: draft
-version: 0.1
-last_updated: 2026-11-21
-related: [../setup.md, ../security.md]
----
-
 # Operations
+
+| | |
+|---|---|
+| **Document** | Operations |
+| **Owner** | DevOps Lead |
+| **Status** | Draft |
+| **Version** | 0.1 |
+| **Last updated** | 2026-11-21 |
+| **Related** | ../setup.md, ../security.md |
+
 
 CI/CD, release process, runbooks and environment records.
 

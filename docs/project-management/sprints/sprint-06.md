@@ -1,13 +1,14 @@
----
-title: Sprint SP06 — Integration and Evaluation
-owner: Team Leader
-status: draft
-version: 0.1
-last_updated: 2026-11-21
-related: [../NexLens_Sprint_Plan.md, ../../diagrams/sp06.svg]
----
-
 # Sprint SP06: Integration and Evaluation
+
+| | |
+|---|---|
+| **Document** | Sprint SP06 — Integration and Evaluation |
+| **Owner** | Team Leader |
+| **Status** | Draft |
+| **Version** | 0.1 |
+| **Last updated** | 2026-11-21 |
+| **Related** | ../NexLens_Sprint_Plan.md, ../../diagrams/sp06.svg |
+
 
 Extracted verbatim from the sprint plan of record
 ([../NexLens_Sprint_Plan.md](../NexLens_Sprint_Plan.md) §3); that file governs if they diverge.

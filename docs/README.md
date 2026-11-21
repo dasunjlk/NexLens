@@ -1,13 +1,14 @@
----
-title: Documentation Index
-owner: Team Leader
-status: draft
-version: 0.1
-last_updated: 2026-11-21
-related: [README.md, AGENTS.md]
----
-
 # Documentation Index
+
+| | |
+|---|---|
+| **Document** | Documentation Index |
+| **Owner** | Team Leader |
+| **Status** | Draft |
+| **Version** | 0.1 |
+| **Last updated** | 2026-11-21 |
+| **Related** | README.md, AGENTS.md |
+
 
 Owner and status per file. Owners are roles (names TBD until assigned) [Sprint Plan §1];
 statuses are draft / in review / approved. Every doc carries the standard header
@@ -56,7 +57,9 @@ statuses are draft / in review / approved. Every doc carries the standard header
 
 ## Conventions
 
-- Standard header on every doc; `kebab-case.md` filenames [project-structure §2–3].
+- Standard header on every doc: the `H1` title followed by a visible metadata table (Document,
+  Owner, Status, Version, Last updated, Related) — the same house style as the sprint plan and the
+  SRS/HLD cover pages; `kebab-case.md` filenames [project-structure §3].
 - IDs: FR-xx, NFR-xx, IR-xx, DR-xx, UCS-xx (SRS); I1–I7 (interfaces); ADR-nn (decisions);
   R# (risks); TC-### (test cases); T### (tasks); SPxx (sprints); B-## (backlog).
 - Unknowns are written as `TBD (owner: <role>)` and listed under Open Questions in the file

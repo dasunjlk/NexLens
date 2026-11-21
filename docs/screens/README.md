@@ -1,13 +1,14 @@
----
-title: Screens
-owner: Application & Experience Lead
-status: draft
-version: 0.1
-last_updated: 2026-11-21
-related: [../product.md, ../task.md]
----
-
 # Screens
+
+| | |
+|---|---|
+| **Document** | Screens |
+| **Owner** | Application & Experience Lead |
+| **Status** | Draft |
+| **Version** | 0.1 |
+| **Last updated** | 2026-11-21 |
+| **Related** | ../product.md, ../task.md |
+
 
 Wireframes, UI flows and per-screen specifications. The interface requirements that screens must
 satisfy are IR-01…IR-16 (camera-first home, disambiguation prompt, per-domain result cards,

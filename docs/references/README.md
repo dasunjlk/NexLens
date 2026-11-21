@@ -1,13 +1,14 @@
----
-title: References
-owner: Team Leader
-status: draft
-version: 0.1
-last_updated: 2026-11-21
-related: [../api.md, ../security.md]
----
-
 # References
+
+| | |
+|---|---|
+| **Document** | References |
+| **Owner** | Team Leader |
+| **Status** | Draft |
+| **Version** | 0.1 |
+| **Last updated** | 2026-11-21 |
+| **Related** | ../api.md, ../security.md |
+
 
 Papers, external API documentation and licence records.
 

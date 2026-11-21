@@ -1,13 +1,14 @@
----
-title: Sprint Board
-owner: Team Leader
-status: draft
-version: 0.1
-last_updated: 2026-11-21
-related: [project-management/NexLens_Sprint_Plan.md, project-management/sprints/sprint-00.md, product.md]
----
-
 # Sprint Board
+
+| | |
+|---|---|
+| **Document** | Sprint Board |
+| **Owner** | Team Leader |
+| **Status** | Draft |
+| **Version** | 0.1 |
+| **Last updated** | 2026-11-21 |
+| **Related** | project-management/NexLens_Sprint_Plan.md, project-management/sprints/sprint-00.md, product.md |
+
 
 The plan of record is [project-management/NexLens_Sprint_Plan.md](project-management/NexLens_Sprint_Plan.md)
 (v1.1, untouched copy of the team's plan; per-sprint files live in

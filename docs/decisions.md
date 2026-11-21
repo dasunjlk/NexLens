@@ -1,13 +1,14 @@
----
-title: Architecture Decision Records
-owner: System Architect
-status: draft
-version: 0.1
-last_updated: 2026-11-21
-related: [design.md, ml.md, risks.md]
----
-
 # Architecture Decision Records
+
+| | |
+|---|---|
+| **Document** | Architecture Decision Records |
+| **Owner** | System Architect |
+| **Status** | Draft |
+| **Version** | 0.1 |
+| **Last updated** | 2026-11-21 |
+| **Related** | design.md, ml.md, risks.md |
+
 
 ADR-01…ADR-08 are stated by the HLD [HLD §10.1] and reproduced here as the project record.
 ADR-09…ADR-12 record further decisions stated in the AI/ML specification. IDs use the sources'

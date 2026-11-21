@@ -1,13 +1,14 @@
----
-title: Test Strategy
-owner: QA Lead
-status: draft
-version: 0.1
-last_updated: 2026-11-21
-related: [task.md, ml.md, design.md, specifications/srs-nexlens-v1.0.pdf]
----
-
 # Test Strategy
+
+| | |
+|---|---|
+| **Document** | Test Strategy |
+| **Owner** | QA Lead |
+| **Status** | Draft |
+| **Version** | 0.1 |
+| **Last updated** | 2026-11-21 |
+| **Related** | task.md, ml.md, design.md, specifications/srs-nexlens-v1.0.pdf |
+
 
 Derived from SRS §6.5 (RTM) and §6.6 (Verification Methods), HLD §8.4–8.5 and §9 (verification
 sections), and AGENTS.md quality rules.

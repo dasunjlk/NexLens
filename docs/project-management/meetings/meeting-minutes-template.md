@@ -1,13 +1,14 @@
----
-title: Meeting Minutes Template
-owner: Team Leader
-status: draft
-version: 0.1
-last_updated: 2026-11-21
-related: [../NexLens_Sprint_Plan.md]
----
-
 # Meeting — <date> (<type: daily stand-up / sprint planning / review / supervisor>
+
+| | |
+|---|---|
+| **Document** | Meeting Minutes Template |
+| **Owner** | Team Leader |
+| **Status** | Draft |
+| **Version** | 0.1 |
+| **Last updated** | 2026-11-21 |
+| **Related** | ../NexLens_Sprint_Plan.md |
+
 
 Attendees: 
 

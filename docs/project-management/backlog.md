@@ -1,13 +1,14 @@
----
-title: Backlog
-owner: Team Leader
-status: draft
-version: 0.1
-last_updated: 2026-11-21
-related: [NexLens_Sprint_Plan.md, sprints/, ../task.md]
----
-
 # Backlog
+
+| | |
+|---|---|
+| **Document** | Backlog |
+| **Owner** | Team Leader |
+| **Status** | Draft |
+| **Version** | 0.1 |
+| **Last updated** | 2026-11-21 |
+| **Related** | NexLens_Sprint_Plan.md, sprints/, ../task.md |
+
 
 The sprint plan ([NexLens_Sprint_Plan.md](NexLens_Sprint_Plan.md)) is the single scheduling source:
 it assigns every task `T###` to a sprint with owners and dependencies [Sprint Plan §1–3]. This file

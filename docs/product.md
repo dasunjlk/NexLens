@@ -1,13 +1,14 @@
----
-title: Product Definition
-owner: Product Owner
-status: draft
-version: 0.1
-last_updated: 2026-11-21
-related: [README.md, specifications/srs-nexlens-v1.0.pdf, NexLens_Sprint_Plan.md]
----
-
 # Product Definition
+
+| | |
+|---|---|
+| **Document** | Product Definition |
+| **Owner** | Product Owner |
+| **Status** | Draft |
+| **Version** | 0.1 |
+| **Last updated** | 2026-11-21 |
+| **Related** | README.md, specifications/srs-nexlens-v1.0.pdf, NexLens_Sprint_Plan.md |
+
 
 Sources: Project Brief ("Brief"), SRS, HLD, AI/ML specification (see
 [specifications/](specifications/)). Every derived statement is cited; unknowns are marked

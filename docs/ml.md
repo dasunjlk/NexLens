@@ -1,13 +1,14 @@
----
-title: AI/ML Design
-owner: AI Lead
-status: draft
-version: 0.1
-last_updated: 2026-11-21
-related: [design.md, testing.md, decisions.md, specifications/ai-ml-design-nexlens-v1.0.pdf, specifications/labelling-protocol.md]
----
-
 # AI/ML Design
+
+| | |
+|---|---|
+| **Document** | AI/ML Design |
+| **Owner** | AI Lead |
+| **Status** | Draft |
+| **Version** | 0.1 |
+| **Last updated** | 2026-11-21 |
+| **Related** | design.md, testing.md, decisions.md, specifications/ai-ml-design-nexlens-v1.0.pdf, specifications/labelling-protocol.md |
+
 
 Condensed from the AI/ML Design Specification ([AI/ML]; the PDF in
 [specifications/](specifications/) is authoritative), plus SRS requirements and the Brief's research
