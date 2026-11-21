@@ -132,3 +132,14 @@ per-sprint dependency diagrams: [NexLens_Sprint_Plan.md](project-management/NexL
 | T101 | SP07 | Deployment verification (redeploy, backup and restore) | Blocked | C | 2 | T086 | `Task/T101-deployment-verification` | CI and infrastructure |
 | T103 | SP07 | Application UI bug fixes | Blocked | D | 3 | T082 | `Task/T103-ui-fixes` | Mobile UI |
 | T104 | SP07 | Onboarding and in-app help | Blocked | D | 2 | T090 | `Task/T104-in-app-help` | Mobile UI |
+
+---
+
+## Overall task diagram
+
+All 95 tasks with every dependency in one view: circles carry the task ID only, circle colour shows
+the owner (see legend), dashed horizontal lines separate the sprints, solid arrows run from a
+dependency task to the task that depends on it, and dashed arrows mark (SS) start-together
+contracts.
+
+![Overall task dependency diagram](diagrams/tasks-overall.svg) ([PNG copy](diagrams/tasks-overall.png))

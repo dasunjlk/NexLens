@@ -32,6 +32,11 @@ also delivered with the APK [SRS §2.6 Release notes].
 - docs/task.md restructured to the full task-plan board: Status (Blocked / Ready / Review / Done),
   Sprint, Days and Primary-area columns per NexLens_Task_Plan.md.
 
+### Added
+- Overall task-dependency diagram `docs/diagrams/tasks-overall.svg` / `.png`: all 95 tasks as
+  ID-only circles grouped by dashed sprint boundaries, coloured by owner, all 176 dependencies
+  drawn; embedded in docs/task.md.
+
 ### Unreleased (code)
 - Application, backend and ML code: not started — Flutter scaffold is task T007 (SP01), proxy T018
   (SP01) [Sprint Plan §3].
