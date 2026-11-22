@@ -56,6 +56,12 @@ also delivered with the APK [SRS §2.6 Release notes].
   several ready tasks but executes one at a time; task.html filter and dot updated accordingly
   (Ready dot is now yellow).
 
+### Added
+- docs/task.html: viewer guide panel (the `?` button, top right) explaining every dot, arrow and
+  sprint badge; automatic sprint-activation refresh (states recompute on their scheduled dates);
+  a "What to do" summary per task in the inspector drawer; and an author-only progress editor
+  that writes status changes back to docs/task.md and refreshes the map.
+
 ### Unreleased (code)
 - Application, backend and ML code: not started — Flutter scaffold is task T007 (SP01), proxy T018
   (SP01) [Sprint Plan §3].
