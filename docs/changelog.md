@@ -62,6 +62,11 @@ also delivered with the APK [SRS §2.6 Release notes].
   a "What to do" summary per task in the inspector drawer; and an author-only progress editor
   that writes status changes back to docs/task.md and refreshes the map.
 
+### Added
+- GitHub Pages deployment files for the docs site (served from the `develop` branch, `/docs`
+  folder): `docs/.nojekyll` (serve task.md raw so the task map can parse it) and `docs/index.html`
+  (redirect to task.html). See docs/operations/README.md for the deployment flow.
+
 ### Unreleased (code)
 - Application, backend and ML code: not started — Flutter scaffold is task T007 (SP01), proxy T018
   (SP01) [Sprint Plan §3].

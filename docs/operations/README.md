@@ -10,6 +10,15 @@ CI/CD, release process, runbooks and environment records.
 - Smoke-test results for external APIs (tasks T004/T005, feasibility gate 1) [Sprint Plan §3 SP00].
 - Deployment verification and backup/restore results (T101) [Sprint Plan §3 SP07].
 
+## Task map deployment (GitHub Pages)
+
+- Source: **Settings → Pages → Deploy from a branch → `develop` / `/docs`**.
+- Requires the branch on GitHub: push `docs/setup-project-docs`, PR into `develop`, merge.
+- `docs/.nojekyll` keeps `task.md` served raw (no Jekyll conversion) so [../task.html](../task.html)
+  can fetch it; `docs/index.html` redirects the root URL to the map.
+- Private repos need GitHub Pro/Team for Pages and ruleset enforcement (Student Developer Pack
+  covers the Team plan via an organisation).
+
 ## Current state
 
 Empty — operations artifacts are produced from SP00 onwards (T002, T004, T005, T061).
