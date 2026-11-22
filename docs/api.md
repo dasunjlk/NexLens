@@ -1,0 +1,65 @@
+# API and Integrations
+
+There is **no project-managed application backend**. A thin stateless proxy holds third-party API
+keys (Gemini, Pl@ntNet) and runs the SymPy solver; it stores no images [AI/ML §3.1; HLD §5.5, ADR-03].
+Supabase is called directly by the app for authentication, consent records and training storage
+[HLD §6; AI/ML §3.1].
+
+## 1. Proxy endpoints
+
+The proxy is contract-first: Pydantic schemas in `backend/app/schemas/` [project-structure §1;
+AGENTS.md]. Exact paths, request/response schemas and error bodies are **TBD (owner: Backend
+Lead)** and are fixed during T006/T009/T016 contract work (SP00–SP01) [Sprint Plan §3]. Planned
+capabilities, derived only from scheduled tasks and the HLD:
+
+| Capability | Purpose | Source | Endpoint |
+|---|---|---|---|
+| Recognize | Single endpoint wiring the router and registered pipelines | Sprint Plan T033 | TBD |
+| Multi-image reasoning | Multi-image evidence consolidation | Sprint Plan T073 | TBD |
+| Symbolic solve | SymPy step-by-step equation solving | HLD §5.5; AI/ML §5 | TBD |
+| Cloud-model passthrough | Scrubbed image/text + task prompt → structured JSON | HLD §6.4 | TBD |
+| Plant identification passthrough | Pl@ntNet species candidates | HLD §6.2 | TBD |
+
+All proxy requests must carry a valid Supabase token; per-user request limits protect the cost
+ceiling and free-tier quotas [HLD §7.3].
+
+## 2. External service interfaces
+
+Purpose, protocol, limits, failure handling and licensing per integration [HLD §6]. Calls use TLS
+[IR-43], REST with JSON bodies [IR-44], minimum-necessary data [IR-45; HLD §6.6], timeouts with one
+retry then cache or fallback [HLD §6.1], and specific error statuses (unavailable, rate limited, no
+result, invalid response) handled by the calling pipeline [IR-38].
+
+| Service | Purpose | Request → Response | Limits and fallback | Source |
+|---|---|---|---|---|
+| Open Food Facts | Product records and nutrition for food barcodes | Barcode number → name, brand, ingredients, nutrition, images, quality flags [HLD §6.1] | Fair-use read limits; custom User-Agent; offline served from ApiCache; unknown barcode → label-OCR fallback [HLD §6.1; SRS FR-47–49] | SRS IR-31; HLD §6.1 |
+| Open Library | Bibliographic records for ISBNs | ISBN → title, authors, publisher, date, cover [HLD §6.1] | Fair-use; same offline/fallback chain [HLD §6.1] | SRS IR-32; HLD §6.1 |
+| Pl@ntNet | Plant species candidates | Scrubbed image + organ hint → ranked species with confidence [HLD §6.2] | Daily free-tier limit checked in the proxy; offline → on-device result only [HLD §6.2] | SRS IR-33; HLD §6.2 |
+| Gemini Flash API | Escalated recognition, unsupported-script translation, grounded answers | Scrubbed image/text + task prompt + grounded context → structured JSON validated against the response schema [HLD §6.4] | Free-tier rate limits; cascade enforces spending ceiling; offline → cascade disabled with notice [HLD §6.4] | SRS IR-34; HLD §6.4 |
+| Offer enrichment | Prices and store links for recognised products | Product name/brand/barcode → offer list [HLD §6.3] | Provider **TBD (owner: Product Owner)** (OI-03); optional feature; cached offers shown offline [HLD §6.3] | SRS IR-35; HLD §6.3 |
+| Supabase | Auth (sign-up/login/tokens), consent records, contributed images | SDK over HTTPS [HLD §6.5] | Free-plan limits TBD (OI-11); offline: existing session works, contributions queue [HLD §6.5] | SRS IR-55/56; HLD §6.5 |
+| Wikidata | Knowledge-graph entity linking for text entities | Entity name → entity ID, description, categories, links [AI/ML §8.4] | Confidence threshold before display; source always shown [AI/ML §8.4] | AI/ML §8.4 |
+
+Exact endpoint URLs, quotas and licence terms for each provider are verified by smoke tests T004 /
+T005 and recorded in the operations log [Sprint Plan §3 SP00; HLD OI-01; SRS C-21].
+
+## 3. Data contracts
+
+Unified response schema (common JSON envelope for all five domains: domain, confidence, tier_used,
+candidates, source tags, payload, overlays, warnings, actions) [HLD §4.3; SRS IR-39/40]. Cloud model
+output is validated against this schema before use; a malformed answer is discarded and treated as a
+failed call [HLD §9.2]. Exported JSON files use the fixed structure of DR-13 [SRS DR-13].
+
+## 4. Authentication and keys
+
+App holds only the public (anon) Supabase key; row-level security controls access; service-role key
+stays server-side; third-party keys exist only on the proxy as Cloud Run secrets, never in the
+repository or APK, rotatable if exposed [HLD §7.6; SRS NFR-22, NFR-75, IR-47]. Session tokens
+refresh automatically and sign-out deactivates device tokens [SRS NFR-76].
+
+## Open Questions
+
+- Proxy endpoint paths and schemas — owner: Backend Lead (contract tasks T006/T009/T016/T033).
+- Provider endpoint URLs, quotas and licence confirmations — owner: Backend Lead (T004/T005; C-21).
+- Offer-enrichment provider selection or scope-drop — owner: Product Owner (OI-03).
+- Supabase plan limits and hosting region — owner: DevOps Lead (OI-11).
