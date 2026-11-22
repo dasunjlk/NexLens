@@ -17,6 +17,9 @@
       --green: #3fb950;
       --purple: #a371f7;
       --edge: #484f58;
+      --red: #f85149;
+      --yellow: #e3b341;
+      --orange: #f0883e;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -78,6 +81,11 @@
       background: rgba(22, 27, 34, 0.35);
       pointer-events: none;
     }
+    .sprint-col.sprint-active { border-color: rgba(47, 129, 247, 0.5); background: rgba(47, 129, 247, 0.05); }
+    .sprint-state { display: inline-block; margin-left: 7px; padding: 1px 7px; border-radius: 99px; font-size: 9px; font-weight: 600; vertical-align: middle; }
+    .sprint-state.active { background: rgba(47, 129, 247, 0.16); color: #79c0ff; }
+    .sprint-state.completed { background: rgba(63, 185, 80, 0.14); color: var(--green); }
+    .sprint-state.upcoming { background: rgba(139, 148, 158, 0.12); color: var(--muted); }
     .sprint-header {
       padding: 10px 12px; border-bottom: 1px solid rgba(48, 54, 61, 0.65);
     }
@@ -94,6 +102,8 @@
       transition: opacity 0.16s ease, stroke 0.16s ease, stroke-width 0.16s ease;
     }
     .edge.ss { stroke-dasharray: 5 4; }
+    .edge.done { stroke: var(--green); }
+    .edge.nostart { stroke: var(--red); }
     .edge.dimmed { opacity: 0.1; }
     .edge.up { stroke: var(--amber); stroke-width: 2.6; opacity: 1; }
     .edge.down { stroke: var(--blue); stroke-width: 2.6; opacity: 1; }
@@ -116,10 +126,12 @@
     .node-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
     .node-id-wrap { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 600; }
     .status-icon { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
-    .status-Ready .status-icon { background: var(--green); box-shadow: 0 0 6px rgba(63, 185, 80, 0.6); }
-    .status-Blocked .status-icon { background: #484f58; border: 1.5px solid #8b949e; }
+    .status-Done .status-icon { background: var(--green); display: grid; place-items: center; }
+    .status-Done .status-icon::after { content: "¹3"; color: #0d1117; font-size: 8px; font-weight: 700; line-height: 1; }
+    .status-InProgress .status-icon { background: var(--orange); box-shadow: 0 0 6px rgba(240, 136, 62, 0.55); }
+    .status-Ready .status-icon { background: var(--yellow); }
     .status-Review .status-icon { background: var(--amber); }
-    .status-Done .status-icon { background: var(--blue); }
+    .status-Blocked .status-icon { background: #484f58; border: 1.5px solid #8b949e; }
 
     .node-meta { font-size: 11px; color: var(--muted); display: flex; gap: 6px; align-items: center; }
     .owner-tag {
@@ -211,6 +223,7 @@
     <select id="statusFilter">
       <option value="ALL">All Statuses</option>
       <option value="Ready">Ready</option>
+      <option value="In Progress">In Progress</option>
       <option value="Blocked">Blocked</option>
       <option value="Review">Review</option>
       <option value="Done">Done</option>
@@ -219,7 +232,9 @@
     <div class="legend">
       <div class="legend-item"><span class="dot" style="background:var(--amber)"></span>Dependencies</div>
       <div class="legend-item"><span class="dot" style="background:var(--blue)"></span>Dependents</div>
-      <div class="legend-item"><span class="dot" style="background:var(--green)"></span>Ready</div>
+      <div class="legend-item"><span class="dot" style="background:var(--green)"></span>Done</div>
+      <div class="legend-item"><span class="dot" style="background:var(--orange)"></span>In Progress</div>
+      <div class="legend-item"><span class="dot" style="background:var(--yellow)"></span>Ready</div>
       <div class="legend-item"><span class="dot" style="background:#484f58;border:1px solid #8b949e"></span>Blocked</div>
     </div>
   </header>
@@ -369,6 +384,31 @@
 | T103 | SP07 | Application UI bug fixes | Blocked | D | 3 | T082 | \`Task/T103-ui-fixes\` | Mobile UI |
 | T104 | SP07 | Onboarding and in-app help | Blocked | D | 2 | T090 | \`Task/T104-in-app-help\` | Mobile UI |`;
 
+    // Sprint state from the fixed sprint dates (Active / Completed / Upcoming)
+    const MONTHS = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11 };
+    function parseDay(s, fallbackYear) {
+      s = s.trim();
+      const ym = s.match(/(\d{4})/);
+      const y = ym ? +ym[1] : fallbackYear;
+      const mm = s.toLowerCase().match(/([a-z]{3})/);
+      const dd = s.match(/(\d{1,2})/);
+      if (!mm || !dd || MONTHS[mm[1]] === undefined || !y) return null;
+      return new Date(y, MONTHS[mm[1]], +dd[1]);
+    }
+    function sprintState(dates) {
+      const parts = dates.split("–").map(s => s.trim());
+      if (parts.length !== 2) return null;
+      const endYm = parts[1].match(/(\d{4})/);
+      const startYm = parts[0].match(/(\d{4})/);
+      const end = parseDay(parts[1], startYm ? +startYm[1] : null);
+      const start = parseDay(parts[0], endYm ? +endYm[1] : null);
+      if (!start || !end) return null;
+      const today = new Date(); today.setHours(0, 0, 0, 0);
+      if (today > end) return "completed";
+      if (today < start) return "upcoming";
+      return "active";
+    }
+
     // Parse Markdown tables into sprints & tasks
     function parseTaskMarkdown(md) {
       const sprints = new Map();
@@ -378,7 +418,7 @@
         if (!line.startsWith("|")) continue;
         const cells = line.split("|").slice(1, -1).map(c => c.trim());
         if (cells.length === 3 && /^SP\d+$/.test(cells[0])) {
-          sprints.set(cells[0], { code: cells[0], name: cells[1], dates: cells[2] });
+          sprints.set(cells[0], { code: cells[0], name: cells[1], dates: cells[2], state: sprintState(cells[2]) });
         } else if (cells.length >= 9 && /^T\d+$/.test(cells[0])) {
           const deps = cells[6] === "None" ? [] : cells[6].split(",").map(d => {
             const ss = /\(SS\)/i.test(d);
@@ -446,12 +486,15 @@
         maxColHeight = Math.max(maxColHeight, colH);
 
         const colEl = document.createElement("div");
-        colEl.className = "sprint-col";
+        colEl.className = "sprint-col" + (sp.state ? " sprint-" + sp.state : "");
         colEl.style.left = colX + "px";
         colEl.style.width = COL_W + "px";
         colEl.style.height = colH + "px";
+        const stateBadge = sp.state
+          ? `<span class="sprint-state ${sp.state}">${sp.state === "active" ? "Active" : sp.state === "completed" ? "Completed" : "Upcoming"}</span>`
+          : "";
         colEl.innerHTML = `<div class="sprint-header">
-          <div class="sprint-code">${sp.code}</div>
+          <div class="sprint-code">${sp.code}${stateBadge}</div>
           <div class="sprint-name" title="${sp.name}">${sp.name}</div>
           <div class="sprint-dates">${sp.dates}</div>
         </div>`;
@@ -463,7 +506,7 @@
           t.colIdx = colIdx;
 
           const el = document.createElement("div");
-          el.className = `node status-${t.status}`;
+          el.className = `node status-${t.status.replace(/\s+/g, "")}`;
           el.style.left = t.x + "px";
           el.style.top = t.y + "px";
           el.dataset.id = t.id;
@@ -515,7 +558,10 @@
 
           const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
           path.setAttribute("d", pathD);
-          path.setAttribute("class", `edge${d.ss ? " ss" : ""}`);
+          let edgeCls = `edge${d.ss ? " ss" : ""}`;
+          if (src.status === "Done") edgeCls += " done";
+          else if (src.sprint === t.sprint) edgeCls += " nostart";
+          path.setAttribute("class", edgeCls);
           svg.appendChild(path);
           const edgeObj = { from: src.id, to: t.id, ss: d.ss, el: path };
           edges.push(edgeObj);

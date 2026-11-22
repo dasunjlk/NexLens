@@ -47,6 +47,15 @@ also delivered with the APK [SRS §2.6 Release notes].
   edges, owner/status filters, search, upstream/downstream chain highlighting and pan/zoom. Reads
   its data live from docs/task.md (embedded snapshot as file:// fallback).
 
+### Changed
+- Task map (task.html) progress rendering: `Done` tasks show a green check and their outgoing
+  dependency edges turn green; same-sprint dependency edges whose source is not complete turn red
+  (the dependent task cannot start); the active sprint column is subtly highlighted with an
+  Active / Completed / Upcoming badge computed from the fixed sprint dates.
+- Board vocabulary gains `In Progress` (orange dot) between Ready and Review — a member may hold
+  several ready tasks but executes one at a time; task.html filter and dot updated accordingly
+  (Ready dot is now yellow).
+
 ### Unreleased (code)
 - Application, backend and ML code: not started — Flutter scaffold is task T007 (SP01), proxy T018
   (SP01) [Sprint Plan §3].

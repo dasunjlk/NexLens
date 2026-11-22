@@ -18,6 +18,7 @@ per-sprint dependency diagrams: [NexLens_Sprint_Plan.md](project-management/NexL
 - **Status:**
   - `Blocked`: dependency tasks are not completed, or the task is not in the current sprint yet.
   - `Ready`: all dependency tasks are completed and the task is in the current sprint.
+  - `In Progress`: actively being worked on. A member may hold several ready tasks but executes one at a time.
   - `Review`: committed and pushed, waiting for review.
   - `Done`: all reviews finished and merged.
 - **Owner:** Placeholder members `A`, `B`, `C`, `D`, to be replaced with real names.
