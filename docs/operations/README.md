@@ -18,6 +18,11 @@ CI/CD, release process, runbooks and environment records.
   can fetch it; `docs/index.html` redirects the root URL to the map.
 - Private repos need GitHub Pro/Team for Pages and ruleset enforcement (Student Developer Pack
   covers the Team plan via an organisation).
+- **Lifecycle (decision 2026-11-22):** this deployment is temporary and serves development only.
+  After the whole development finishes (v1.0 release and final report), unpublish it
+  (Settings → Pages → remove the source) and optionally move task.html / .nojekyll / index.html to
+  docs/archive/. The board itself remains in the repo as docs/task.md; final-report references
+  should cite repo paths (docs/task.md, docs/diagrams/), not the live URL.
 
 ## Current state
 
