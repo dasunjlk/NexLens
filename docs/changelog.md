@@ -42,6 +42,11 @@ also delivered with the APK [SRS §2.6 Release notes].
   Flutter/Dart and Android/iOS build artefacts, Python backend caches, ML datasets and model
   weights (manifests stay, per project-structure.md §3), coverage output and editor/OS junk.
 
+### Added
+- Interactive task map `docs/task.html`: renders the task board as sprint columns with dependency
+  edges, owner/status filters, search, upstream/downstream chain highlighting and pan/zoom. Reads
+  its data live from docs/task.md (embedded snapshot as file:// fallback).
+
 ### Unreleased (code)
 - Application, backend and ML code: not started — Flutter scaffold is task T007 (SP01), proxy T018
   (SP01) [Sprint Plan §3].

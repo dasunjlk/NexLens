@@ -2,6 +2,11 @@
 
 Project completion target: 28 February 2027. Sprints are 14 days (weekends included).
 
+**Interactive view:** open [task.html](task.html) in a browser — it renders this board as a
+visual task map with dependency chains, search and status filters (serve `docs/` over a local
+web server, e.g. `python -m http.server`, to read the live board; opened directly via file://
+it shows its embedded snapshot).
+
 Statuses below are the snapshot of 2026-11-21. Sprint goals, full task descriptions and
 per-sprint dependency diagrams: [NexLens_Sprint_Plan.md](project-management/NexLens_Sprint_Plan.md)
 (plan of record) and [diagrams/](diagrams/).

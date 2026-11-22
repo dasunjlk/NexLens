@@ -30,6 +30,8 @@ statuses are draft / in review / approved. Every doc carries the standard header
 | [setup.md](setup.md) | DevOps Lead | draft | Prerequisites, environments, build/run/test commands |
 | [git-workflow.md](git-workflow.md) | Team Leader | approved (team source) | Branching, commits, PR template, review rules (copied as-is) |
 | [glossary.md](glossary.md) | Team Leader | draft | Domain and technical terms |
+| [task.html](task.html) | Team Leader | tool | Interactive task map — renders task.md as a
+visual board (dependency chains, search, owner/status filters, pan/zoom) |
 
 ## Subfolders
 
