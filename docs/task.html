@@ -471,6 +471,7 @@
       const HEADER_H = 74, TOP_PAD = 18, LEFT_PAD = 24;
 
       const bySprint = new Map(sprints.map(s => [s.code, []]));
+      const stateByCode = new Map(sprints.map(s => [s.code, s.state || null]));
       tasks.forEach(t => {
         tasksMap.set(t.id, t);
         if (!bySprint.has(t.sprint)) bySprint.set(t.sprint, []);
@@ -560,7 +561,7 @@
           path.setAttribute("d", pathD);
           let edgeCls = `edge${d.ss ? " ss" : ""}`;
           if (src.status === "Done") edgeCls += " done";
-          else if (src.sprint === t.sprint) edgeCls += " nostart";
+          else if (src.sprint === t.sprint && stateByCode.get(src.sprint) === "active") edgeCls += " nostart";
           path.setAttribute("class", edgeCls);
           svg.appendChild(path);
           const edgeObj = { from: src.id, to: t.id, ss: d.ss, el: path };
