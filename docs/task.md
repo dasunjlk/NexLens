@@ -7,7 +7,7 @@ visual task map with dependency chains, search and status filters (serve `docs/`
 web server, e.g. `python -m http.server`, to read the live board; opened directly via file://
 it shows its embedded snapshot).
 
-Statuses below are the snapshot of 2026-11-21. Sprint goals, full task descriptions and
+Statuses below are the snapshot of 2026-11-23. Sprint goals, full task descriptions and
 per-sprint dependency diagrams: [NexLens_Sprint_Plan.md](project-management/NexLens_Sprint_Plan.md)
 (plan of record) and [diagrams/](diagrams/).
 
@@ -43,8 +43,8 @@ per-sprint dependency diagrams: [NexLens_Sprint_Plan.md](project-management/NexL
 
 | ID | Sprint | Task | Status | Owner | Days | Dependencies | Branch | Primary area |
 |---|---|---|---|---|---|---|---|---|
-| T001 | SP00 | Repository setup and branch protection | Ready | Dasun | 1 | None | `Task/T001-repo-setup` | Repository-wide |
-| T002 | SP00 | CI pipeline (lint, test, coverage gate) | Blocked | Dasun | 2 | T001 | `Task/T002-ci-pipeline` | CI and infrastructure |
+| T001 | SP00 | Repository setup and branch protection | Done | Dasun | 1 | None | `Task/T001-repo-setup` | Repository-wide |
+| T002 | SP00 | CI pipeline (lint, test, coverage gate) | Done | Dasun | 2 | T001 | `Task/T002-ci-pipeline` | CI and infrastructure |
 | T004 | SP00 | Product API smoke tests (Open Food Facts, Open Library) | Ready | Pawani | 1 | None | `Task/T004-product-api-check` | Product data |
 | T005 | SP00 | Platform API smoke tests (Pl@ntNet, Gemini, Supabase, hosting) | Ready | Varminsiva | 1 | None | `Task/T005-platform-api-check` | Platform services |
 | T006 | SP00 | Result schema and pipeline interface draft | Ready | Varminsiva | 2 | None | `Task/T006-contract-draft` | API contracts |
