@@ -957,6 +957,7 @@
     function rebuildFromMarkdown() {
       world.innerHTML = "";
       svg.innerHTML = "";
+      world.appendChild(svg); // re-attach the edges layer: clearing #world detached it
       tasksMap.clear(); edges.length = 0; nodeEls.clear(); edgeEls.length = 0;
       selectedId = null; hoverId = null; closeDrawer();
       const parsed = parseTaskMarkdown(currentMD);
