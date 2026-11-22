@@ -68,6 +68,10 @@ also delivered with the APK [SRS §2.6 Release notes].
   the rest of docs/ are never served. Replaces the earlier branch-based deployment, which
   published the whole docs/ folder.
 
+### Changed
+- Member placeholders replaced with real names across the board, sprint plan, sprint files, task
+  map and the overall-diagram legend: A → Dasun, B → Pawani, C → Varminsiva, D → Isira.
+
 ### Unreleased (code)
 - Application, backend and ML code: not started — Flutter scaffold is task T007 (SP01), proxy T018
   (SP01) [Sprint Plan §3].
