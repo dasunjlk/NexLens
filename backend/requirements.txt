@@ -1,1 +1,1 @@
-# Placeholder - backend dependencies are pinned in task T018 (SP01).
+# Placeholder - backend dependencies are pinned in task T016 (SP01).

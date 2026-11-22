@@ -1,7 +1,7 @@
 # Setup Guide
 
-Values marked TBD are filled in as the corresponding tasks land (T002 CI, T007 Flutter scaffold,
-T018 proxy). This file is what [../AGENTS.md](../AGENTS.md) §Commands points at.
+Values marked TBD are filled in as the corresponding tasks land (T002 CI, T006 Flutter scaffold,
+T016 proxy). This file is what [../AGENTS.md](../AGENTS.md) §Commands points at.
 
 ## Prerequisites
 
@@ -28,7 +28,7 @@ FR-77].
 
 ## Commands
 
-Effective once T007 (scaffold) and T002 (CI) land [Sprint Plan §3; HLD §8.4]:
+Effective once T006 (scaffold) and T002 (CI) land [Sprint Plan §3; HLD §8.4]:
 
 | Purpose | Command |
 |---|---|
@@ -60,4 +60,4 @@ decision is OI-10. Model versions are recorded per release [HLD §8.2; NFR-63].
 ## Open Questions
 
 - Tool version pins (Flutter, Python, Android SDK) — owner: DevOps Lead.
-- Exact flavor/run/build invocations — owner: Mobile Dev Lead / Backend Lead (T007/T018).
+- Exact flavor/run/build invocations — owner: Mobile Dev Lead / Backend Lead (T006/T016).

@@ -7,8 +7,8 @@ CI/CD, release process, runbooks and environment records.
 - Environment register (dev/test/prod keys, proxy URLs, Supabase projects) — per [HLD §8.1].
 - CI/CD notes as implemented by T002 [Sprint Plan §3; HLD §8.4].
 - Release runbooks: build/sign/deploy steps, rollback procedures [HLD §8.4].
-- Smoke-test results for external APIs (tasks T004/T005, feasibility gate 1) [Sprint Plan §3 SP00].
-- Deployment verification and backup/restore results (T101) [Sprint Plan §3 SP07].
+- Smoke-test results for external APIs (tasks T003/T004, feasibility gate 1) [Sprint Plan §3 SP00].
+- Deployment verification and backup/restore results (T093) [Sprint Plan §3 SP07].
 
 ## Task map deployment (GitHub Pages — Actions-based)
 
@@ -30,4 +30,4 @@ CI/CD, release process, runbooks and environment records.
 
 ## Current state
 
-Empty — operations artifacts are produced from SP00 onwards (T002, T004, T005, T061).
+Empty — operations artifacts are produced from SP00 onwards (T002, T003, T004, T058).

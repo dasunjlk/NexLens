@@ -2,7 +2,7 @@
 # protected branches [git-workflow.md §1; HLD §8.4; AGENTS.md].
 #
 # The Flutter and backend jobs are path-gated: they activate automatically as
-# code lands (T007 Flutter scaffold, T018 proxy — Sprint Plan §3). Until then
+# code lands (T006 Flutter scaffold, T016 proxy — Sprint Plan §3). Until then
 # they report as "skipped", which satisfies required status checks.
 
 name: CI
@@ -114,14 +114,14 @@ jobs:
       - name: Lint (ruff)
         run: ruff check .
       - name: Type check (mypy)
-        # Strict mypy gate binds from T018, when the Pydantic schemas land.
-        run: mypy app tests || (echo "mypy findings are non-blocking until T018" && exit 0)
+        # Strict mypy gate binds from T016, when the Pydantic schemas land.
+        run: mypy app tests || (echo "mypy findings are non-blocking until T016" && exit 0)
       - name: Tests (pytest)
-        # Exit code 5 = no tests collected yet; tolerable until T018 adds the
-        # backend suite (backend coverage gate lands with T043).
+        # Exit code 5 = no tests collected yet; tolerable until T016 adds the
+        # backend suite (backend coverage gate lands with T041).
         run: |
           set +e
           pytest --cov=app --cov-report=term-missing
           code=$?
-          if [ "$code" -eq 5 ]; then echo "No backend tests collected yet - skipped until T018"; exit 0; fi
+          if [ "$code" -eq 5 ]; then echo "No backend tests collected yet - skipped until T016"; exit 0; fi
           exit $code

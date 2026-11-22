@@ -64,7 +64,7 @@ captures, results, history and vector indexes stay on-device [SRS §2.5.1].
 
 > **Conflict CF-1 (recorded, unresolved here).** The Brief's out-of-scope list (§5) excludes user
 > accounts, model training, on-device inference, continuous video and non-English support, while the
-> SRS §1.4.1 includes them and Sprint Plan SP04–SP05 schedule them (T053/T054/T059/T072/T075). The
+> SRS §1.4.1 includes them and Sprint Plan SP04–SP05 schedule them (T050/T051/T056/T069/T072). The
 > SRS is the later, approved baseline [SRS Approval page]; the conflict is logged in
 > [decisions.md](decisions.md) §Conflicts and needs a scope ruling before implementation of the
 > affected tasks. Do not resolve silently [AGENTS.md].
@@ -95,7 +95,7 @@ decision, not a deferrable task [Brief §7].
 
 | # | Gate | Source | Status (2026-11-21) |
 |---|---|---|---|
-| 1 | External service verification (reachability, free-tier limits, licensing) | Brief §7; HLD OI-01 | In progress — smoke tests T004/T005 scheduled SP00 [Sprint Plan §3] |
+| 1 | External service verification (reachability, free-tier limits, licensing) | Brief §7; HLD OI-01 | In progress — smoke tests T003/T004 scheduled SP00 [Sprint Plan §3] |
 | 2 | Operating cost ceiling with named owner | Brief §7; HLD OI-02 | Open — TBD (owner: Project Manager) |
 | 3 | Labelling protocol for ambiguous subjects | Brief §7; HLD OI-06 | Open — see [specifications/labelling-protocol.md](specifications/labelling-protocol.md) |
 | 4 | Conversation persistence boundary | Brief §7; HLD OI-07 | Decided per capture [HLD ADR-07, §4.4]; SRS C-16 still open — see [design.md](design.md) §Conflicts |
