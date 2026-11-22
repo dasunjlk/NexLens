@@ -1,0 +1,49 @@
+# Deploys ONLY the interactive task map (task.html + task.md) to GitHub Pages.
+# The rest of docs/ (specifications, design docs, PDFs) is never published.
+# Switch Pages source to "GitHub Actions" before the first run:
+#   Settings -> Pages -> Build and deployment -> Source: GitHub Actions
+
+name: Deploy task map
+
+on:
+  push:
+    branches: [develop]
+    paths: ["docs/task.md", "docs/task.html"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Prepare deployment folder (task map only)
+        run: |
+          mkdir -p _dist
+          cp docs/task.html _dist/
+          cp docs/task.md _dist/
+          printf '%s\n' \
+            '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=task.html"><title>NexLens task map</title></head><body><p>Redirecting to <a href="task.html">the task map</a>&hellip;</p></body></html>' \
+            > _dist/index.html
+
+      - name: Upload Pages artifact
+        id: deployment
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _dist
+
+      - name: Deploy to GitHub Pages
+        uses: actions/deploy-pages@v4

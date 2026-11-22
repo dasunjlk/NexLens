@@ -8,12 +8,12 @@ Task-dependency diagram: [../../diagrams/sp00.svg](../../diagrams/sp00.svg).
 
 | Task ID | Task | Description | Owner | Branch | Depends on |
 |---|---|---|---|---|---|
-| T001 | Repository setup | Create repo, branch protection, PR template, CODEOWNERS | A | `Task/T001-repo-setup` | None |
-| T002 | CI pipeline | GitHub Actions for lint, test and coverage gate | A | `Task/T002-ci-pipeline` | T001 |
-| T004 | Product API check | Smoke-test scripts for Open Food Facts and Open Library (reachability, limits) | B | `Task/T004-product-api-check` | None |
-| T005 | Platform API check | Smoke-test scripts for Pl@ntNet, Gemini, Supabase and hosting | C | `Task/T005-platform-api-check` | None |
-| T006 | Contract draft v0 | Draft unified result schema and pipeline interface | C | `Task/T006-contract-draft` | None |
-| T007 | Flutter scaffold | Project skeleton, folder structure, lint rules | D | `Task/T007-flutter-scaffold` | T001 |
+| T001 | Repository setup | Create repo, branch protection, PR template, CODEOWNERS | Dasun | `Task/T001-repo-setup` | None |
+| T002 | CI pipeline | GitHub Actions for lint, test and coverage gate | Dasun | `Task/T002-ci-pipeline` | T001 |
+| T004 | Product API check | Smoke-test scripts for Open Food Facts and Open Library (reachability, limits) | Pawani | `Task/T004-product-api-check` | None |
+| T005 | Platform API check | Smoke-test scripts for Pl@ntNet, Gemini, Supabase and hosting | Varminsiva | `Task/T005-platform-api-check` | None |
+| T006 | Contract draft v0 | Draft unified result schema and pipeline interface | Varminsiva | `Task/T006-contract-draft` | None |
+| T007 | Flutter scaffold | Project skeleton, folder structure, lint rules | Isira | `Task/T007-flutter-scaffold` | T001 |
 
 **Task dependencies (SP00)** — edges run from dependency → task; dashed = (SS) start-together contract; muted chips = dependency tasks from earlier sprints; `N IN` badges show fan-in.
 
