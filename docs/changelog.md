@@ -1,0 +1,67 @@
+# Changelog
+
+App releases are tagged `v<sprint>` at sprint end [Sprint Plan §1]; release notes per release are
+also delivered with the APK [SRS §2.6 Release notes].
+
+## [0.1.0] — 2026-11-21 (documentation scaffold, branch `docs/setup-project-docs`)
+
+### Added
+- Repository scaffold per project-structure.md: `app/`, `backend/`, `ml/`, `scripts/`, `.github/`
+  (PR template, issue templates, CODEOWNERS owners-TBD, workflows placeholder) with placeholders
+  for code files arriving in T007/T018.
+- Root guides: `AGENTS.md` (copied from the team's Agent.md), `CLAUDE.md` (one line), `README.md`,
+  `CONTRIBUTING.md`.
+- Documentation set: `docs/` index, product, design, ml, api, security, testing (traceability),
+  decisions (ADR-01…12), risks (R1…17), task board, changelog, setup, glossary, git-workflow.
+- Specifications imported to `docs/specifications/`: SRS v1.0, HLD v1.0, AI/ML Design v1.0 (PDF),
+  plus labelling-protocol and interface-contracts stubs.
+- Project management: sprint plan v1.1 moved to `docs/project-management/` (image links adjusted to
+  the new location), sprint files `sprint-00…07`, backlog format, retro and meeting templates.
+- Sprint task-dependency diagrams SP00–SP07 in `docs/diagrams/` (SVG, per the diagram-design skill)
+  plus PNG copies at 2x resolution (rasterized via headless Edge; SVGs remain the editable source).
+
+### Changed
+- Documentation header convention (team decision, 2026-11-21): documents open directly with their
+  title — no YAML frontmatter and no metadata tables in any document. Ownership, status and version
+  are tracked centrally in docs/README.md instead.
+
+### Changed
+- Sprint calendar revised to 14-day sprints (SP00 ends 23 Nov 2026; SP06 feature freeze moved to
+  15 Feb 2027; the separate buffer row is merged into SP07, which now runs to the 28 Feb 2027
+  completion target) — updated in the sprint plan and sprint files.
+- docs/task.md restructured to the full task-plan board: Status (Blocked / Ready / Review / Done),
+  Sprint, Days and Primary-area columns per NexLens_Task_Plan.md.
+
+### Added
+- Overall task-dependency diagram `docs/diagrams/tasks-overall.svg` / `.png`: all 95 tasks as
+  ID-only circles grouped by dashed sprint boundaries, coloured by owner, all 176 dependencies
+  drawn; embedded in docs/task.md.
+
+### Added
+- `.gitignore`: secrets and env files (`.env*` except the `.env.example` template, keystores),
+  Flutter/Dart and Android/iOS build artefacts, Python backend caches, ML datasets and model
+  weights (manifests stay, per project-structure.md §3), coverage output and editor/OS junk.
+
+### Added
+- Interactive task map `docs/task.html`: renders the task board as sprint columns with dependency
+  edges, owner/status filters, search, upstream/downstream chain highlighting and pan/zoom. Reads
+  its data live from docs/task.md (embedded snapshot as file:// fallback).
+
+### Changed
+- Task map (task.html) progress rendering: `Done` tasks show a green check and their outgoing
+  dependency edges turn green; same-sprint dependency edges whose source is not complete turn red
+  while that sprint is Active only — finished and upcoming sprints keep plain edges; the active sprint column is subtly highlighted with an
+  Active / Completed / Upcoming badge computed from the fixed sprint dates.
+- Board vocabulary gains `In Progress` (orange dot) between Ready and Review — a member may hold
+  several ready tasks but executes one at a time; task.html filter and dot updated accordingly
+  (Ready dot is now yellow).
+
+### Added
+- docs/task.html: viewer guide panel (the `?` button, top right) explaining every dot, arrow and
+  sprint badge; automatic sprint-activation refresh (states recompute on their scheduled dates);
+  a "What to do" summary per task in the inspector drawer; and an author-only progress editor
+  that writes status changes back to docs/task.md and refreshes the map.
+
+### Unreleased (code)
+- Application, backend and ML code: not started — Flutter scaffold is task T007 (SP01), proxy T018
+  (SP01) [Sprint Plan §3].
