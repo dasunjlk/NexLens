@@ -17,7 +17,8 @@ CI/CD, release process, runbooks and environment records.
 - Workflow: `.github/workflows/deploy-taskmap.yml` — on pushes to `develop` that change
   `docs/task.md` / `docs/task.html` it publishes **only** `task.html` (plus a root redirect).
   The map uses its embedded task snapshot, so `task.md` and the rest of `docs/` are not deployed.
-  The workflow validates the artifact contains exactly those two files.
+  The workflow validates the artifact contains exactly those two files and checks the Pages API
+  before deployment, failing if the repository setting has drifted away from GitHub Actions.
 - The Pages source setting is repository configuration, not controlled by this workflow. If it is
   set to "Deploy from a branch", GitHub continues publishing the whole `docs/` directory even when
   the Actions workflow succeeds. After switching the source to "GitHub Actions", manually run

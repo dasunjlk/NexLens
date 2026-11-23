@@ -30,6 +30,26 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      # Branch-based Pages deployment bypasses this workflow and exposes all
+      # of docs/. Fail visibly if the repository setting drifts from Actions.
+      - name: Verify GitHub Pages uses workflow deployment
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PAGES_API: https://api.github.com/repos/${{ github.repository }}/pages
+        run: |
+          build_type="$(curl --fail-with-body --silent --show-error \
+            --header "Accept: application/vnd.github+json" \
+            --header "Authorization: Bearer ${GITHUB_TOKEN}" \
+            "$PAGES_API" | jq -r '.build_type')"
+          test "$build_type" = "workflow" || {
+            echo "GitHub Pages must use GitHub Actions, not branch deployment."
+            echo "Set Settings > Pages > Build and deployment > Source to GitHub Actions."
+            exit 1
+          }
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
       - name: Prepare deployment folder (task map only)
         run: |
           mkdir -p _dist
