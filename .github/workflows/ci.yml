@@ -83,7 +83,7 @@ jobs:
         run: flutter test --coverage
       - name: Coverage gate (>= 80% on core modules)
         run: |
-          total=$(awk -F': ' '
+          total=$(awk -F':' '
             /^LF:/ { lf += $2 }
             /^LH:/ { lh += $2 }
             END { if (lf > 0) printf "%.2f", 100 * lh / lf; else print "0.00" }
