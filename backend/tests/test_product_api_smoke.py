@@ -1,4 +1,4 @@
-import json
+﻿import json
 import sys
 import unittest
 import urllib.error
@@ -37,9 +37,8 @@ class ProductApiSmokeTests(unittest.TestCase):
             captured_request = request
             return response
 
-        with patch.object(
-            product_api_smoke.urllib.request, "urlopen", side_effect=fake_urlopen
-        ):
+        target = product_api_smoke.urllib.request
+        with patch.object(target, "urlopen", side_effect=fake_urlopen):
             product_api_smoke.smoke_open_library(timeout=5)
 
         self.assertEqual(captured_request.get_header("Accept"), "application/json")
@@ -53,10 +52,9 @@ class ProductApiSmokeTests(unittest.TestCase):
             {"product": {"product_name": "Test"}},
             headers={"X-RateLimit-Remaining": "100"},
         )
+        target = product_api_smoke.urllib.request
 
-        with patch.object(
-            product_api_smoke.urllib.request, "urlopen", return_value=response
-        ):
+        with patch.object(target, "urlopen", return_value=response):
             result = product_api_smoke.smoke_open_food_facts()
 
         self.assertTrue(result.reachable)
@@ -66,10 +64,9 @@ class ProductApiSmokeTests(unittest.TestCase):
 
     def test_open_library_smoke_accepts_json_response(self):
         response = FakeResponse({"title": "Test book"})
+        target = product_api_smoke.urllib.request
 
-        with patch.object(
-            product_api_smoke.urllib.request, "urlopen", return_value=response
-        ):
+        with patch.object(target, "urlopen", return_value=response):
             result = product_api_smoke.smoke_open_library()
 
         self.assertTrue(result.reachable)
@@ -85,10 +82,9 @@ class ProductApiSmokeTests(unittest.TestCase):
             {"Retry-After": "60"},
             BytesIO(),
         )
+        target = product_api_smoke.urllib.request
 
-        with patch.object(
-            product_api_smoke.urllib.request, "urlopen", side_effect=error
-        ):
+        with patch.object(target, "urlopen", side_effect=error):
             result = product_api_smoke.smoke_open_library()
 
         self.assertTrue(result.reachable)
