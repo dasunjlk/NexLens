@@ -1,0 +1,127 @@
+# CI pipeline — runs on every pull request into develop/main and on pushes to
+# protected branches [git-workflow.md §1; HLD §8.4; AGENTS.md].
+#
+# The Flutter and backend jobs are path-gated: they activate automatically as
+# code lands (T006 Flutter scaffold, T016 proxy — Sprint Plan §3). Until then
+# they report as "skipped", which satisfies required status checks.
+
+name: CI
+
+on:
+  pull_request:
+    branches: [develop, main, "release/**", "hotfix/**"]
+  push:
+    branches: [develop, main, "release/**", "hotfix/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  changes:
+    name: Detect changed areas
+    runs-on: ubuntu-latest
+    outputs:
+      client: ${{ steps.filter.outputs.client }}
+      backend: ${{ steps.filter.outputs.backend }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          filters: |
+            client:
+              - "app/**"
+            backend:
+              - "backend/**"
+
+  secret-scan:
+    name: Secret scan (gitleaks)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  dependency-review:
+    name: Dependency review
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/dependency-review-action@v4
+
+  client:
+    name: Flutter client (format, analyze, tests, coverage gate)
+    needs: changes
+    if: needs.changes.outputs.client == 'true'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - name: Install dependencies
+        run: flutter pub get
+      - name: Verify formatting
+        run: dart format --set-exit-if-changed .
+      - name: Static analysis
+        run: flutter analyze
+      - name: Tests with coverage
+        run: flutter test --coverage
+      - name: Coverage gate (>= 80% on core modules)
+        run: |
+          total=$(awk -F': ' '
+            /^LF:/ { lf += $2 }
+            /^LH:/ { lh += $2 }
+            END { if (lf > 0) printf "%.2f", 100 * lh / lf; else print "0.00" }
+          ' coverage/lcov.info)
+          echo "Line coverage: ${total}%"
+          awk -v t="$total" 'BEGIN { if (t + 0 < 80) { print "Coverage gate FAILED (>= 80% required)"; exit 1 } }'
+
+  backend:
+    name: Backend (black, ruff, mypy, pytest)
+    needs: changes
+    if: needs.changes.outputs.backend == 'true'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install tooling
+        run: |
+          python -m pip install --upgrade pip
+          pip install black ruff mypy pytest pytest-cov
+          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+      - name: Format check (black)
+        run: black --check .
+      - name: Lint (ruff)
+        run: ruff check .
+      - name: Type check (mypy)
+        # Strict mypy gate binds from T016, when the Pydantic schemas land.
+        run: mypy app tests || (echo "mypy findings are non-blocking until T016" && exit 0)
+      - name: Tests (pytest)
+        # Exit code 5 = no tests collected yet; tolerable until T016 adds the
+        # backend suite (backend coverage gate lands with T041).
+        run: |
+          set +e
+          pytest --cov=app --cov-report=term-missing
+          code=$?
+          if [ "$code" -eq 5 ]; then echo "No backend tests collected yet - skipped until T016"; exit 0; fi
+          exit $code

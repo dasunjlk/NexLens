@@ -1,22 +1,31 @@
+---
+title: Sprint SP07 — Hardening and Release
+owner: Team Leader
+status: draft
+version: 0.1
+last_updated: 2026-11-23
+related: [../NexLens_Sprint_Plan.md, ../../diagrams/07.svg]
+---
+
 # Sprint SP07: Hardening and Release
 
-Extracted verbatim from the sprint plan of record
-([../NexLens_Sprint_Plan.md](../NexLens_Sprint_Plan.md) §3); that file governs if they diverge.
-Task-dependency diagram: [../../diagrams/sp07.svg](../../diagrams/sp07.svg).
+Extracted from the task plan of record
+([../NexLens_Sprint_Plan.md](../NexLens_Sprint_Plan.md)); that file governs if they diverge.
+Task-dependency diagram: [../../diagrams/07.svg](../../diagrams/07.svg).
 
 **Goal:** Bug fixes only, no new features. Release v1.0 and finalise the repository.
 
 | Task ID | Task | Description | Owner | Branch | Depends on |
 |---|---|---|---|---|---|
-| T093 | Release blockers | Triage and fix release-blocking bugs | Dasun | `Task/T093-release-blockers` | T082 |
-| T094 | Release v1.0 | Signed APK, GitHub Release, tag | Dasun | `Task/T094-release-v1` | T093, T097, T100, T101, T103 |
-| T096 | Repository final | README, setup and deployment guide, repo cleanup | Dasun | `Task/T096-repo-final` | T093, T101 |
-| T097 | Product lane fixes | Bug fixes in product and data lane | Pawani | `Task/T097-product-fixes` | T082 |
-| T099 | Demo data | Fixtures and sample data for demos | Pawani | `Task/T099-demo-data` | T097 |
-| T100 | Platform fixes | Bug fixes in platform and pipelines | Varminsiva | `Task/T100-platform-fixes` | T082 |
-| T101 | Deployment verification | Redeploy from scratch, backup and restore test | Varminsiva | `Task/T101-deployment-verification` | T086 |
-| T103 | UI fixes | Bug fixes in the application | Isira | `Task/T103-ui-fixes` | T082 |
-| T104 | In-app help | Onboarding and in-app help text | Isira | `Task/T104-in-app-help` | T090 |
+| T087 | Release blockers | Triage and fix release-blocking bugs | A | `Task/T087-release-blockers` | T078 |
+| T088 | Release v1.0 | Signed APK, GitHub Release, tag | A | `Task/T088-release-v1` | T087, T090, T092, T093, T094 |
+| T089 | Repository final | README, setup and deployment guide, repo cleanup | A | `Task/T089-repo-final` | T087, T093 |
+| T090 | Product lane fixes | Bug fixes in product and data lane | B | `Task/T090-product-fixes` | T078 |
+| T091 | Demo data | Fixtures and sample data for demos | B | `Task/T091-demo-data` | T090 |
+| T092 | Platform fixes | Bug fixes in platform and pipelines | C | `Task/T092-platform-fixes` | T078 |
+| T093 | Deployment verification | Redeploy from scratch, backup and restore test | C | `Task/T093-deployment-verification` | T082 |
+| T094 | UI fixes | Bug fixes in the application | D | `Task/T094-ui-fixes` | T078 |
+| T095 | In-app help | Onboarding and in-app help text | D | `Task/T095-in-app-help` | T085 |
 
 **Task dependencies (SP07)** — edges run from dependency → task; dashed = (SS) start-together contract; muted chips = dependency tasks from earlier sprints; `N IN` badges show fan-in.
 
