@@ -6,10 +6,9 @@ import json
 import sys
 import urllib.error
 import urllib.request
+from collections.abc import Iterable
 from dataclasses import asdict, dataclass
-from datetime import datetime, timezone
-from typing import Dict, Iterable, Optional
-
+from datetime import UTC, datetime
 
 OPEN_FOOD_FACTS_URL = (
     "https://world.openfoodfacts.org/api/v2/product/3017620422003.json"
@@ -23,30 +22,29 @@ class SmokeResult:
     provider: str
     url: str
     reachable: bool
-    status: Optional[int]
+    status: int | None
     valid_response: bool
     elapsed_ms: int
     licence: str
     terms_url: str
-    limits: Dict[str, str]
-    error: Optional[str] = None
+    limits: dict[str, str]
+    error: str | None = None
 
 
-def _limit_headers(headers: Dict[str, str]) -> Dict[str, str]:
-    result: Dict[str, str] = {}
+def _limit_headers(headers: dict[str, str]) -> dict[str, str]:
+    result: dict[str, str] = {}
     for name, value in headers.items():
         normalized = name.lower()
-        if (
-            normalized.startswith("x-ratelimit")
-            or normalized.startswith("ratelimit")
-            or normalized in {"retry-after", "cf-ray"}
-        ):
+        if normalized.startswith(("x-ratelimit", "ratelimit")) or normalized in {
+            "retry-after",
+            "cf-ray",
+        }:
             result[name] = value
     return result
 
 
 def _request(url: str, timeout: float, user_agent: str) -> SmokeResult:
-    started = datetime.now(timezone.utc)
+    started = datetime.now(UTC)
     request = urllib.request.Request(
         url,
         headers={
@@ -60,9 +58,7 @@ def _request(url: str, timeout: float, user_agent: str) -> SmokeResult:
             body = response.read()
             status = response.status
             headers = {key: value for key, value in response.headers.items()}
-        elapsed = int(
-            (datetime.now(timezone.utc) - started).total_seconds() * 1000
-        )
+        elapsed = int((datetime.now(UTC) - started).total_seconds() * 1000)
 
         valid_response = False
         try:
@@ -94,9 +90,7 @@ def _request(url: str, timeout: float, user_agent: str) -> SmokeResult:
             limits=_limit_headers(headers),
         )
     except urllib.error.HTTPError as exc:
-        elapsed = int(
-            (datetime.now(timezone.utc) - started).total_seconds() * 1000
-        )
+        elapsed = int((datetime.now(UTC) - started).total_seconds() * 1000)
         headers = {key: value for key, value in exc.headers.items()}
         provider = "Open Food Facts" if "openfoodfacts" in url else "Open Library"
         return SmokeResult(
@@ -120,9 +114,7 @@ def _request(url: str, timeout: float, user_agent: str) -> SmokeResult:
             error=f"HTTP {exc.code}",
         )
     except (urllib.error.URLError, TimeoutError, OSError) as exc:
-        elapsed = int(
-            (datetime.now(timezone.utc) - started).total_seconds() * 1000
-        )
+        elapsed = int((datetime.now(UTC) - started).total_seconds() * 1000)
         provider = "Open Food Facts" if "openfoodfacts" in url else "Open Library"
         return SmokeResult(
             provider=provider,
@@ -175,15 +167,21 @@ def main() -> int:
 
     results = list(run_smoke_checks(args.timeout, args.user_agent))
     report = {
-        "checked_at": datetime.now(timezone.utc).isoformat(),
+        "checked_at": datetime.now(UTC).isoformat(),
         "providers": [asdict(result) for result in results],
     }
     print(json.dumps(report, indent=2))
 
-    return 0 if all(
-        result.reachable and result.status is not None and 200 <= result.status < 300
-        for result in results
-    ) else 1
+    return (
+        0
+        if all(
+            result.reachable
+            and result.status is not None
+            and 200 <= result.status < 300
+            for result in results
+        )
+        else 1
+    )
 
 
 if __name__ == "__main__":

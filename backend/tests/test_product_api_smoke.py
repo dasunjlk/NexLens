@@ -1,11 +1,10 @@
 import json
-from io import BytesIO
-from pathlib import Path
 import sys
 import unittest
-from unittest.mock import patch
 import urllib.error
-
+from io import BytesIO
+from pathlib import Path
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
 
