@@ -1,1 +1,2 @@
-# Placeholder - backend dependencies are pinned in task T018 (SP01).
+# Pinned HTTP client for the external-service smoke checks.
+requests==2.34.2

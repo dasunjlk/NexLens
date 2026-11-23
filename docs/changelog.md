@@ -65,3 +65,4 @@ also delivered with the APK [SRS §2.6 Release notes].
 ### Unreleased (code)
 - Application, backend and ML code: not started — Flutter scaffold is task T007 (SP01), proxy T018
   (SP01) [Sprint Plan §3].
+- Added a Requests-based product API smoke check and recorded published Open Food Facts/Open Library rate limits and licensing guidance.

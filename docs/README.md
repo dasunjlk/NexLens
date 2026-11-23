@@ -50,9 +50,18 @@ visual board (dependency chains, search, owner/status filters, pan/zoom) |
 
 ## Conventions
 
-- Documents open directly with their title — no YAML frontmatter and no metadata tables in any
-  document (team decision, 2026-11-21). Ownership, status and version are tracked centrally in the
-  index above; `kebab-case.md` filenames [project-structure §3].
+- Every Markdown document starts with a level-one title as its first content line, followed by its
+  body. For example:
+
+  ```markdown
+  # Document title
+
+  Opening context or summary.
+  ```
+
+- Do not add YAML frontmatter or metadata tables to document headers (team decision, 2026-11-21).
+  Ownership, status and version are tracked centrally in the index above; `kebab-case.md`
+  filenames [project-structure §3].
 - IDs: FR-xx, NFR-xx, IR-xx, DR-xx, UCS-xx (SRS); I1–I7 (interfaces); ADR-nn (decisions);
   R# (risks); TC-### (test cases); T### (tasks); SPxx (sprints); B-## (backlog).
 - Unknowns are written as `TBD (owner: <role>)` and listed under Open Questions in the file
