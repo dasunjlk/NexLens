@@ -8,7 +8,7 @@ name: Deploy task map
 on:
   push:
     branches: [develop]
-    paths: ["docs/task.md", "docs/task.html"]
+    paths: ["docs/task.md", "docs/task.html", "docs/index.html"]
   workflow_dispatch:
 
 permissions:

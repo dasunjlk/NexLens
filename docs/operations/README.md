@@ -14,6 +14,9 @@ CI/CD, release process, runbooks and environment records.
 
 - Source: **Settings → Pages → Build and deployment → Source: GitHub Actions** (do NOT use
   "Deploy from a branch" — that publishes the whole docs/ tree, including the specification PDFs).
+- Fallback: `docs/index.html` redirects the site root to `task.html`, including if the repository
+  setting is accidentally changed back to branch deployment. It does not replace the required
+  GitHub Actions source, which is what prevents direct publication of other documentation files.
 - Workflow: `.github/workflows/deploy-taskmap.yml` — on pushes to `develop` that change
   `docs/task.md` / `docs/task.html` it publishes **only** `task.html` (plus a root redirect).
   The map uses its embedded task snapshot, so `task.md` and the rest of `docs/` are not deployed.
