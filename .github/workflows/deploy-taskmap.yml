@@ -1,5 +1,5 @@
-# Deploys ONLY the interactive task map (task.html + task.md) to GitHub Pages.
-# The rest of docs/ (specifications, design docs, PDFs) is never published.
+# Deploys only task.html and a root redirect to GitHub Pages.
+# Pages must use the GitHub Actions source; branch deployment exposes all of docs/.
 # Switch Pages source to "GitHub Actions" before the first run:
 #   Settings -> Pages -> Build and deployment -> Source: GitHub Actions
 
@@ -34,10 +34,13 @@ jobs:
         run: |
           mkdir -p _dist
           cp docs/task.html _dist/
-          cp docs/task.md _dist/
           printf '%s\n' \
             '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=task.html"><title>NexLens task map</title></head><body><p>Redirecting to <a href="task.html">the task map</a>&hellip;</p></body></html>' \
             > _dist/index.html
+          test -f _dist/task.html
+          test -f _dist/index.html
+          test ! -e _dist/task.md
+          test "$(find _dist -type f | wc -l)" -eq 2
 
       - name: Upload Pages artifact
         id: deployment

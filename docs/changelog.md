@@ -64,9 +64,13 @@ also delivered with the APK [SRS §2.6 Release notes].
 
 ### Added
 - GitHub Actions deployment for the task map (`.github/workflows/deploy-taskmap.yml`): publishes
-  **only** `task.html` + `task.md` to Pages on changes to `develop` — the specification PDFs and
-  the rest of docs/ are never served. Replaces the earlier branch-based deployment, which
-  published the whole docs/ folder.
+  **only** `task.html` plus a root redirect to Pages on changes to `develop`. Replaces the earlier
+  branch-based deployment, which published the whole docs/ folder.
+
+### Fixed
+- Pages artifact now excludes `task.md` and validates its exact file count. The task map falls back
+  to its embedded snapshot when `task.md` is not deployed; Pages must use the GitHub Actions source
+  because branch-based publishing is a repository setting and still exposes the full `docs/` tree.
 
 ### Changed
 - Member placeholders replaced with real names across the board, sprint plan, sprint files, task

@@ -15,10 +15,14 @@ CI/CD, release process, runbooks and environment records.
 - Source: **Settings → Pages → Build and deployment → Source: GitHub Actions** (do NOT use
   "Deploy from a branch" — that publishes the whole docs/ tree, including the specification PDFs).
 - Workflow: `.github/workflows/deploy-taskmap.yml` — on pushes to `develop` that change
-  `docs/task.md` / `docs/task.html` it publishes **only** those two files (plus a root redirect),
-  so the specifications and other documentation are never served. Manual run: Actions →
-  "Deploy task map" → Run workflow (run it once right after switching the source).
-- Site: `https://<owner>.github.io/NexLens/task.html` — badge shows "Live · task.md".
+  `docs/task.md` / `docs/task.html` it publishes **only** `task.html` (plus a root redirect).
+  The map uses its embedded task snapshot, so `task.md` and the rest of `docs/` are not deployed.
+  The workflow validates the artifact contains exactly those two files.
+- The Pages source setting is repository configuration, not controlled by this workflow. If it is
+  set to "Deploy from a branch", GitHub continues publishing the whole `docs/` directory even when
+  the Actions workflow succeeds. After switching the source to "GitHub Actions", manually run
+  Actions → "Deploy task map" → Run workflow to replace the branch-based site.
+- Site: `https://<owner>.github.io/NexLens/task.html` — the map shows its embedded snapshot.
 - Requires the branch on GitHub: push `docs/setup-project-docs`, PR into `develop`, merge.
 - Private repos need GitHub Pro/Team for Pages and ruleset enforcement (Student Developer Pack
   covers the Team plan via an organisation); Pages visibility can be limited to collaborators.
