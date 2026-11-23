@@ -5,7 +5,13 @@ What this PR does and why (2–3 lines).
 Closes #<id> · Sprint <N> · Task <ID>
 
 ## Type of Change
-- [ ] feat  - [ ] fix  - [ ] refactor  - [ ] docs  - [ ] test  - [ ] model  - [ ] chore
+- [ ] feat
+- [ ] fix
+- [ ] refactor
+- [ ] docs
+- [ ] test
+- [ ] model
+- [ ] chore
 
 ## Changes
 - 
@@ -16,7 +22,9 @@ Depends on: PR/branch #<id> (or "none")
 Interfaces affected (I1–I7): none / <list> (other-side owner approval needed)
 
 ## How Tested
-- [ ] Unit tests  - [ ] Widget/integration tests  - [ ] Real device (model: ____)
+- [ ] Unit tests
+- [ ] Widget/integration tests
+- [ ] Real device (model: ____)
 Steps / results:
 
 ## Screenshots (UI changes)
