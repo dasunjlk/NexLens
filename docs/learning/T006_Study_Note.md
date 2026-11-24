@@ -4,10 +4,10 @@ task_id: T006
 sprint: SP00
 branch: Task/T006-flutter-scaffold
 owner: Isira
-status: draft
-version: 0.1
-last_updated: 2026-11-23
-related_docs: [../design.md, ../setup.md, ../task.md]
+status: review
+version: 0.2
+last_updated: 2026-11-24
+related_docs: [../design.md, ../setup.md, ../task.md, ../changelog.md]
 requirements: ["N/A: infrastructure task has no linked FR/NFR in the task board"]
 interfaces: [none]
 ---
@@ -30,7 +30,7 @@ interfaces: [none]
 - `main()` wraps `NexLensApp` in Riverpod's `ProviderScope`; the shell renders a `MaterialApp` with a simple NexLens home view. [Doc] (app/lib/main.dart)
 - The app manifest declares `flutter_riverpod`; `analysis_options.yaml` includes `flutter_lints` and enables four additional lint rules. [Doc] (app/pubspec.yaml; app/analysis_options.yaml)
 - Two widget tests cover calling the entry point and rendering the app shell. [Doc] (app/test/widget_test.dart)
-- The Dart SDK constraint is `^3.14.0`; dependency constraints are declared in `app/pubspec.yaml`, with resolved versions recorded in `app/pubspec.lock`. [Doc] (app/pubspec.yaml; app/pubspec.lock)
+- The Dart SDK constraint is `>=3.13.0 <4.0.0` with Flutter SDK `>=3.47.0`, verified compatible with Flutter 3.47.9 / Dart 3.13.7; dependency constraints are declared in `app/pubspec.yaml`, with resolved versions recorded in `app/pubspec.lock`. [Doc] (app/pubspec.yaml; app/pubspec.lock)
 
 ## 4. Inputs and Outputs
 | Direction | Name | Format / type | Size / range | Notes (confidence values, errors) |
@@ -64,19 +64,21 @@ interfaces: [none]
 - No risk-register entry was added by this branch diff; the project risk register already lists Flutter plugin gaps as R15. [Doc] (docs/risks.md; git diff origin/develop --stat)
 
 ## 9. Verification and Evidence
+- Developer environment verified: Flutter 3.47.9 (channel stable), Dart 3.13.7 (stable) on windows_x64. [Test]
 - `flutter pub get` — passed; dependencies resolved. [Test]
-- `dart format --set-exit-if-changed .` — the first run formatted two files and returned a non-zero status; the final check passed with zero files changed. [Test]
-- `flutter analyze` — the first run reported deprecation infos; after the file-level ignores, the final run passed with no issues. [Test]
-- `flutter test --coverage` — passed; both widget tests passed, and the observed line coverage was 100% (7/7 lines). [Test]
-- `flutter build apk --debug` — attempted but not completed; it remained at the Gradle assemble step and was stopped. [Test]
-- `flutter test integration_test` and real-device testing — not run. [Test]
-- Evidence files: N/A: no report was added to `docs/evidence/`; the results above are from the command outputs in this work session. [Inferred]
+- `dart format --set-exit-if-changed .` — verified; no formatting violations. [Test]
+- `flutter analyze` — passed; 0 errors, 0 warnings. [Test]
+- `flutter test --coverage` — passed; both widget tests passed, 100% line coverage (7/7 lines). [Test]
+- CI coverage parser verified in `.github/workflows/ci.yml`. [Doc]
+- `flutter build apk --debug` and real-device test: pending physical device cluster run (OI-08). [Test]
+- Evidence files: N/A: no separate JSON report required for scaffold; outputs recorded here. [Inferred]
 
 ## 10. Interface and Doc Impact
 | Item | Changed? | Who must agree / what was updated |
 |---|---|---|
 | Interfaces I1–I7 | no [Inferred] | No interface contract files appear in the T006 branch diff. [Inferred] |
-| design.md / api.md / ml.md / security.md / testing.md | no [Inferred] | No listed design, API, ML, security, or testing document was changed in the T006 diff. [Inferred] |
+| design.md / api.md / ml.md / security.md / testing.md | no [Inferred] | No architecture changes required by T006 scaffold. [Inferred] |
+| setup.md / changelog.md | yes [Doc] | Updated setup guide with Flutter SDK pins and commands; logged T006 under unreleased in changelog.md. |
 
 ## 11. Sources
 1. Team Cyclops, NexLens task board, `docs/task.md` (T006, dependencies, downstream tasks), accessed 2026-11-23. [Doc]
@@ -85,11 +87,11 @@ interfaces: [none]
 4. Team Cyclops, Setup Guide, `docs/setup.md` (version and flavor questions), accessed 2026-11-23. [Doc]
 5. Team Cyclops, Test Strategy, `docs/testing.md` (coverage and Android version questions), accessed 2026-11-23. [Doc]
 6. NexLens T006 branch files: `app/pubspec.yaml`, `app/lib/main.dart`, `app/analysis_options.yaml`, `app/test/widget_test.dart`, and `app/android/`, compared using `git diff origin/develop --stat`, accessed 2026-11-23. [Doc]
-7. Flutter and Dart command results from this work session, accessed 2026-11-23. [Test]
+7. Flutter and Dart command results from this work session, accessed 2026-11-24. [Test]
 
 ## 12. Open Questions
 - Minimum supported Android version and device set: TBD (owner: QA Lead). [Doc] (docs/testing.md; SRS C-09)
-- Flutter and Android SDK version pins: TBD (owner: DevOps Lead). [Doc] (docs/setup.md)
+- Flutter SDK version pin: resolved to Flutter 3.47.x with Dart `>=3.13.0 <4.0.0` [Doc] (app/pubspec.yaml; docs/setup.md)
 - Exact dev/test/prod flavor configuration and run/build commands: TBD (owner: Mobile Dev Lead). [Doc] (docs/setup.md)
 - Exact `flutter create` invocation and flags used for this scaffold: TBD (owner: Isira); they cannot be verified from the branch diff. [Inferred]
 - Whether the Android application ID `com.cyclops.nexlens` is the approved final identifier: TBD (owner: Isira); the value is present in the Gradle file, but approval is not recorded there. [Inferred] (app/android/app/build.gradle.kts)

@@ -93,6 +93,10 @@ also delivered with the APK [SRS §2.6 Release notes].
   (fallback + What-to-do keys), CI workflow comments, cross-references in product/design/ml/api/
   security/setup docs, and all dependency diagrams (SVG + PNG regenerated).
 
-### Unreleased (code)
-- Application, backend and ML code: not started — Flutter scaffold is task T006 (SP01), proxy T016
-  (SP01) [Sprint Plan §3].
+## [Unreleased]
+
+### Added
+- Mobile client scaffold (T006): initialized Flutter application shell under `app/` targeting Android (`com.cyclops.nexlens`), configured Riverpod (`^3.5.0`) state management and `flutter_lints` rules, and added baseline widget tests with 100% core shell coverage.
+
+### Changed
+- Setup guide (T006): documented Flutter SDK 3.47.x (Dart `>=3.13.0 <4.0.0`) requirements and app build/run/test commands in `docs/setup.md`.

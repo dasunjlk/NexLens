@@ -1,17 +1,17 @@
-# nexlens
+# NexLens Mobile Client
 
-A new Flutter project.
+Context-aware visual recognition assistant mobile application built with Flutter, Dart, and Riverpod.
 
 ## Getting Started
 
-This project is a starting point for a Flutter application.
+### Prerequisites
+- Flutter SDK 3.47.x (Dart `>=3.13.0 <4.0.0`)
+- Android Studio / Android SDK with platform tools
 
-A few resources to get you started if this is your first Flutter project:
-
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+### Verification Commands
+From the `app/` directory:
+- Format code: `dart format .`
+- Static analysis: `flutter analyze`
+- Run tests with coverage: `flutter test --coverage`
+- Run application: `flutter run`
+- Build debug APK: `flutter build apk --debug`
