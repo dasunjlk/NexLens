@@ -52,13 +52,14 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-  dependency-review:
-    name: Dependency review
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/dependency-review-action@v4
+  # Disabled on private repo (requires GitHub Advanced Security license)
+  # dependency-review:
+  #   name: Dependency review
+  #   if: github.event_name == 'pull_request'
+  #   runs-on: ubuntu-latest
+  #   steps:
+  #     - uses: actions/checkout@v4
+  #     - uses: actions/dependency-review-action@v4
 
   client:
     name: Flutter client (format, analyze, tests, coverage gate)
@@ -83,7 +84,7 @@ jobs:
         run: flutter test --coverage
       - name: Coverage gate (>= 80% on core modules)
         run: |
-          total=$(awk -F': ' '
+          total=$(awk -F':' '
             /^LF:/ { lf += $2 }
             /^LH:/ { lh += $2 }
             END { if (lf > 0) printf "%.2f", 100 * lh / lf; else print "0.00" }

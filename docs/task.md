@@ -42,10 +42,10 @@ it shows its embedded snapshot).
 |---|---|---|---|---|---|---|---|---|
 | T001 | SP00 | Repository setup and branch protection | Done | Dasun | 1 | None | `Task/T001-repo-setup` | Repository-wide |
 | T002 | SP00 | CI pipeline (lint, test, coverage gate) | Done | Dasun | 2 | T001 | `Task/T002-ci-pipeline` | CI and infrastructure |
-| T003 | SP00 | Product API smoke tests (Open Food Facts, Open Library) | Ready | Pawani | 1 | None | `Task/T003-product-api-check` | Product data |
+| T003 | SP00 | Product API smoke tests (Open Food Facts, Open Library) | Done | Pawani | 1 | None | `Task/T003-product-api-check` | Product data |
 | T004 | SP00 | Platform API smoke tests (Pl@ntNet, Gemini, Supabase, hosting) | Done | Varminsiva | 1 | None | `Task/T004-platform-api-check` | Platform services |
 | T005 | SP00 | Result schema and pipeline interface draft | Ready | Varminsiva | 2 | None | `Task/T005-contract-draft` | API contracts |
-| T006 | SP00 | Flutter project scaffold | Ready | Isira | 1 | T001 | `Task/T006-flutter-scaffold` | Mobile app shell |
+| T006 | SP00 | Flutter project scaffold | Done | Isira | 1 | T001 | `Task/T006-flutter-scaffold` | Mobile app shell |
 | T007 | SP01 | Router output contract v1 | Blocked | Dasun | 1 | T005, T014 (SS) | `Task/T007-router-contract` | API contracts |
 | T008 | SP01 | Label schema and labelling tool setup | Blocked | Dasun | 2 | None | `Task/T008-labelling-setup` | Dataset and labelling |
 | T009 | SP01 | Evaluation harness (accuracy, confusion matrix, latency) | Blocked | Dasun | 3 | T008 | `Task/T009-eval-harness` | Evaluation |

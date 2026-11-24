@@ -38,4 +38,9 @@ CI/CD, release process, runbooks and environment records.
 
 ## Current state
 
+- [Product API smoke report, 2026-11-23](product-api-smoke-2026-11-23.json): Open Food Facts
+  and Open Library both returned HTTP 200 with JSON from the local developer workstation. The
+  report tests that workstation's egress only; no development deployment egress region was
+  configured, so reachability from it remains unverified. Published limits and licensing are
+  recorded in [product API terms](../references/product-api-terms.md).
 - [Platform API smoke report, 2026-11-24](platform-api-smoke-2026-11-24.json): Script `scripts/platform_api_smoke.py` executed successfully. In the absence of environment credentials (`PLANTNET_API_KEY`, `GEMINI_API_KEY`, `SUPABASE_URL`/`SUPABASE_ANON_KEY`, `BACKEND_BASE_URL`), all providers report safely as unconfigured without making unauthorized network calls or leaking secrets.
