@@ -1,4 +1,5 @@
-# Deploys only task.html and a root redirect to GitHub Pages.
+# Syncs task board from GitHub Issues & Milestones and deploys task.html
+# and a root redirect to GitHub Pages.
 # Pages must use the GitHub Actions source; branch deployment exposes all of docs/.
 # Switch Pages source to "GitHub Actions" before the first run:
 #   Settings -> Pages -> Build and deployment -> Source: GitHub Actions
@@ -6,13 +7,18 @@
 name: Deploy task map
 
 on:
+  issues:
+    types: [opened, edited, deleted, closed, reopened, labeled, unlabeled, assigned, unassigned, milestoned, demilestoned]
+  milestone:
+    types: [created, closed, opened, edited, deleted]
   push:
     branches: [develop]
-    paths: ["docs/task.md", "docs/task.html", "docs/index.html"]
+    paths: ["docs/task.md", "docs/task.html", "scripts/sync_github_tasks.py"]
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
+  issues: read
   pages: write
   id-token: write
 
@@ -29,12 +35,35 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Sync task board from GitHub Issues
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: |
+          python scripts/sync_github_tasks.py
+
+      - name: Commit updated task docs if changed
+        if: github.event_name == 'issues' || github.event_name == 'milestone' || github.event_name == 'workflow_dispatch'
+        run: |
+          git config --local user.name "github-actions[bot]"
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
+          git add docs/task.md docs/task.html
+          git diff --staged --quiet || (git commit -m "docs(tasks): sync task board from GitHub Issues [skip ci]" && git push origin develop)
 
       # Branch-based Pages deployment bypasses this workflow and exposes all
       # of docs/. Fail visibly if the repository setting drifts from Actions.
       - name: Verify GitHub Pages uses workflow deployment
         env:
-          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PAGES_API: https://api.github.com/repos/${{ github.repository }}/pages
         run: |
           build_type="$(curl --fail-with-body --silent --show-error \
