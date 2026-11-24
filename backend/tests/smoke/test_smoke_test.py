@@ -2,10 +2,10 @@
 
 import json
 import unittest
+from typing import Self
 from unittest.mock import Mock, patch
 
 import requests
-
 from smoke_test import build_report, probe_service
 
 
@@ -23,7 +23,7 @@ class FakeResponse:
             "RateLimit-Remaining": "14",
         }
 
-    def __enter__(self) -> "FakeResponse":
+    def __enter__(self) -> Self:
         return self
 
     def __exit__(self, *_args: object) -> None:

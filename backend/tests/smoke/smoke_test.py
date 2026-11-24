@@ -11,7 +11,7 @@ import json
 import os
 import sys
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlencode
@@ -48,11 +48,7 @@ SERVICES = (
 
 def _response_headers(headers: Any) -> dict[str, str]:
     found = {name.lower(): value for name, value in headers.items()}
-    return {
-        name: found[name]
-        for name in RATE_LIMIT_HEADERS
-        if name in found
-    }
+    return {name: found[name] for name in RATE_LIMIT_HEADERS if name in found}
 
 
 def probe_service(
@@ -96,8 +92,7 @@ def probe_service(
                     except (json.JSONDecodeError, UnicodeDecodeError):
                         pass
             result["reachable"] = (
-                200 <= response.status_code < 300
-                and result["response_is_json_object"]
+                200 <= response.status_code < 300 and result["response_is_json_object"]
             )
             if not result["reachable"]:
                 result["error"] = (
@@ -118,7 +113,7 @@ def build_report(region: str | None, user_agent: str, timeout: float) -> dict[st
         for service in SERVICES
     ]
     return {
-        "checked_at_utc": datetime.now(timezone.utc).isoformat(),
+        "checked_at_utc": datetime.now(UTC).isoformat(),
         "development_region": region,
         "region_note": (
             "The probe uses this process's network egress. This operator-supplied label "
