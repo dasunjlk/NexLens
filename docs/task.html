@@ -1,372 +1,956 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NexLens · Interactive Task Map</title>
-  <style>
-    :root {
-      --bg: #0d1117;
-      --surface: #161b22;
-      --surface-hover: #1c2128;
-      --border: #30363d;
-      --text: #e6edf3;
-      --muted: #8b949e;
-      --blue: #2f81f7;
-      --amber: #d29922;
-      --green: #3fb950;
-      --purple: #a371f7;
-      --edge: #484f58;
-      --red: #f85149;
-      --yellow: #e3b341;
-      --orange: #f0883e;
-    }
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NexLens · Interactive Task Map</title>
+    <style>
+      :root {
+        --bg: #0d1117;
+        --surface: #161b22;
+        --surface-hover: #1c2128;
+        --border: #30363d;
+        --text: #e6edf3;
+        --muted: #8b949e;
+        --blue: #2f81f7;
+        --amber: #d29922;
+        --green: #3fb950;
+        --purple: #a371f7;
+        --edge: #484f58;
+        --red: #f85149;
+        --yellow: #e3b341;
+        --orange: #f0883e;
+      }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body {
-      width: 100%; height: 100%;
-      background: var(--bg); color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
-      overflow: hidden; user-select: none;
-    }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        background: var(--bg);
+        color: var(--text);
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial,
+          sans-serif;
+        overflow: hidden;
+        user-select: none;
+      }
 
-    /* Top Bar */
-    .topbar {
-      position: fixed; top: 0; left: 0; right: 0; height: 54px;
-      background: rgba(13, 17, 23, 0.92); backdrop-filter: blur(8px);
-      border-bottom: 1px solid var(--border);
-      display: flex; align-items: center; gap: 12px; padding: 0 16px;
-      z-index: 30;
-    }
-    .brand { font-weight: 600; font-size: 14px; display: flex; align-items: center; gap: 8px; white-space: nowrap; }
-    .brand span { color: var(--muted); font-weight: 400; font-size: 12px; }
-    .divider { width: 1px; height: 22px; background: var(--border); }
+      /* Top Bar */
+      .topbar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 54px;
+        background: rgba(13, 17, 23, 0.92);
+        backdrop-filter: blur(8px);
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 0 16px;
+        z-index: 30;
+      }
+      .brand {
+        font-weight: 600;
+        font-size: 14px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        white-space: nowrap;
+      }
+      .brand span {
+        color: var(--muted);
+        font-weight: 400;
+        font-size: 12px;
+      }
+      .divider {
+        width: 1px;
+        height: 22px;
+        background: var(--border);
+      }
 
-    .search {
-      background: var(--surface); border: 1px solid var(--border); color: var(--text);
-      border-radius: 6px; padding: 6px 10px; font-size: 12px; width: 200px; outline: none;
-    }
-    .search:focus { border-color: var(--blue); }
+      .search {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        color: var(--text);
+        border-radius: 6px;
+        padding: 6px 10px;
+        font-size: 12px;
+        width: 200px;
+        outline: none;
+      }
+      .search:focus {
+        border-color: var(--blue);
+      }
 
-    select, .pill-btn {
-      background: var(--surface); border: 1px solid var(--border); color: var(--text);
-      border-radius: 6px; padding: 5px 10px; font-size: 12px; cursor: pointer; outline: none;
-    }
-    .pill-btn.active { background: rgba(47, 129, 247, 0.16); border-color: var(--blue); color: #79c0ff; }
-    .pill-btn:hover { background: var(--surface-hover); }
+      select,
+      .pill-btn {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        color: var(--text);
+        border-radius: 6px;
+        padding: 5px 10px;
+        font-size: 12px;
+        cursor: pointer;
+        outline: none;
+      }
+      .pill-btn.active {
+        background: rgba(47, 129, 247, 0.16);
+        border-color: var(--blue);
+        color: #79c0ff;
+      }
+      .pill-btn:hover {
+        background: var(--surface-hover);
+      }
 
-    .legend {
-      margin-left: auto; display: flex; align-items: center; gap: 14px; font-size: 11px; color: var(--muted);
-    }
-    .legend-item { display: flex; align-items: center; gap: 5px; }
-    .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+      .legend {
+        margin-left: auto;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        font-size: 11px;
+        color: var(--muted);
+      }
+      .legend-item {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+      }
+      .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        display: inline-block;
+      }
 
-    /* Canvas */
-    #viewport {
-      position: fixed; top: 54px; left: 0; right: 0; bottom: 0;
-      cursor: grab; overflow: hidden;
-      background-image: radial-gradient(rgba(139, 148, 158, 0.14) 1px, transparent 1px);
-      background-size: 24px 24px;
-    }
-    #viewport.grabbing { cursor: grabbing; }
-    #world {
-      position: absolute; top: 0; left: 0; transform-origin: 0 0;
-    }
+      /* Canvas */
+      #viewport {
+        position: fixed;
+        top: 54px;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        cursor: grab;
+        overflow: hidden;
+        background-image: radial-gradient(
+          rgba(139, 148, 158, 0.14) 1px,
+          transparent 1px
+        );
+        background-size: 24px 24px;
+      }
+      #viewport.grabbing {
+        cursor: grabbing;
+      }
+      #world {
+        position: absolute;
+        top: 0;
+        left: 0;
+        transform-origin: 0 0;
+      }
 
-    /* Sprint Column Headers */
-    .sprint-col {
-      position: absolute; top: 18px;
-      border-radius: 10px;
-      border: 1px solid rgba(48, 54, 61, 0.65);
-      background: rgba(22, 27, 34, 0.35);
-      pointer-events: none;
-    }
-    .sprint-col.sprint-active { border-color: rgba(47, 129, 247, 0.5); background: rgba(47, 129, 247, 0.05); }
-    .sprint-state { display: inline-block; margin-left: 7px; padding: 1px 7px; border-radius: 99px; font-size: 9px; font-weight: 600; vertical-align: middle; }
-    .sprint-state.active { background: rgba(47, 129, 247, 0.16); color: #79c0ff; }
-    .sprint-state.completed { background: rgba(63, 185, 80, 0.14); color: var(--green); }
-    .sprint-state.upcoming { background: rgba(139, 148, 158, 0.12); color: var(--muted); }
-    .sprint-header {
-      padding: 10px 12px; border-bottom: 1px solid rgba(48, 54, 61, 0.65);
-    }
-    .sprint-code { font-size: 12px; font-weight: 700; color: var(--text); }
-    .sprint-name { font-size: 11px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .sprint-dates { font-size: 10px; color: #6e7681; margin-top: 2px; }
+      /* Sprint Column Headers */
+      .sprint-col {
+        position: absolute;
+        top: 18px;
+        border-radius: 10px;
+        border: 1px solid rgba(48, 54, 61, 0.65);
+        background: rgba(22, 27, 34, 0.35);
+        pointer-events: none;
+      }
+      .sprint-col.sprint-active {
+        border-color: rgba(47, 129, 247, 0.5);
+        background: rgba(47, 129, 247, 0.05);
+      }
+      .sprint-state {
+        display: inline-block;
+        margin-left: 7px;
+        padding: 1px 7px;
+        border-radius: 99px;
+        font-size: 9px;
+        font-weight: 600;
+        vertical-align: middle;
+      }
+      .sprint-state.active {
+        background: rgba(47, 129, 247, 0.16);
+        color: #79c0ff;
+      }
+      .sprint-state.completed {
+        background: rgba(63, 185, 80, 0.14);
+        color: var(--green);
+      }
+      .sprint-state.upcoming {
+        background: rgba(139, 148, 158, 0.12);
+        color: var(--muted);
+      }
+      .sprint-header {
+        padding: 10px 12px;
+        border-bottom: 1px solid rgba(48, 54, 61, 0.65);
+      }
+      .sprint-code {
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--text);
+      }
+      .sprint-name {
+        font-size: 11px;
+        color: var(--muted);
+        margin-top: 2px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .sprint-dates {
+        font-size: 10px;
+        color: #6e7681;
+        margin-top: 2px;
+      }
 
-    /* SVG Edges */
-    #edges {
-      position: absolute; top: 0; left: 0; overflow: visible; pointer-events: none; z-index: 1;
-    }
-    .edge {
-      fill: none; stroke: var(--edge); stroke-width: 1.6;
-      transition: opacity 0.16s ease, stroke 0.16s ease, stroke-width 0.16s ease;
-    }
-    .edge.ss { stroke-dasharray: 5 4; }
-    .edge.done { stroke: var(--green); }
-    .edge.nostart { stroke: var(--red); }
-    .edge.dimmed { opacity: 0.1; }
-    .edge.up { stroke: var(--amber); stroke-width: 2.6; opacity: 1; }
-    .edge.down { stroke: var(--blue); stroke-width: 2.6; opacity: 1; }
+      /* SVG Edges */
+      #edges {
+        position: absolute;
+        top: 0;
+        left: 0;
+        overflow: visible;
+        pointer-events: none;
+        z-index: 1;
+      }
+      .edge {
+        fill: none;
+        stroke: var(--edge);
+        stroke-width: 1.6;
+        transition:
+          opacity 0.16s ease,
+          stroke 0.16s ease,
+          stroke-width 0.16s ease;
+      }
+      .edge.ss {
+        stroke-dasharray: 5 4;
+      }
+      .edge.done {
+        stroke: var(--green);
+      }
+      .edge.nostart {
+        stroke: var(--red);
+      }
+      .edge.dimmed {
+        opacity: 0.1;
+      }
+      .edge.up {
+        stroke: var(--amber);
+        stroke-width: 2.6;
+        opacity: 1;
+      }
+      .edge.down {
+        stroke: var(--blue);
+        stroke-width: 2.6;
+        opacity: 1;
+      }
 
-    /* Task Nodes (GitHub Actions Card Style) */
-    .node {
-      position: absolute; width: 248px; height: 66px;
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 8px; padding: 9px 12px;
-      display: flex; flex-direction: column; justify-content: space-between;
-      cursor: pointer; z-index: 2;
-      transition: opacity 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
-    }
-    .node:hover { background: var(--surface-hover); border-color: #6e7681; }
-    .node.dimmed { opacity: 0.15; }
-    .node.selected { border-color: var(--text); box-shadow: 0 0 0 2px rgba(230, 237, 243, 0.25); background: #1f2630; z-index: 4; }
-    .node.up { border-color: var(--amber); box-shadow: 0 0 0 1px rgba(210, 153, 34, 0.45); z-index: 3; }
-    .node.down { border-color: var(--blue); box-shadow: 0 0 0 1px rgba(47, 129, 247, 0.45); z-index: 3; }
+      /* Task Nodes (GitHub Actions Card Style) */
+      .node {
+        position: absolute;
+        width: 248px;
+        height: 66px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 9px 12px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        cursor: pointer;
+        z-index: 2;
+        transition:
+          opacity 0.16s ease,
+          border-color 0.16s ease,
+          box-shadow 0.16s ease,
+          background 0.16s ease;
+      }
+      .node:hover {
+        background: var(--surface-hover);
+        border-color: #6e7681;
+      }
+      .node.dimmed {
+        opacity: 0.15;
+      }
+      .node.selected {
+        border-color: var(--text);
+        box-shadow: 0 0 0 2px rgba(230, 237, 243, 0.25);
+        background: #1f2630;
+        z-index: 4;
+      }
+      .node.up {
+        border-color: var(--amber);
+        box-shadow: 0 0 0 1px rgba(210, 153, 34, 0.45);
+        z-index: 3;
+      }
+      .node.down {
+        border-color: var(--blue);
+        box-shadow: 0 0 0 1px rgba(47, 129, 247, 0.45);
+        z-index: 3;
+      }
+      /* Ready tasks are actionable only in the active sprint. Keep this to a
+       border so it is visible without competing with task status or graph state. */
+      .node.current-sprint-ready {
+        border-color: var(--yellow);
+      }
 
-    .node-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-    .node-id-wrap { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 600; }
-    .status-icon { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
-    .status-Done .status-icon { background: var(--green); display: grid; place-items: center; }
-    .status-Done .status-icon::after { content: "¹3"; color: #0d1117; font-size: 8px; font-weight: 700; line-height: 1; }
-    .status-InProgress .status-icon { background: var(--orange); box-shadow: 0 0 6px rgba(240, 136, 62, 0.55); }
-    .status-Ready .status-icon { background: var(--yellow); }
-    .status-Review .status-icon { background: var(--amber); }
-    .status-Blocked .status-icon { background: #484f58; border: 1.5px solid #8b949e; }
+      .node-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+      }
+      .node-id-wrap {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 11px;
+        font-weight: 600;
+      }
+      .status-icon {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        flex-shrink: 0;
+      }
+      .status-Done .status-icon {
+        background: var(--green);
+        display: grid;
+        place-items: center;
+      }
+      .status-Done .status-icon::after {
+        content: "¹3";
+        color: #0d1117;
+        font-size: 8px;
+        font-weight: 700;
+        line-height: 1;
+      }
+      .status-InProgress .status-icon {
+        background: var(--orange);
+        box-shadow: 0 0 6px rgba(240, 136, 62, 0.55);
+      }
+      .status-Ready .status-icon {
+        background: var(--yellow);
+      }
+      .status-Review .status-icon {
+        background: var(--amber);
+      }
+      .status-Blocked .status-icon {
+        background: #484f58;
+        border: 1.5px solid #8b949e;
+      }
 
-    .node-meta { font-size: 11px; color: var(--muted); display: flex; gap: 6px; align-items: center; }
-    .owner-tag {
-      background: rgba(139, 148, 158, 0.14); color: var(--text);
-      padding: 1px 6px; border-radius: 99px; font-size: 10px; font-weight: 600;
-    }
-    .node-title {
-      font-size: 12px; color: var(--text); line-height: 1.3;
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    }
+      .node-meta {
+        font-size: 11px;
+        color: var(--muted);
+        display: flex;
+        gap: 6px;
+        align-items: center;
+      }
+      .owner-tag {
+        background: rgba(139, 148, 158, 0.14);
+        color: var(--text);
+        padding: 1px 6px;
+        border-radius: 99px;
+        font-size: 10px;
+        font-weight: 600;
+      }
+      .node-title {
+        font-size: 12px;
+        color: var(--text);
+        line-height: 1.3;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
 
-    /* Left & Right Ports */
-    .port {
-      position: absolute; top: 50%; width: 8px; height: 8px;
-      border-radius: 50%; background: var(--bg); border: 1.5px solid #6e7681;
-      transform: translateY(-50%); pointer-events: none;
-    }
-    .port.left { left: -5px; }
-    .port.right { right: -5px; }
-    .node.up .port { border-color: var(--amber); background: var(--amber); }
-    .node.down .port { border-color: var(--blue); background: var(--blue); }
-    .node.selected .port { border-color: var(--text); background: var(--text); }
+      /* Left & Right Ports */
+      .port {
+        position: absolute;
+        top: 50%;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--bg);
+        border: 1.5px solid #6e7681;
+        transform: translateY(-50%);
+        pointer-events: none;
+      }
+      .port.left {
+        left: -5px;
+      }
+      .port.right {
+        right: -5px;
+      }
+      .node.up .port {
+        border-color: var(--amber);
+        background: var(--amber);
+      }
+      .node.down .port {
+        border-color: var(--blue);
+        background: var(--blue);
+      }
+      .node.selected .port {
+        border-color: var(--text);
+        background: var(--text);
+      }
 
-    /* Guide panel (top right) */
-    #guide { position: fixed; top: 60px; right: 14px; width: 310px; max-height: calc(100vh - 90px);
-      overflow-y: auto; background: var(--surface); border: 1px solid var(--border);
-      border-radius: 10px; padding: 12px; z-index: 24; display: none; }
-    #guide.open { display: block; }
-    .guide-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-weight: 600; font-size: 13px; }
-    .guide-sec { margin-bottom: 12px; }
-    .guide-row { display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--text); margin-bottom: 6px; }
-    .guide-line { width: 26px; border-top: 2px solid var(--edge); display: inline-block; flex-shrink: 0; }
+      /* Guide panel (top right) */
+      #guide {
+        position: fixed;
+        top: 60px;
+        right: 14px;
+        width: 310px;
+        max-height: calc(100vh - 90px);
+        overflow-y: auto;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 12px;
+        z-index: 24;
+        display: none;
+      }
+      #guide.open {
+        display: block;
+      }
+      .guide-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 10px;
+        font-weight: 600;
+        font-size: 13px;
+      }
+      .guide-sec {
+        margin-bottom: 12px;
+      }
+      .guide-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 11px;
+        color: var(--text);
+        margin-bottom: 6px;
+      }
+      .guide-line {
+        width: 26px;
+        border-top: 2px solid var(--edge);
+        display: inline-block;
+        flex-shrink: 0;
+      }
 
-    /* What-to-do box (inspector drawer) */
-    .todo-box { font-size: 12px; line-height: 1.55; color: var(--text); background: var(--bg);
-      border: 1px solid var(--border); border-radius: 6px; padding: 10px 12px; margin-bottom: 16px; }
+      /* What-to-do box (inspector drawer) */
+      .todo-box {
+        font-size: 12px;
+        line-height: 1.55;
+        color: var(--text);
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 10px 12px;
+        margin-bottom: 16px;
+      }
 
-    /* Control panel (author only) */
-    #control { position: fixed; top: 54px; right: 0; bottom: 0; width: 320px;
-      background: var(--surface); border-left: 1px solid var(--border);
-      padding: 18px; overflow-y: auto; z-index: 28;
-      transform: translateX(100%); transition: transform 0.2s ease; }
-    #control.open { transform: translateX(0); }
-    .cp-note { font-size: 11px; color: var(--muted); line-height: 1.5; margin-bottom: 14px; }
-    .cp-select { width: 100%; background: var(--bg); border: 1px solid var(--border); color: var(--text);
-      border-radius: 6px; padding: 8px; font-size: 12px; outline: none; }
-    .cp-save { width: 100%; margin-top: 14px; padding: 9px; background: rgba(47, 129, 247, 0.16);
-      border: 1px solid var(--blue); color: #79c0ff; border-radius: 6px; font-weight: 600; cursor: pointer; }
-    .cp-save:hover { background: rgba(47, 129, 247, 0.28); }
-    .cp-download { width: 100%; margin-top: 10px; padding: 8px; background: transparent;
-      border: 1px solid var(--border); color: var(--muted); border-radius: 6px; cursor: pointer; font-size: 11px; }
-    .cp-msg { font-size: 11px; color: var(--muted); margin-top: 10px; min-height: 14px; line-height: 1.4; }
+      /* Control panel (author only) */
+      #control {
+        position: fixed;
+        top: 54px;
+        right: 0;
+        bottom: 0;
+        width: 320px;
+        background: var(--surface);
+        border-left: 1px solid var(--border);
+        padding: 18px;
+        overflow-y: auto;
+        z-index: 28;
+        transform: translateX(100%);
+        transition: transform 0.2s ease;
+      }
+      #control.open {
+        transform: translateX(0);
+      }
+      .cp-note {
+        font-size: 11px;
+        color: var(--muted);
+        line-height: 1.5;
+        margin-bottom: 14px;
+      }
+      .cp-select {
+        width: 100%;
+        background: var(--bg);
+        border: 1px solid var(--border);
+        color: var(--text);
+        border-radius: 6px;
+        padding: 8px;
+        font-size: 12px;
+        outline: none;
+      }
+      .cp-save {
+        width: 100%;
+        margin-top: 14px;
+        padding: 9px;
+        background: rgba(47, 129, 247, 0.16);
+        border: 1px solid var(--blue);
+        color: #79c0ff;
+        border-radius: 6px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .cp-save:hover {
+        background: rgba(47, 129, 247, 0.28);
+      }
+      .cp-download {
+        width: 100%;
+        margin-top: 10px;
+        padding: 8px;
+        background: transparent;
+        border: 1px solid var(--border);
+        color: var(--muted);
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 11px;
+      }
+      .cp-msg {
+        font-size: 11px;
+        color: var(--muted);
+        margin-top: 10px;
+        min-height: 14px;
+        line-height: 1.4;
+      }
 
-    /* Inspector Drawer */
-    #drawer {
-      position: fixed; top: 54px; right: 0; bottom: 0; width: 340px;
-      background: #161b22; border-left: 1px solid var(--border);
-      padding: 18px; overflow-y: auto; z-index: 25;
-      transform: translateX(100%); transition: transform 0.2s ease;
-    }
-    #drawer.open { transform: translateX(0); }
-    .drawer-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-    .drawer-close {
-      background: transparent; border: 1px solid var(--border); color: var(--muted);
-      width: 26px; height: 26px; border-radius: 6px; cursor: pointer;
-    }
-    .drawer-close:hover { color: var(--text); border-color: #6e7681; }
-    .drawer-title { font-size: 15px; font-weight: 600; line-height: 1.4; margin-bottom: 14px; }
-    .kv-grid {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
-      padding: 12px; background: var(--bg); border: 1px solid var(--border);
-      border-radius: 8px; margin-bottom: 14px; font-size: 12px;
-    }
-    .kv-label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
-    .kv-val { margin-top: 2px; font-weight: 500; }
-    .branch-box {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px;
-      background: var(--bg); border: 1px solid var(--border); border-radius: 6px;
-      padding: 8px 10px; color: #79c0ff; margin-bottom: 16px; word-break: break-all;
-    }
-    .rel-section { margin-bottom: 16px; }
-    .rel-title { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; margin-bottom: 8px; }
-    .rel-list { display: flex; flex-direction: column; gap: 6px; }
-    .rel-item {
-      background: var(--bg); border: 1px solid var(--border); border-radius: 6px;
-      padding: 7px 10px; font-size: 12px; cursor: pointer; display: flex; justify-content: space-between; gap: 8px;
-    }
-    .rel-item:hover { border-color: var(--blue); }
-    .rel-item .id { font-weight: 600; color: var(--text); flex-shrink: 0; }
-    .rel-item .name { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .empty-msg { font-size: 12px; color: #6e7681; }
+      /* Inspector Drawer */
+      #drawer {
+        position: fixed;
+        top: 54px;
+        right: 0;
+        bottom: 0;
+        width: 340px;
+        background: #161b22;
+        border-left: 1px solid var(--border);
+        padding: 18px;
+        overflow-y: auto;
+        z-index: 25;
+        transform: translateX(100%);
+        transition: transform 0.2s ease;
+      }
+      #drawer.open {
+        transform: translateX(0);
+      }
+      .drawer-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 10px;
+      }
+      .drawer-close {
+        background: transparent;
+        border: 1px solid var(--border);
+        color: var(--muted);
+        width: 26px;
+        height: 26px;
+        border-radius: 6px;
+        cursor: pointer;
+      }
+      .drawer-close:hover {
+        color: var(--text);
+        border-color: #6e7681;
+      }
+      .drawer-title {
+        font-size: 15px;
+        font-weight: 600;
+        line-height: 1.4;
+        margin-bottom: 14px;
+      }
+      .kv-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        padding: 12px;
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        margin-bottom: 14px;
+        font-size: 12px;
+      }
+      .kv-label {
+        font-size: 10px;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+      }
+      .kv-val {
+        margin-top: 2px;
+        font-weight: 500;
+      }
+      .branch-box {
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 11px;
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 8px 10px;
+        color: #79c0ff;
+        margin-bottom: 16px;
+        word-break: break-all;
+      }
+      .rel-section {
+        margin-bottom: 16px;
+      }
+      .rel-title {
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--muted);
+        text-transform: uppercase;
+        margin-bottom: 8px;
+      }
+      .rel-list {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .rel-item {
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 7px 10px;
+        font-size: 12px;
+        cursor: pointer;
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .rel-item:hover {
+        border-color: var(--blue);
+      }
+      .rel-item .id {
+        font-weight: 600;
+        color: var(--text);
+        flex-shrink: 0;
+      }
+      .rel-item .name {
+        color: var(--muted);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .empty-msg {
+        font-size: 12px;
+        color: #6e7681;
+      }
 
-    /* Bottom-Right Zoom Controls (GitHub Actions Style) */
-    .zoom-controls {
-      position: fixed; right: 18px; bottom: 18px; z-index: 20;
-      display: flex; gap: 6px; transition: right 0.2s ease;
-    }
-    .zoom-controls.shifted { right: 358px; }
-    .zoom-btn {
-      width: 34px; height: 34px; border-radius: 6px;
-      background: var(--surface); border: 1px solid var(--border); color: var(--text);
-      font-size: 16px; cursor: pointer; display: grid; place-items: center;
-    }
-    .zoom-btn:hover { background: var(--surface-hover); border-color: #6e7681; }
-  </style>
-</head>
-<body>
-  <header class="topbar">
-    <div class="brand">NexLens Task Map <span id="sourceBadge">Loading…</span></div>
-    <div class="divider"></div>
-    <input id="searchInput" class="search" type="text" placeholder="Search ID, task, area…" />
-    <select id="ownerFilter">
-      <option value="ALL">All Owners</option>
-      <option value="A">Owner A</option>
-      <option value="B">Owner B</option>
-      <option value="C">Owner C</option>
-      <option value="D">Owner D</option>
-    </select>
-    <select id="statusFilter">
-      <option value="ALL">All Statuses</option>
-      <option value="Ready">Ready</option>
-      <option value="In Progress">In Progress</option>
-      <option value="Blocked">Blocked</option>
-      <option value="Review">Review</option>
-      <option value="Done">Done</option>
-    </select>
-    <button id="chainToggle" class="pill-btn active" title="Toggle between full transitive chain and direct neighbors">Full Chain</button>
-    <div class="legend">
-      <div class="legend-item"><span class="dot" style="background:var(--amber)"></span>Dependencies</div>
-      <div class="legend-item"><span class="dot" style="background:var(--blue)"></span>Dependents</div>
-      <div class="legend-item"><span class="dot" style="background:var(--green)"></span>Done</div>
-      <div class="legend-item"><span class="dot" style="background:var(--orange)"></span>In Progress</div>
-      <div class="legend-item"><span class="dot" style="background:var(--yellow)"></span>Ready</div>
-      <div class="legend-item"><span class="dot" style="background:#484f58;border:1px solid #8b949e"></span>Blocked</div>
-      <button id="guideBtn" class="pill-btn" title="What the colours mean">?</button>
+      /* Bottom-Right Zoom Controls (GitHub Actions Style) */
+      .zoom-controls {
+        position: fixed;
+        right: 18px;
+        bottom: 18px;
+        z-index: 20;
+        display: flex;
+        gap: 6px;
+        transition: right 0.2s ease;
+      }
+      .zoom-controls.shifted {
+        right: 358px;
+      }
+      .zoom-btn {
+        width: 34px;
+        height: 34px;
+        border-radius: 6px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        color: var(--text);
+        font-size: 16px;
+        cursor: pointer;
+        display: grid;
+        place-items: center;
+      }
+      .zoom-btn:hover {
+        background: var(--surface-hover);
+        border-color: #6e7681;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        NexLens Task Map <span id="sourceBadge">Loading…</span>
+      </div>
+      <div class="divider"></div>
+      <input
+        id="searchInput"
+        class="search"
+        type="text"
+        placeholder="Search ID, task, area…"
+      />
+      <select id="ownerFilter">
+        <option value="ALL">All Owners</option>
+        <option value="Dasun">Dasun</option>
+        <option value="Pawani">Pawani</option>
+        <option value="Varminsiva">Varminsiva</option>
+        <option value="Isira">Isira</option>
+      </select>
+      <select id="statusFilter">
+        <option value="ALL">All Statuses</option>
+        <option value="Ready">Ready</option>
+        <option value="In Progress">In Progress</option>
+        <option value="Blocked">Blocked</option>
+        <option value="Review">Review</option>
+        <option value="Done">Done</option>
+      </select>
+      <button
+        id="chainToggle"
+        class="pill-btn active"
+        title="Toggle between full transitive chain and direct neighbors"
+      >
+        Full Chain
+      </button>
+      <div class="legend">
+        <div class="legend-item">
+          <span class="dot" style="background: var(--amber)"></span>Dependencies
+        </div>
+        <div class="legend-item">
+          <span class="dot" style="background: var(--blue)"></span>Dependents
+        </div>
+        <div class="legend-item">
+          <span class="dot" style="background: var(--green)"></span>Done
+        </div>
+        <div class="legend-item">
+          <span class="dot" style="background: var(--orange)"></span>In Progress
+        </div>
+        <div class="legend-item">
+          <span class="dot" style="background: var(--yellow)"></span>Ready
+        </div>
+        <div class="legend-item">
+          <span
+            class="dot"
+            style="background: #484f58; border: 1px solid #8b949e"
+          ></span
+          >Blocked
+        </div>
+        <button id="guideBtn" class="pill-btn" title="What the colours mean">
+          ?
+        </button>
+      </div>
+    </header>
+
+    <main id="viewport">
+      <div id="world">
+        <svg id="edges"></svg>
+      </div>
+    </main>
+
+    <aside id="drawer">
+      <div class="drawer-head">
+        <span
+          id="dId"
+          style="font-weight: 700; font-size: 13px; color: var(--muted)"
+        ></span>
+        <button class="drawer-close" id="closeDrawer">✕</button>
+      </div>
+      <div class="drawer-title" id="dTitle"></div>
+      <div class="kv-grid">
+        <div>
+          <div class="kv-label">Status</div>
+          <div class="kv-val" id="dStatus"></div>
+        </div>
+        <div>
+          <div class="kv-label">Sprint</div>
+          <div class="kv-val" id="dSprint"></div>
+        </div>
+        <div>
+          <div class="kv-label">Owner</div>
+          <div class="kv-val" id="dOwner"></div>
+        </div>
+        <div>
+          <div class="kv-label">Estimate</div>
+          <div class="kv-val" id="dDays"></div>
+        </div>
+        <div style="grid-column: span 2">
+          <div class="kv-label">Primary Area</div>
+          <div class="kv-val" id="dArea"></div>
+        </div>
+      </div>
+      <div class="kv-label" style="margin-bottom: 6px">Branch</div>
+      <div class="branch-box" id="dBranch"></div>
+      <div class="kv-label" style="margin-bottom: 6px">What to do</div>
+      <div class="todo-box" id="dTodo"></div>
+      <div class="rel-section">
+        <div class="rel-title">Depends On (Upstream)</div>
+        <div class="rel-list" id="dUpstream"></div>
+      </div>
+      <div class="rel-section">
+        <div class="rel-title">Blocks / Dependents (Downstream)</div>
+        <div class="rel-list" id="dDownstream"></div>
+      </div>
+    </aside>
+
+    <aside id="guide">
+      <div class="guide-head">
+        <span>Guide</span
+        ><button class="drawer-close" id="closeGuide">&Cross;</button>
+      </div>
+      <div class="guide-sec">
+        <div class="rel-title">Status dots</div>
+        <div class="guide-row">
+          <span
+            class="dot"
+            style="
+              background: var(--green);
+              display: inline-grid;
+              place-items: center;
+              color: #0d1117;
+              font-size: 7px;
+              font-weight: 700;
+            "
+            >&check;</span
+          >
+          Done &mdash; merged and complete
+        </div>
+        <div class="guide-row">
+          <span class="dot" style="background: var(--orange)"></span> In
+          Progress &mdash; being worked on now
+        </div>
+        <div class="guide-row">
+          <span class="dot" style="background: var(--yellow)"></span> Ready
+          &mdash; can start in the current sprint
+        </div>
+        <div class="guide-row">
+          <span class="dot" style="background: var(--amber)"></span> Review
+          &mdash; pushed, waiting for review
+        </div>
+        <div class="guide-row">
+          <span
+            class="dot"
+            style="background: #484f58; border: 1px solid #8b949e"
+          ></span>
+          Blocked &mdash; waiting on dependencies
+        </div>
+      </div>
+      <div class="guide-sec">
+        <div class="rel-title">Available now</div>
+        <div class="guide-row">
+          <span
+            style="
+              width: 26px;
+              height: 16px;
+              border: 2px solid var(--yellow);
+              border-radius: 4px;
+              display: inline-block;
+              flex-shrink: 0;
+            "
+          ></span>
+          Yellow border &mdash; Ready task in the active sprint only
+        </div>
+      </div>
+      <div class="guide-sec">
+        <div class="rel-title">Arrows</div>
+        <div class="guide-row">
+          <span class="guide-line"></span> Depends on (dependency &rarr; task)
+        </div>
+        <div class="guide-row">
+          <span class="guide-line" style="border-top-style: dashed"></span> (SS)
+          start-together
+        </div>
+        <div class="guide-row">
+          <span
+            class="guide-line"
+            style="border-top-color: var(--green)"
+          ></span>
+          Comes from a completed task
+        </div>
+        <div class="guide-row">
+          <span class="guide-line" style="border-top-color: var(--red)"></span>
+          Cannot start &mdash; same-sprint dependency not complete (active
+          sprint only)
+        </div>
+        <div class="guide-row">
+          <span
+            class="guide-line"
+            style="border-top-color: var(--amber)"
+          ></span>
+          Upstream chain of the selected task
+        </div>
+        <div class="guide-row">
+          <span class="guide-line" style="border-top-color: var(--blue)"></span>
+          Downstream chain of the selected task
+        </div>
+      </div>
+      <div class="guide-sec">
+        <div class="rel-title">Sprints</div>
+        <div class="guide-row">
+          <span class="guide-line" style="border-top-style: dashed"></span>
+          Sprint boundary
+        </div>
+        <div class="guide-row">
+          <span class="sprint-state active" style="margin: 0">Active</span>
+          current sprint &mdash; computed from the fixed dates
+        </div>
+        <div class="guide-row">
+          <span class="sprint-state completed" style="margin: 0"
+            >Completed</span
+          >
+          finished sprint
+        </div>
+        <div class="guide-row">
+          <span class="sprint-state upcoming" style="margin: 0">Upcoming</span>
+          future sprint
+        </div>
+      </div>
+      <div class="guide-sec">
+        <div class="rel-title">Tips</div>
+        <div class="guide-row" style="color: var(--muted)">
+          Click a card for details and its dependency chain; drag to pan; scroll
+          or use the buttons to zoom.
+        </div>
+      </div>
+    </aside>
+
+    <aside id="control">
+      <div class="drawer-head">
+        <span style="font-weight: 700; font-size: 13px; color: var(--amber)"
+          >Control Panel &middot; Author</span
+        >
+        <button class="drawer-close" id="closeControl">&Cross;</button>
+      </div>
+      <p class="cp-note">
+        Set a task's current progress. Saving writes <b>docs/task.md</b> (the
+        browser will ask you to confirm the file once) and refreshes this map
+        automatically. Remember to commit the change in git afterwards.
+      </p>
+      <div class="kv-label" style="margin-bottom: 6px">Task</div>
+      <select id="cpTask" class="cp-select"></select>
+      <div class="kv-label" style="margin: 12px 0 6px">
+        Current progress (status)
+      </div>
+      <select id="cpStatus" class="cp-select">
+        <option>Blocked</option>
+        <option>Ready</option>
+        <option>In Progress</option>
+        <option>Review</option>
+        <option>Done</option>
+      </select>
+      <button id="cpSave" class="cp-save">Save to task.md</button>
+      <div id="cpMsg" class="cp-msg"></div>
+      <button id="cpDownload" class="cp-download">
+        Download task.md instead
+      </button>
+    </aside>
+
+    <div class="zoom-controls" id="zoomControls">
+      <button class="zoom-btn" id="fitBtn" title="Fit to screen">⛶</button>
+      <button class="zoom-btn" id="zoomOutBtn" title="Zoom out">−</button>
+      <button class="zoom-btn" id="zoomInBtn" title="Zoom in">+</button>
     </div>
-  </header>
 
-  <main id="viewport">
-    <div id="world">
-      <svg id="edges"></svg>
-    </div>
-  </main>
-
-  <aside id="drawer">
-    <div class="drawer-head">
-      <span id="dId" style="font-weight:700;font-size:13px;color:var(--muted)"></span>
-      <button class="drawer-close" id="closeDrawer">✕</button>
-    </div>
-    <div class="drawer-title" id="dTitle"></div>
-    <div class="kv-grid">
-      <div><div class="kv-label">Status</div><div class="kv-val" id="dStatus"></div></div>
-      <div><div class="kv-label">Sprint</div><div class="kv-val" id="dSprint"></div></div>
-      <div><div class="kv-label">Owner</div><div class="kv-val" id="dOwner"></div></div>
-      <div><div class="kv-label">Estimate</div><div class="kv-val" id="dDays"></div></div>
-      <div style="grid-column:span 2"><div class="kv-label">Primary Area</div><div class="kv-val" id="dArea"></div></div>
-    </div>
-    <div class="kv-label" style="margin-bottom:6px">Branch</div>
-    <div class="branch-box" id="dBranch"></div>
-    <div class="kv-label" style="margin-bottom:6px">What to do</div>
-    <div class="todo-box" id="dTodo"></div>
-    <div class="rel-section">
-      <div class="rel-title">Depends On (Upstream)</div>
-      <div class="rel-list" id="dUpstream"></div>
-    </div>
-    <div class="rel-section">
-      <div class="rel-title">Blocks / Dependents (Downstream)</div>
-      <div class="rel-list" id="dDownstream"></div>
-    </div>
-  </aside>
-
-  <aside id="guide">
-    <div class="guide-head"><span>Guide</span><button class="drawer-close" id="closeGuide">&Cross;</button></div>
-    <div class="guide-sec">
-      <div class="rel-title">Status dots</div>
-      <div class="guide-row"><span class="dot" style="background:var(--green);display:inline-grid;place-items:center;color:#0d1117;font-size:7px;font-weight:700">&check;</span> Done &mdash; merged and complete</div>
-      <div class="guide-row"><span class="dot" style="background:var(--orange)"></span> In Progress &mdash; being worked on now</div>
-      <div class="guide-row"><span class="dot" style="background:var(--yellow)"></span> Ready &mdash; can start in the current sprint</div>
-      <div class="guide-row"><span class="dot" style="background:var(--amber)"></span> Review &mdash; pushed, waiting for review</div>
-      <div class="guide-row"><span class="dot" style="background:#484f58;border:1px solid #8b949e"></span> Blocked &mdash; waiting on dependencies</div>
-    </div>
-    <div class="guide-sec">
-      <div class="rel-title">Arrows</div>
-      <div class="guide-row"><span class="guide-line"></span> Depends on (dependency &rarr; task)</div>
-      <div class="guide-row"><span class="guide-line" style="border-top-style:dashed"></span> (SS) start-together</div>
-      <div class="guide-row"><span class="guide-line" style="border-top-color:var(--green)"></span> Comes from a completed task</div>
-      <div class="guide-row"><span class="guide-line" style="border-top-color:var(--red)"></span> Cannot start &mdash; same-sprint dependency not complete (active sprint only)</div>
-      <div class="guide-row"><span class="guide-line" style="border-top-color:var(--amber)"></span> Upstream chain of the selected task</div>
-      <div class="guide-row"><span class="guide-line" style="border-top-color:var(--blue)"></span> Downstream chain of the selected task</div>
-    </div>
-    <div class="guide-sec">
-      <div class="rel-title">Sprints</div>
-      <div class="guide-row"><span class="guide-line" style="border-top-style:dashed"></span> Sprint boundary</div>
-      <div class="guide-row"><span class="sprint-state active" style="margin:0">Active</span> current sprint &mdash; computed from the fixed dates</div>
-      <div class="guide-row"><span class="sprint-state completed" style="margin:0">Completed</span> finished sprint</div>
-      <div class="guide-row"><span class="sprint-state upcoming" style="margin:0">Upcoming</span> future sprint</div>
-    </div>
-    <div class="guide-sec">
-      <div class="rel-title">Tips</div>
-      <div class="guide-row" style="color:var(--muted)">Click a card for details and its dependency chain; drag to pan; scroll or use the buttons to zoom.</div>
-    </div>
-  </aside>
-
-  <aside id="control">
-    <div class="drawer-head">
-      <span style="font-weight:700;font-size:13px;color:var(--amber)">Control Panel &middot; Author</span>
-      <button class="drawer-close" id="closeControl">&Cross;</button>
-    </div>
-    <p class="cp-note">Set a task's current progress. Saving writes <b>docs/task.md</b> (the browser
-    will ask you to confirm the file once) and refreshes this map automatically. Remember to commit
-    the change in git afterwards.</p>
-    <div class="kv-label" style="margin-bottom:6px">Task</div>
-    <select id="cpTask" class="cp-select"></select>
-    <div class="kv-label" style="margin:12px 0 6px">Current progress (status)</div>
-    <select id="cpStatus" class="cp-select">
-      <option>Blocked</option>
-      <option>Ready</option>
-      <option>In Progress</option>
-      <option>Review</option>
-      <option>Done</option>
-    </select>
-    <button id="cpSave" class="cp-save">Save to task.md</button>
-    <div id="cpMsg" class="cp-msg"></div>
-    <button id="cpDownload" class="cp-download">Download task.md instead</button>
-  </aside>
-
-  <div class="zoom-controls" id="zoomControls">
-    <button class="zoom-btn" id="fitBtn" title="Fit to screen">⛶</button>
-    <button class="zoom-btn" id="zoomOutBtn" title="Zoom out">−</button>
-    <button class="zoom-btn" id="zoomInBtn" title="Zoom in">+</button>
-  </div>
-
-  <script>
-    // Fallback snapshot (used only when fetch fails, e.g. opening via file:// where CORS blocks ./task.md). Update it when the board changes.
-    const FALLBACK_MD = `
+    <script>
+      // Fallback snapshot (used only when fetch fails, e.g. opening via file:// where CORS blocks ./task.md). Update it when the board changes.
+      const FALLBACK_MD = `
 | SP00 | Setup | 19 Nov – 23 Nov 2026 |
 | SP01 | Walking Skeleton | 24 Nov – 7 Dec 2026 |
 | SP02 | Router v1 and First Lanes | 8 Dec – 21 Dec 2026 |
@@ -376,340 +960,400 @@
 | SP06 | Integration and Evaluation | 2 Feb – 15 Feb 2027 |
 | SP07 | Hardening and Release | 16 Feb – 28 Feb 2027 |
 
-| T001 | SP00 | Repository setup and branch protection | Ready | A | 1 | None | \`Task/T001-repo-setup\` | Repository-wide |
-| T002 | SP00 | CI pipeline (lint, test, coverage gate) | Blocked | A | 2 | T001 | \`Task/T002-ci-pipeline\` | CI and infrastructure |
-| T004 | SP00 | Product API smoke tests (Open Food Facts, Open Library) | Ready | B | 1 | None | \`Task/T004-product-api-check\` | Product data |
-| T005 | SP00 | Platform API smoke tests (Pl@ntNet, Gemini, Supabase, hosting) | Ready | C | 1 | None | \`Task/T005-platform-api-check\` | Platform services |
-| T006 | SP00 | Result schema and pipeline interface draft | Ready | C | 2 | None | \`Task/T006-contract-draft\` | API contracts |
-| T007 | SP00 | Flutter project scaffold | Blocked | D | 1 | T001 | \`Task/T007-flutter-scaffold\` | Mobile app shell |
-| T009 | SP01 | Router output contract v1 | Blocked | A | 1 | T006, T016 (SS) | \`Task/T009-router-contract\` | API contracts |
-| T010 | SP01 | Label schema and labelling tool setup | Blocked | A | 2 | None | \`Task/T010-labelling-setup\` | Dataset and labelling |
-| T011 | SP01 | Evaluation harness (accuracy, confusion matrix, latency) | Blocked | A | 3 | T010 | \`Task/T011-eval-harness\` | Evaluation |
-| T012 | SP01 | Dataset batch 1 (first 50 images) | Blocked | A | 3 | T010 | \`Task/T012-dataset-batch1\` | Dataset and labelling |
-| T013 | SP01 | Barcode decoding and checksum validation | Blocked | B | 3 | T007 | \`Task/T013-barcode-decode\` | Product data |
-| T014 | SP01 | Open Food Facts and Open Library clients with fixtures | Blocked | B | 3 | T004 | \`Task/T014-product-clients\` | Product data |
-| T015 | SP01 | Encrypted local database schema | Blocked | B | 3 | T007 | \`Task/T015-local-db\` | Mobile local data |
-| T016 | SP01 | Pipeline interface and registry | Blocked | C | 2 | T006, T009 (SS) | \`Task/T016-pipeline-interface\` | API contracts |
-| T017 | SP01 | Supabase setup (auth, tables, RLS, storage) | Blocked | C | 2 | T005 | \`Task/T017-supabase-setup\` | Backend database |
-| T018 | SP01 | API proxy skeleton and Gemini client | Blocked | C | 3 | T005, T016 | \`Task/T018-api-proxy\` | Backend API |
-| T019 | SP01 | On-device OCR baseline for the text lane | Blocked | C | 2 | T016, T018 | \`Task/T019-text-ocr\` | Text pipeline |
-| T020 | SP01 | Design system and Flutter theme | Blocked | D | 3 | T007 | \`Task/T020-design-system\` | Mobile shared UI |
-| T021 | SP01 | Camera capture screen | Blocked | D | 2 | T020 | \`Task/T021-capture-screen\` | Mobile capture |
-| T022 | SP01 | Result layouts (mock data) and auth screens | Blocked | D | 2 | T020 | \`Task/T022-result-auth-ui\` | Mobile UI |
-| T023 | SP01 | Chat shell with mock responses | Blocked | D | 2 | T020, T022 | \`Task/T023-chat-shell\` | Mobile UI |
-| T024 | SP02 | Deterministic pre-filter router strategy | Blocked | A | 2 | T009, T013, T019 | \`Task/T024-router-prefilter\` | Router |
-| T025 | SP02 | Vision-model classifier router strategy | Blocked | A | 3 | T009, T018 | \`Task/T025-router-vlm\` | Router |
-| T026 | SP02 | Confidence threshold and ask-user fallback policy | Blocked | A | 2 | T024, T025, T011 | \`Task/T026-uncertainty-policy\` | Router |
-| T027 | SP02 | Dataset batch 2 (100 images, second annotator) | Blocked | A | 2 | T012 | \`Task/T027-dataset-batch2\` | Dataset and labelling |
-| T028 | SP02 | Product and publication pipeline | Blocked | B | 3 | T013, T014, T016 | \`Task/T028-product-pipeline\` | Product data |
-| T029 | SP02 | Product cache, offline and failure handling | Blocked | B | 3 | T028, T015 | \`Task/T029-product-cache\` | Product data |
-| T030 | SP02 | Offer enrichment prototype | Blocked | B | 2 | T028 | \`Task/T030-offer-prototype\` | Product data |
-| T031 | SP02 | Text pipeline (transcribe, summarise, explain) | Blocked | C | 3 | T016, T019 | \`Task/T031-text-pipeline\` | Text pipeline |
-| T032 | SP02 | Equation pipeline (parse, solve, explain steps) | Blocked | C | 4 | T016, T018 | \`Task/T032-equation-pipeline\` | Equation pipeline |
-| T033 | SP02 | Recognize endpoint (router plus pipelines) | Blocked | C | 2 | T031, T032, T025 | \`Task/T033-recognize-endpoint\` | Backend API |
-| T034 | SP02 | Recognition flow in the app | Blocked | D | 2 | T033, T021 | \`Task/T034-recognition-flow\` | Mobile app flow |
-| T035 | SP02 | Live text, equation and product result screens | Blocked | D | 3 | T034, T028, T031, T032, T022 | \`Task/T035-live-result-ui\` | Mobile UI |
-| T036 | SP02 | Uncertainty UI (domain chooser) | Blocked | D | 2 | T034, T026 (SS) | \`Task/T036-uncertainty-ui\` | Mobile UI |
-| T037 | SP02 | History screen | Blocked | D | 2 | T034, T015 | \`Task/T037-history-screen\` | Mobile local data |
-| T038 | SP03 | Router baseline evaluation run 1 | Blocked | A | 2 | T024, T025, T026, T027, T011 | \`Task/T038-router-eval-run1\` | Evaluation |
-| T039 | SP03 | Training data preparation and augmentation | Blocked | A | 2 | T027, T046 | \`Task/T039-training-data-prep\` | AI models |
-| T040 | SP03 | Domain classifier v0 | Blocked | A | 3 | T027, T039 (SS) | \`Task/T040-classifier-v0\` | AI models |
-| T041 | SP03 | Local vector store and history embeddings | Blocked | B | 3 | T015, T037 | \`Task/T041-semantic-store\` | Mobile local data |
-| T042 | SP03 | Offer enrichment | Blocked | B | 2 | T030 | \`Task/T042-offer-enrichment\` | Product data |
-| T043 | SP03 | Product fixtures and tests | Blocked | B | 2 | T028, T029 | \`Task/T043-product-tests\` | Testing |
-| T044 | SP03 | Food pipeline | Blocked | C | 2 | T016, T033 | \`Task/T044-food-pipeline\` | Food pipeline |
-| T045 | SP03 | Flora and fauna pipeline | Blocked | C | 2 | T016, T033 | \`Task/T045-flora-fauna-pipeline\` | Flora and fauna pipeline |
-| T046 | SP03 | Consent flow and training-image upload | Blocked | C | 2 | T017 | \`Task/T046-training-upload\` | Privacy and security |
-| T047 | SP03 | Per-request cost and latency logging | Blocked | C | 1 | T033 | \`Task/T047-cost-tracking\` | Backend API |
-| T048 | SP03 | Conversation layer v1 (grounded answers) | Blocked | D | 3 | T034, T044, T045 | \`Task/T048-conversation-layer\` | Conversation |
-| T049 | SP03 | Chat wiring and persistence boundary | Blocked | D | 2 | T048, T023, T036, T037 | \`Task/T049-chat-wiring\` | Conversation |
-| T050 | SP03 | Live food and flora/fauna result screens | Blocked | D | 2 | T044, T045, T035 | \`Task/T050-food-flora-ui\` | Mobile UI |
-| T052 | SP04 | INT8 quantized classifier and device benchmark | Blocked | A | 2 | T040 | \`Task/T052-quantized-classifier\` | AI models |
-| T053 | SP04 | Classifier fine-tune v1 | Blocked | A | 2 | T039, T040, T046 | \`Task/T053-finetune-v1\` | AI models |
-| T054 | SP04 | Model cascade v1 (edge first, cloud on low confidence) | Blocked | A | 3 | T052, T025, T047 | \`Task/T054-model-cascade\` | Router |
-| T055 | SP04 | Final evaluation dataset (200 images) | Blocked | A | 2 | T027 | \`Task/T055-dataset-final\` | Dataset and labelling |
-| T056 | SP04 | Unknown-barcode fallback from packaging text | Blocked | B | 3 | T028, T019 | \`Task/T056-unknown-barcode-fallback\` | Product data |
-| T057 | SP04 | Product comparison logic | Blocked | B | 3 | T042, T028 | \`Task/T057-product-comparison\` | Product data |
-| T058 | SP04 | Semantic search over history | Blocked | B | 3 | T041 | \`Task/T058-semantic-search\` | Mobile local data |
-| T059 | SP04 | Multilingual text (language ID, OCR, translation) | Blocked | C | 3 | T031 | \`Task/T059-multilingual-text\` | Text pipeline |
-| T060 | SP04 | Perspective-corrected document scanning | Blocked | C | 3 | T031, T021 | \`Task/T060-document-scanning\` | Text pipeline |
-| T061 | SP04 | Proxy deployment, environments and rate limits | Blocked | C | 2 | T033, T047 | \`Task/T061-proxy-deployment\` | CI and infrastructure |
-| T062 | SP04 | Text-to-speech with language voices | Blocked | D | 2 | T050, T059 (SS) | \`Task/T062-tts\` | Mobile UI |
-| T063 | SP04 | Result export (JSON, PDF) | Blocked | D | 2 | T050, T037 | \`Task/T063-result-export\` | Mobile UI |
-| T064 | SP04 | Comparison and search UI | Blocked | D | 3 | T057, T058 | \`Task/T064-comparison-search-ui\` | Mobile UI |
-| T065 | SP04 | Usability round 1 fixes | Blocked | D | 2 | T049, T050 | \`Task/T065-usability-fixes\` | Mobile UI |
-| T066 | SP05 | Multi-label routing | Blocked | A | 3 | T054, T026 | \`Task/T066-multi-label-routing\` | Router |
-| T067 | SP05 | Cascade integration with cost thresholds | Blocked | A | 3 | T054, T052, T061 | \`Task/T067-cascade-integration\` | Router |
-| T068 | SP05 | Router evaluation run 3 (strategies, cost vs accuracy) | Blocked | A | 3 | T066, T067, T055 | \`Task/T068-router-eval-run3\` | Evaluation |
-| T069 | SP05 | Multi-image evidence for products | Blocked | B | 3 | T056, T073 (SS) | \`Task/T069-multi-image-evidence\` | Product data |
-| T070 | SP05 | Offline mode (cache, queue, offline states) | Blocked | B | 3 | T029, T056 | \`Task/T070-offline-mode\` | Product data |
-| T071 | SP05 | History re-query with semantic search | Blocked | B | 2 | T058, T064 | \`Task/T071-history-requery\` | Mobile local data |
-| T072 | SP05 | Continuous video (sampling, stable frames, throttling) | Blocked | C | 3 | T052, T061 | \`Task/T072-continuous-video\` | Video pipeline |
-| T073 | SP05 | Multi-image reasoning endpoint | Blocked | C | 3 | T033, T048 | \`Task/T073-multi-image-backend\` | Backend API |
-| T074 | SP05 | On-device privacy scrubbing and security review | Blocked | C | 3 | T046, T021 | \`Task/T074-privacy-scrubbing\` | Privacy and security |
-| T075 | SP05 | Video mode with freeze frame | Blocked | D | 3 | T072 (SS), T021 | \`Task/T075-video-mode\` | Mobile UI |
-| T076 | SP05 | Multi-image capture and multi-label result UI | Blocked | D | 2 | T073, T066 | \`Task/T076-multi-image-ui\` | Mobile UI |
-| T077 | SP05 | Conversation over multi-image and multi-label results | Blocked | D | 2 | T049, T076 | \`Task/T077-conversation-multicontext\` | Conversation |
-| T078 | SP05 | UX polish (accessibility, error and offline states) | Blocked | D | 2 | T065, T070 (SS) | \`Task/T078-ux-polish\` | Mobile UI |
-| T079 | SP06 | Final evaluation run (200 images) | Blocked | A | 3 | T068, T055 | \`Task/T079-final-evaluation\` | Evaluation |
-| T081 | SP06 | Model finalisation and versioning | Blocked | A | 2 | T053, T067 | \`Task/T081-model-finalisation\` | AI models |
-| T082 | SP06 | Release candidate RC1 and regression suite | Blocked | A | 3 | T081, T088, T091 | \`Task/T082-release-candidate\` | Release |
-| T083 | SP06 | Product lane end-to-end tests | Blocked | B | 3 | T070 | \`Task/T083-product-e2e-tests\` | Testing |
-| T084 | SP06 | Product comparison and offer polish | Blocked | B | 2 | T057, T064 | \`Task/T084-product-polish\` | Product data |
-| T085 | SP06 | Low-spec device performance tuning | Blocked | B | 3 | T070, T071, T072 | \`Task/T085-lowspec-performance\` | Performance |
-| T086 | SP06 | API resilience (timeouts, retries, circuit breaker) | Blocked | C | 3 | T061, T072 | \`Task/T086-api-resilience\` | Backend API |
-| T088 | SP06 | Pipeline integration tests (five domains, multi-lane) | Blocked | C | 4 | T066, T072, T073 | \`Task/T088-pipeline-integration-tests\` | Testing |
-| T089 | SP06 | Usability round 2 fixes | Blocked | D | 2 | T078, T065 | \`Task/T089-usability-round2\` | Mobile UI |
-| T090 | SP06 | Final UI consistency pass | Blocked | D | 3 | T075, T076 | \`Task/T090-ui-final\` | Mobile UI |
-| T091 | SP06 | Widget and integration tests (coverage at least 80%) | Blocked | D | 3 | T083, T088 | \`Task/T091-test-coverage\` | Testing |
-| T093 | SP07 | Release-blocker fixes | Blocked | A | 4 | T082 | \`Task/T093-release-blockers\` | Release |
-| T094 | SP07 | Signed APK, GitHub Release v1.0 and tag | Blocked | A | 2 | T093, T097, T100, T101, T103 | \`Task/T094-release-v1\` | Release |
-| T096 | SP07 | README, setup and deployment guide, repo cleanup | Blocked | A | 2 | T093, T101 | \`Task/T096-repo-final\` | Repository-wide |
-| T097 | SP07 | Product lane bug fixes | Blocked | B | 3 | T082 | \`Task/T097-product-fixes\` | Product data |
-| T099 | SP07 | Demo data and fixtures | Blocked | B | 2 | T097 | \`Task/T099-demo-data\` | Product data |
-| T100 | SP07 | Platform and pipeline bug fixes | Blocked | C | 3 | T082 | \`Task/T100-platform-fixes\` | Backend API |
-| T101 | SP07 | Deployment verification (redeploy, backup and restore) | Blocked | C | 2 | T086 | \`Task/T101-deployment-verification\` | CI and infrastructure |
-| T103 | SP07 | Application UI bug fixes | Blocked | D | 3 | T082 | \`Task/T103-ui-fixes\` | Mobile UI |
-| T104 | SP07 | Onboarding and in-app help | Blocked | D | 2 | T090 | \`Task/T104-in-app-help\` | Mobile UI |`;
+| T001 | SP00 | Repository setup and branch protection | Done | Dasun | 1 | None | \`Task/T001-repo-setup\` | Repository-wide |
+| T002 | SP00 | CI pipeline (lint, test, coverage gate) | Done | Dasun | 2 | T001 | \`Task/T002-ci-pipeline\` | CI and infrastructure |
+| T003 | SP00 | Product API smoke tests (Open Food Facts, Open Library) | Done | Pawani | 1 | None | \`Task/T003-product-api-check\` | Product data |
+| T004 | SP00 | Platform API smoke tests (Pl@ntNet, Gemini, Supabase, hosting) | Ready | Varminsiva | 1 | None | \`Task/T004-platform-api-check\` | Platform services |
+| T005 | SP00 | Result schema and pipeline interface draft | Ready | Varminsiva | 2 | None | \`Task/T005-contract-draft\` | API contracts |
+| T006 | SP00 | Flutter project scaffold | Ready | Isira | 1 | T001 | \`Task/T006-flutter-scaffold\` | Mobile app shell |
+| T007 | SP01 | Router output contract v1 | Blocked | Dasun | 1 | T005, T014 (SS) | \`Task/T007-router-contract\` | API contracts |
+| T008 | SP01 | Label schema and labelling tool setup | Blocked | Dasun | 2 | None | \`Task/T008-labelling-setup\` | Dataset and labelling |
+| T009 | SP01 | Evaluation harness (accuracy, confusion matrix, latency) | Blocked | Dasun | 3 | T008 | \`Task/T009-eval-harness\` | Evaluation |
+| T010 | SP01 | Dataset batch 1 (first 50 images) | Blocked | Dasun | 3 | T008 | \`Task/T010-dataset-batch1\` | Dataset and labelling |
+| T011 | SP01 | Barcode decoding and checksum validation | Blocked | Pawani | 3 | T006 | \`Task/T011-barcode-decode\` | Product data |
+| T012 | SP01 | Open Food Facts and Open Library clients with fixtures | Blocked | Pawani | 3 | T003 | \`Task/T012-product-clients\` | Product data |
+| T013 | SP01 | Encrypted local database schema | Blocked | Pawani | 3 | T006 | \`Task/T013-local-db\` | Mobile local data |
+| T014 | SP01 | Pipeline interface and registry | Blocked | Varminsiva | 2 | T005, T007 (SS) | \`Task/T014-pipeline-interface\` | API contracts |
+| T015 | SP01 | Supabase setup (auth, tables, RLS, storage) | Blocked | Varminsiva | 2 | T004 | \`Task/T015-supabase-setup\` | Backend database |
+| T016 | SP01 | API proxy skeleton and Gemini client | Blocked | Varminsiva | 3 | T004, T014 | \`Task/T016-api-proxy\` | Backend API |
+| T017 | SP01 | On-device OCR baseline for the text lane | Blocked | Varminsiva | 2 | T014, T016 | \`Task/T017-text-ocr\` | Text pipeline |
+| T018 | SP01 | Design system and Flutter theme | Blocked | Isira | 3 | T006 | \`Task/T018-design-system\` | Mobile shared UI |
+| T019 | SP01 | Camera capture screen | Blocked | Isira | 2 | T018 | \`Task/T019-capture-screen\` | Mobile capture |
+| T020 | SP01 | Result layouts (mock data) and auth screens | Blocked | Isira | 2 | T018 | \`Task/T020-result-auth-ui\` | Mobile UI |
+| T021 | SP01 | Chat shell with mock responses | Blocked | Isira | 2 | T018, T020 | \`Task/T021-chat-shell\` | Mobile UI |
+| T022 | SP02 | Deterministic pre-filter router strategy | Blocked | Dasun | 2 | T007, T011, T017 | \`Task/T022-router-prefilter\` | Router |
+| T023 | SP02 | Vision-model classifier router strategy | Blocked | Dasun | 3 | T007, T016 | \`Task/T023-router-vlm\` | Router |
+| T024 | SP02 | Confidence threshold and ask-user fallback policy | Blocked | Dasun | 2 | T022, T023, T009 | \`Task/T024-uncertainty-policy\` | Router |
+| T025 | SP02 | Dataset batch 2 (100 images, second annotator) | Blocked | Dasun | 2 | T010 | \`Task/T025-dataset-batch2\` | Dataset and labelling |
+| T026 | SP02 | Product and publication pipeline | Blocked | Pawani | 3 | T011, T012, T014 | \`Task/T026-product-pipeline\` | Product data |
+| T027 | SP02 | Product cache, offline and failure handling | Blocked | Pawani | 3 | T026, T013 | \`Task/T027-product-cache\` | Product data |
+| T028 | SP02 | Offer enrichment prototype | Blocked | Pawani | 2 | T026 | \`Task/T028-offer-prototype\` | Product data |
+| T029 | SP02 | Text pipeline (transcribe, summarise, explain) | Blocked | Varminsiva | 3 | T014, T017 | \`Task/T029-text-pipeline\` | Text pipeline |
+| T030 | SP02 | Equation pipeline (parse, solve, explain steps) | Blocked | Varminsiva | 4 | T014, T016 | \`Task/T030-equation-pipeline\` | Equation pipeline |
+| T031 | SP02 | Recognize endpoint (router plus pipelines) | Blocked | Varminsiva | 2 | T029, T030, T023 | \`Task/T031-recognize-endpoint\` | Backend API |
+| T032 | SP02 | Recognition flow in the app | Blocked | Isira | 2 | T031, T019 | \`Task/T032-recognition-flow\` | Mobile app flow |
+| T033 | SP02 | Live text, equation and product result screens | Blocked | Isira | 3 | T032, T026, T029, T030, T020 | \`Task/T033-live-result-ui\` | Mobile UI |
+| T034 | SP02 | Uncertainty UI (domain chooser) | Blocked | Isira | 2 | T032, T024 (SS) | \`Task/T034-uncertainty-ui\` | Mobile UI |
+| T035 | SP02 | History screen | Blocked | Isira | 2 | T032, T013 | \`Task/T035-history-screen\` | Mobile local data |
+| T036 | SP03 | Router baseline evaluation run 1 | Blocked | Dasun | 2 | T022, T023, T024, T025, T009 | \`Task/T036-router-eval-run1\` | Evaluation |
+| T037 | SP03 | Training data preparation and augmentation | Blocked | Dasun | 2 | T025, T044 | \`Task/T037-training-data-prep\` | AI models |
+| T038 | SP03 | Domain classifier v0 | Blocked | Dasun | 3 | T025, T037 (SS) | \`Task/T038-classifier-v0\` | AI models |
+| T039 | SP03 | Local vector store and history embeddings | Blocked | Pawani | 3 | T013, T035 | \`Task/T039-semantic-store\` | Mobile local data |
+| T040 | SP03 | Offer enrichment | Blocked | Pawani | 2 | T028 | \`Task/T040-offer-enrichment\` | Product data |
+| T041 | SP03 | Product fixtures and tests | Blocked | Pawani | 2 | T026, T027 | \`Task/T041-product-tests\` | Testing |
+| T042 | SP03 | Food pipeline | Blocked | Varminsiva | 2 | T014, T031 | \`Task/T042-food-pipeline\` | Food pipeline |
+| T043 | SP03 | Flora and fauna pipeline | Blocked | Varminsiva | 2 | T014, T031 | \`Task/T043-flora-fauna-pipeline\` | Flora and fauna pipeline |
+| T044 | SP03 | Consent flow and training-image upload | Blocked | Varminsiva | 2 | T015 | \`Task/T044-training-upload\` | Privacy and security |
+| T045 | SP03 | Per-request cost and latency logging | Blocked | Varminsiva | 1 | T031 | \`Task/T045-cost-tracking\` | Backend API |
+| T046 | SP03 | Conversation layer v1 (grounded answers) | Blocked | Isira | 3 | T032, T042, T043 | \`Task/T046-conversation-layer\` | Conversation |
+| T047 | SP03 | Chat wiring and persistence boundary | Blocked | Isira | 2 | T046, T021, T034, T035 | \`Task/T047-chat-wiring\` | Conversation |
+| T048 | SP03 | Live food and flora/fauna result screens | Blocked | Isira | 2 | T042, T043, T033 | \`Task/T048-food-flora-ui\` | Mobile UI |
+| T049 | SP04 | INT8 quantized classifier and device benchmark | Blocked | Dasun | 2 | T038 | \`Task/T049-quantized-classifier\` | AI models |
+| T050 | SP04 | Classifier fine-tune v1 | Blocked | Dasun | 2 | T037, T038, T044 | \`Task/T050-finetune-v1\` | AI models |
+| T051 | SP04 | Model cascade v1 (edge first, cloud on low confidence) | Blocked | Dasun | 3 | T049, T023, T045 | \`Task/T051-model-cascade\` | Router |
+| T052 | SP04 | Final evaluation dataset (200 images) | Blocked | Dasun | 2 | T025 | \`Task/T052-dataset-final\` | Dataset and labelling |
+| T053 | SP04 | Unknown-barcode fallback from packaging text | Blocked | Pawani | 3 | T026, T017 | \`Task/T053-unknown-barcode-fallback\` | Product data |
+| T054 | SP04 | Product comparison logic | Blocked | Pawani | 3 | T040, T026 | \`Task/T054-product-comparison\` | Product data |
+| T055 | SP04 | Semantic search over history | Blocked | Pawani | 3 | T039 | \`Task/T055-semantic-search\` | Mobile local data |
+| T056 | SP04 | Multilingual text (language ID, OCR, translation) | Blocked | Varminsiva | 3 | T029 | \`Task/T056-multilingual-text\` | Text pipeline |
+| T057 | SP04 | Perspective-corrected document scanning | Blocked | Varminsiva | 3 | T029, T019 | \`Task/T057-document-scanning\` | Text pipeline |
+| T058 | SP04 | Proxy deployment, environments and rate limits | Blocked | Varminsiva | 2 | T031, T045 | \`Task/T058-proxy-deployment\` | CI and infrastructure |
+| T059 | SP04 | Text-to-speech with language voices | Blocked | Isira | 2 | T048, T056 (SS) | \`Task/T059-tts\` | Mobile UI |
+| T060 | SP04 | Result export (JSON, PDF) | Blocked | Isira | 2 | T048, T035 | \`Task/T060-result-export\` | Mobile UI |
+| T061 | SP04 | Comparison and search UI | Blocked | Isira | 3 | T054, T055 | \`Task/T061-comparison-search-ui\` | Mobile UI |
+| T062 | SP04 | Usability round 1 fixes | Blocked | Isira | 2 | T047, T048 | \`Task/T062-usability-fixes\` | Mobile UI |
+| T063 | SP05 | Multi-label routing | Blocked | Dasun | 3 | T051, T024 | \`Task/T063-multi-label-routing\` | Router |
+| T064 | SP05 | Cascade integration with cost thresholds | Blocked | Dasun | 3 | T051, T049, T058 | \`Task/T064-cascade-integration\` | Router |
+| T065 | SP05 | Router evaluation run 3 (strategies, cost vs accuracy) | Blocked | Dasun | 3 | T063, T064, T052 | \`Task/T065-router-eval-run3\` | Evaluation |
+| T066 | SP05 | Multi-image evidence for products | Blocked | Pawani | 3 | T053, T070 (SS) | \`Task/T066-multi-image-evidence\` | Product data |
+| T067 | SP05 | Offline mode (cache, queue, offline states) | Blocked | Pawani | 3 | T027, T053 | \`Task/T067-offline-mode\` | Product data |
+| T068 | SP05 | History re-query with semantic search | Blocked | Pawani | 2 | T055, T061 | \`Task/T068-history-requery\` | Mobile local data |
+| T069 | SP05 | Continuous video (sampling, stable frames, throttling) | Blocked | Varminsiva | 3 | T049, T058 | \`Task/T069-continuous-video\` | Video pipeline |
+| T070 | SP05 | Multi-image reasoning endpoint | Blocked | Varminsiva | 3 | T031, T046 | \`Task/T070-multi-image-backend\` | Backend API |
+| T071 | SP05 | On-device privacy scrubbing and security review | Blocked | Varminsiva | 3 | T044, T019 | \`Task/T071-privacy-scrubbing\` | Privacy and security |
+| T072 | SP05 | Video mode with freeze frame | Blocked | Isira | 3 | T069 (SS), T019 | \`Task/T072-video-mode\` | Mobile UI |
+| T073 | SP05 | Multi-image capture and multi-label result UI | Blocked | Isira | 2 | T070, T063 | \`Task/T073-multi-image-ui\` | Mobile UI |
+| T074 | SP05 | Conversation over multi-image and multi-label results | Blocked | Isira | 2 | T047, T073 | \`Task/T074-conversation-multicontext\` | Conversation |
+| T075 | SP05 | UX polish (accessibility, error and offline states) | Blocked | Isira | 2 | T062, T067 (SS) | \`Task/T075-ux-polish\` | Mobile UI |
+| T076 | SP06 | Final evaluation run (200 images) | Blocked | Dasun | 3 | T065, T052 | \`Task/T076-final-evaluation\` | Evaluation |
+| T077 | SP06 | Model finalisation and versioning | Blocked | Dasun | 2 | T050, T064 | \`Task/T077-model-finalisation\` | AI models |
+| T078 | SP06 | Release candidate RC1 and regression suite | Blocked | Dasun | 3 | T077, T083, T086 | \`Task/T078-release-candidate\` | Release |
+| T079 | SP06 | Product lane end-to-end tests | Blocked | Pawani | 3 | T067 | \`Task/T079-product-e2e-tests\` | Testing |
+| T080 | SP06 | Product comparison and offer polish | Blocked | Pawani | 2 | T054, T061 | \`Task/T080-product-polish\` | Product data |
+| T081 | SP06 | Low-spec device performance tuning | Blocked | Pawani | 3 | T067, T068, T069 | \`Task/T081-lowspec-performance\` | Performance |
+| T082 | SP06 | API resilience (timeouts, retries, circuit breaker) | Blocked | Varminsiva | 3 | T058, T069 | \`Task/T082-api-resilience\` | Backend API |
+| T083 | SP06 | Pipeline integration tests (five domains, multi-lane) | Blocked | Varminsiva | 4 | T063, T069, T070 | \`Task/T083-pipeline-integration-tests\` | Testing |
+| T084 | SP06 | Usability round 2 fixes | Blocked | Isira | 2 | T075, T062 | \`Task/T084-usability-round2\` | Mobile UI |
+| T085 | SP06 | Final UI consistency pass | Blocked | Isira | 3 | T072, T073 | \`Task/T085-ui-final\` | Mobile UI |
+| T086 | SP06 | Widget and integration tests (coverage at least 80%) | Blocked | Isira | 3 | T079, T083 | \`Task/T086-test-coverage\` | Testing |
+| T087 | SP07 | Release-blocker fixes | Blocked | Dasun | 4 | T078 | \`Task/T087-release-blockers\` | Release |
+| T088 | SP07 | Signed APK, GitHub Release v1.0 and tag | Blocked | Dasun | 2 | T087, T090, T092, T093, T094 | \`Task/T088-release-v1\` | Release |
+| T089 | SP07 | README, setup and deployment guide, repo cleanup | Blocked | Dasun | 2 | T087, T093 | \`Task/T089-repo-final\` | Repository-wide |
+| T090 | SP07 | Product lane bug fixes | Blocked | Pawani | 3 | T078 | \`Task/T090-product-fixes\` | Product data |
+| T091 | SP07 | Demo data and fixtures | Blocked | Pawani | 2 | T090 | \`Task/T091-demo-data\` | Product data |
+| T092 | SP07 | Platform and pipeline bug fixes | Blocked | Varminsiva | 3 | T078 | \`Task/T092-platform-fixes\` | Backend API |
+| T093 | SP07 | Deployment verification (redeploy, backup and restore) | Blocked | Varminsiva | 2 | T082 | \`Task/T093-deployment-verification\` | CI and infrastructure |
+| T094 | SP07 | Application UI bug fixes | Blocked | Isira | 3 | T078 | \`Task/T094-ui-fixes\` | Mobile UI |
+| T095 | SP07 | Onboarding and in-app help | Blocked | Isira | 2 | T085 | \`Task/T095-in-app-help\` | Mobile UI |`;
 
-    // Sprint state from the fixed sprint dates (Active / Completed / Upcoming)
-    const MONTHS = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11 };
-    function parseDay(s, fallbackYear) {
-      s = s.trim();
-      const ym = s.match(/(\d{4})/);
-      const y = ym ? +ym[1] : fallbackYear;
-      const mm = s.toLowerCase().match(/([a-z]{3})/);
-      const dd = s.match(/(\d{1,2})/);
-      if (!mm || !dd || MONTHS[mm[1]] === undefined || !y) return null;
-      return new Date(y, MONTHS[mm[1]], +dd[1]);
-    }
-    function sprintState(dates) {
-      const parts = dates.split("–").map(s => s.trim());
-      if (parts.length !== 2) return null;
-      const endYm = parts[1].match(/(\d{4})/);
-      const startYm = parts[0].match(/(\d{4})/);
-      const end = parseDay(parts[1], startYm ? +startYm[1] : null);
-      const start = parseDay(parts[0], endYm ? +endYm[1] : null);
-      if (!start || !end) return null;
-      const today = new Date(); today.setHours(0, 0, 0, 0);
-      if (today > end) return "completed";
-      if (today < start) return "upcoming";
-      return "active";
-    }
-
-    // Parse Markdown tables into sprints & tasks
-    function parseTaskMarkdown(md) {
-      const sprints = new Map();
-      const tasks = [];
-      for (const rawLine of md.split("\n")) {
-        const line = rawLine.trim();
-        if (!line.startsWith("|")) continue;
-        const cells = line.split("|").slice(1, -1).map(c => c.trim());
-        if (cells.length === 3 && /^SP\d+$/.test(cells[0])) {
-          sprints.set(cells[0], { code: cells[0], name: cells[1], dates: cells[2], state: sprintState(cells[2]) });
-        } else if (cells.length >= 9 && /^T\d+$/.test(cells[0])) {
-          const deps = cells[6] === "None" ? [] : cells[6].split(",").map(d => {
-            const ss = /\(SS\)/i.test(d);
-            const id = d.replace(/\(SS\)/i, "").trim();
-            return { id, ss };
-          }).filter(d => /^T\d+$/.test(d.id));
-          tasks.push({
-            id: cells[0], sprint: cells[1], title: cells[2], status: cells[3],
-            owner: cells[4], days: cells[5], deps,
-            branch: cells[7].replace(/`/g, ""), area: cells[8]
-          });
-        }
+      // Sprint state from the fixed sprint dates (Active / Completed / Upcoming)
+      const MONTHS = {
+        jan: 0,
+        feb: 1,
+        mar: 2,
+        apr: 3,
+        may: 4,
+        jun: 5,
+        jul: 6,
+        aug: 7,
+        sep: 8,
+        oct: 9,
+        nov: 10,
+        dec: 11,
+      };
+      function parseDay(s, fallbackYear) {
+        s = s.trim();
+        const ym = s.match(/(\d{4})/);
+        const y = ym ? +ym[1] : fallbackYear;
+        const mm = s.toLowerCase().match(/([a-z]{3})/);
+        const dd = s.match(/(\d{1,2})/);
+        if (!mm || !dd || MONTHS[mm[1]] === undefined || !y) return null;
+        return new Date(y, MONTHS[mm[1]], +dd[1]);
       }
-      return { sprints: [...sprints.values()], tasks };
-    }
+      function sprintState(dates) {
+        const parts = dates.split("–").map((s) => s.trim());
+        if (parts.length !== 2) return null;
+        const endYm = parts[1].match(/(\d{4})/);
+        const startYm = parts[0].match(/(\d{4})/);
+        const end = parseDay(parts[1], startYm ? +startYm[1] : null);
+        const start = parseDay(parts[0], endYm ? +endYm[1] : null);
+        if (!start || !end) return null;
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        if (today > end) return "completed";
+        if (today < start) return "upcoming";
+        return "active";
+      }
 
-    const CONTROL_WORD = "cyclops"; // author-only: type this in the search bar to open the control panel
+      // Parse Markdown tables into sprints & tasks
+      function parseTaskMarkdown(md) {
+        const sprints = new Map();
+        const tasks = [];
+        for (const rawLine of md.split("\n")) {
+          const line = rawLine.trim();
+          if (!line.startsWith("|")) continue;
+          const cells = line
+            .split("|")
+            .slice(1, -1)
+            .map((c) => c.trim());
+          if (cells.length === 3 && /^SP\d+$/.test(cells[0])) {
+            sprints.set(cells[0], {
+              code: cells[0],
+              name: cells[1],
+              dates: cells[2],
+              state: sprintState(cells[2]),
+            });
+          } else if (cells.length >= 9 && /^T\d+$/.test(cells[0])) {
+            const deps =
+              cells[6] === "None"
+                ? []
+                : cells[6]
+                    .split(",")
+                    .map((d) => {
+                      const ss = /\(SS\)/i.test(d);
+                      const id = d.replace(/\(SS\)/i, "").trim();
+                      return { id, ss };
+                    })
+                    .filter((d) => /^T\d+$/.test(d.id));
+            tasks.push({
+              id: cells[0],
+              sprint: cells[1],
+              title: cells[2],
+              status: cells[3],
+              owner: cells[4],
+              days: cells[5],
+              deps,
+              branch: cells[7].replace(/`/g, ""),
+              area: cells[8],
+            });
+          }
+        }
+        return { sprints: [...sprints.values()], tasks };
+      }
 
-    // Brief "what to do" per task (derived from the sprint plan descriptions)
-    const TASK_DO = {
-      T001: "Create the GitHub repository with branch protection on main and develop, the pull-request template and CODEOWNERS so every change flows through reviewed PRs.",
-      T002: "Set up GitHub Actions to run formatting, static analysis, tests and the coverage gate on every pull request, so regressions are caught before merge.",
-      T004: "Write smoke-test scripts that confirm Open Food Facts and Open Library are reachable from the development region, and record their rate limits and licence terms.",
-      T005: "Write smoke-test scripts confirming Pl@ntNet, Gemini, Supabase and the hosting platform work from our region, capturing free-tier limits and authentication details.",
-      T006: "Draft the unified result schema and the common pipeline interface that all five recognition pipelines will implement, for the team to agree before implementation.",
-      T007: "Create the Flutter project skeleton with the agreed folder structure, Riverpod setup and lint rules so feature work can start on a clean base.",
-      T009: "Finalise the router output contract: ranked candidate domains with calibrated confidence plus the unresolved result, agreed with the pipeline-interface owner.",
-      T010: "Define the label schema and set up the labelling tool so dataset images can be annotated consistently for training and evaluation.",
-      T011: "Build the evaluation harness that measures accuracy, per-domain confusion matrices and latency for any router strategy on the labelled set.",
-      T012: "Collect, crop and label the first 50 images across the five domains to give the evaluation harness something to run on.",
-      T013: "Implement on-device barcode decoding for EAN, UPC and ISBN with check-digit validation, returning a structured payload for the product lane.",
-      T014: "Implement Open Food Facts and Open Library API clients with recorded fixtures so product lookups can be tested offline.",
-      T015: "Design and create the encrypted local database schema for history entries, results, conversations and the product cache.",
-      T016: "Implement the common pipeline interface and registry so every recognition pipeline plugs in without touching the router or history.",
-      T017: "Create the Supabase project: authentication, consent and profile tables with row-level security, and the storage bucket for training images.",
-      T018: "Build the FastAPI proxy skeleton with secrets configuration and the Gemini client so pipelines can call the cloud model through it.",
-      T019: "Implement the on-device OCR baseline (ML Kit) that feeds the text lane with recognised text, region boxes and detected language.",
-      T020: "Create the design system: theme, typography, spacing and reusable widgets so all screens share one consistent visual language.",
-      T021: "Build the camera capture screen with viewfinder, capture button and mode selection, wired to preprocessing.",
-      T022: "Build the mock result cards for the five domains plus the login and registration screens against the design system.",
-      T023: "Build the conversation interface shell with mock answers so chat wiring can be connected to real results later.",
-      T024: "Implement the deterministic pre-filter router strategy: barcode and text detection resolve clear cases without calling any model.",
-      T025: "Implement the vision-model classifier router strategy with structured output and calibrated confidence per candidate domain.",
-      T026: "Define the confidence threshold and ask-user fallback rules, tuning them against the evaluation harness results.",
-      T027: "Extend the labelled dataset to 100 images with a second annotator labelling the same set for agreement checks.",
-      T028: "Implement the product and publication pipeline on the common interface: barcode lookup, nutrition or bibliographic record, and source attribution.",
-      T029: "Add product-record caching, offline behaviour and rate-limit and failure handling so lookups survive bad connectivity.",
-      T030: "Select and prototype an offer-enrichment source (prices and store links) to validate the enrichment pattern before full implementation.",
-      T031: "Implement the text pipeline: transcription with reading order, summarisation and explanation on request.",
-      T032: "Implement the equation pipeline: parse the printed expression, confirm it with the user, solve it symbolically and explain the steps.",
-      T033: "Wire the single recognize endpoint that routes an image through the registered pipelines and returns the unified response.",
-      T034: "Connect capture, router, pipeline and result presentation in the app so a capture produces a live structured result.",
-      T035: "Connect the text, equation and product result screens to live pipeline data.",
-      T036: "Build the domain-chooser prompt shown when the router returns unresolved, listing ranked candidates and the general-description fallback.",
-      T037: "Build the history screen listing past captures chronologically with a detail view backed by the local database.",
-      T038: "Run both router strategies on the labelled set and record the first baseline: accuracy, confusion matrix, latency and cost.",
-      T039: "Build the training-data preparation and augmentation pipeline used for the classifier fine-tuning runs.",
-      T040: "Train the first domain-classifier checkpoint on external GPU compute and record its benchmark metrics.",
-      T041: "Implement the on-device vector store and history embeddings that power semantic search.",
-      T042: "Implement offer enrichment for recognised products using the validated enrichment source.",
-      T043: "Add fixtures and tests for the product lane so it meets the coverage gate.",
-      T044: "Implement the food pipeline returning the probable dish, estimated ingredients and a representative recipe marked as estimates.",
-      T045: "Implement the flora and fauna pipeline returning ranked species candidates with confidence and care or habitat notes.",
-      T046: "Implement the consent flow and the queued upload of opted-in, metadata-free captures to the Supabase training store.",
-      T047: "Log per-request model tier, latency and estimated cost so cascade decisions and budgets can be evaluated.",
-      T048: "Implement grounded conversation v1: follow-up answers restricted to the result and image, stating uncertainty honestly.",
-      T049: "Connect chat to the stored result context and implement the per-capture persistence boundary.",
-      T050: "Connect the food and flora and fauna result screens to live pipeline data.",
-      T052: "Convert the classifier to INT8, benchmark it on a real device and confirm the accuracy and latency trade-off.",
-      T053: "Retrain the classifier on the full dataset (developer set plus consented contributions) as fine-tune v1.",
-      T054: "Implement the model cascade: edge model first, escalating to the cloud model only on low confidence or complexity.",
-      T055: "Complete the 200-image evaluation dataset with second-annotator labels, kept separate from any training data.",
-      T056: "Identify products from packaging text when the barcode does not resolve, flagging the results as lower confidence.",
-      T057: "Implement product comparison logic that extracts comparable attributes across two or more recognised products.",
-      T058: "Implement natural-language semantic search over the local history using the on-device vector store.",
-      T059: "Add language detection, non-English OCR and translation for text results.",
-      T060: "Implement perspective-corrected document scanning: edge detection, four-point transform and deskewing.",
-      T061: "Deploy the proxy to hosted environments with per-user rate limits and budget alerts.",
-      T062: "Add text-to-speech playback of results with language voices and playback controls.",
-      T063: "Export results as JSON and formatted PDF, shared through the Android share sheet without uploads.",
-      T064: "Build the interface for side-by-side product comparison and semantic history search.",
-      T065: "Run the first usability test round and fix the findings in the UI.",
-      T066: "Return and dispatch several domains for one image, aggregating the parallel pipeline results.",
-      T067: "Integrate the cascade with cost thresholds, budget enforcement and per-request logging.",
-      T068: "Compare all router strategies on cost versus accuracy and find the threshold where prompting beats automatic routing.",
-      T069: "Combine several photos of one product into a single evidence query for better identification.",
-      T070: "Implement offline mode: cached data, queued requests and visible offline states.",
-      T071: "Re-query past results from the history screen using semantic search.",
-      T072: "Implement continuous video sampling with stable-frame selection and request throttling.",
-      T073: "Add the multi-image reasoning endpoint that consolidates evidence from several captures.",
-      T074: "Scrub sensitive content on-device before any upload and run the security review.",
-      T075: "Add the live video recognition mode with freeze-frame capture.",
-      T076: "Build capture and presentation for multiple images and multi-label results.",
-      T077: "Extend grounded conversation over multi-image and multi-label results.",
-      T078: "Polish accessibility, error states and offline states across the app.",
-      T079: "Run the final 200-image evaluation: confusion matrices, cost and latency per strategy.",
-      T081: "Finalise model selection, version the chosen models and record them in configuration.",
-      T082: "Cut the release-candidate build and run the regression suite.",
-      T083: "Add product-lane end-to-end tests with failure injection.",
-      T084: "Polish the comparison table and offer presentation.",
-      T085: "Tune memory and speed on the low-specification device.",
-      T086: "Add timeouts, retries with backoff and a circuit breaker around external calls.",
-      T088: "Add integration tests covering all five domains and multi-lane behaviour.",
-      T089: "Run the second usability round and fix the findings.",
-      T090: "Final consistency pass over spacing, terminology and navigation.",
-      T091: "Complete widget and integration tests so core coverage reaches at least 80%.",
-      T093: "Triage and fix the release-blocking defects found in the candidate build.",
-      T094: "Build the signed APK, publish GitHub Release v1.0 and tag the release.",
-      T096: "Finalise the README, setup and deployment guides and clean the repository.",
-      T097: "Fix the remaining bugs in the product and data lane.",
-      T099: "Prepare fixtures and sample data for the demo.",
-      T100: "Fix the remaining bugs in platform services and pipelines.",
-      T101: "Verify deployment from scratch, including backup and restore.",
-      T103: "Fix the remaining application UI bugs.",
-      T104: "Write the onboarding and in-app help text for first-time users."
-    };
+      const CONTROL_WORD = "02/25"; // author-only: type this in the search bar to open the control panel
 
-    // App state
-    let tasksMap = new Map();
-    let edges = [];
-    let nodeEls = new Map();
-    let edgeEls = [];
-    let selectedId = null;
-    let hoverId = null;
-    let fullChain = true;
-    let tx = 40, ty = 20, scale = 0.78;
-    let worldWidth = 1000, worldHeight = 1000;
+      // Brief "what to do" per task (derived from the sprint plan descriptions)
+      const TASK_DO = {
+        T001: "Create the GitHub repository with branch protection on main and develop, the pull-request template and CODEOWNERS so every change flows through reviewed PRs.",
+        T002: "Set up GitHub Actions to run formatting, static analysis, tests and the coverage gate on every pull request, so regressions are caught before merge.",
+        T003: "Write smoke-test scripts that confirm Open Food Facts and Open Library are reachable from the development region, and record their rate limits and licence terms.",
+        T004: "Write smoke-test scripts confirming Pl@ntNet, Gemini, Supabase and the hosting platform work from our region, capturing free-tier limits and authentication details.",
+        T005: "Draft the unified result schema and the common pipeline interface that all five recognition pipelines will implement, for the team to agree before implementation.",
+        T006: "Create the Flutter project skeleton with the agreed folder structure, Riverpod setup and lint rules so feature work can start on a clean base.",
+        T007: "Finalise the router output contract: ranked candidate domains with calibrated confidence plus the unresolved result, agreed with the pipeline-interface owner.",
+        T008: "Define the label schema and set up the labelling tool so dataset images can be annotated consistently for training and evaluation.",
+        T009: "Build the evaluation harness that measures accuracy, per-domain confusion matrices and latency for any router strategy on the labelled set.",
+        T010: "Collect, crop and label the first 50 images across the five domains to give the evaluation harness something to run on.",
+        T011: "Implement on-device barcode decoding for EAN, UPC and ISBN with check-digit validation, returning a structured payload for the product lane.",
+        T012: "Implement Open Food Facts and Open Library API clients with recorded fixtures so product lookups can be tested offline.",
+        T013: "Design and create the encrypted local database schema for history entries, results, conversations and the product cache.",
+        T014: "Implement the common pipeline interface and registry so every recognition pipeline plugs in without touching the router or history.",
+        T015: "Create the Supabase project: authentication, consent and profile tables with row-level security, and the storage bucket for training images.",
+        T016: "Build the FastAPI proxy skeleton with secrets configuration and the Gemini client so pipelines can call the cloud model through it.",
+        T017: "Implement the on-device OCR baseline (ML Kit) that feeds the text lane with recognised text, region boxes and detected language.",
+        T018: "Create the design system: theme, typography, spacing and reusable widgets so all screens share one consistent visual language.",
+        T019: "Build the camera capture screen with viewfinder, capture button and mode selection, wired to preprocessing.",
+        T020: "Build the mock result cards for the five domains plus the login and registration screens against the design system.",
+        T021: "Build the conversation interface shell with mock answers so chat wiring can be connected to real results later.",
+        T022: "Implement the deterministic pre-filter router strategy: barcode and text detection resolve clear cases without calling any model.",
+        T023: "Implement the vision-model classifier router strategy with structured output and calibrated confidence per candidate domain.",
+        T024: "Define the confidence threshold and ask-user fallback rules, tuning them against the evaluation harness results.",
+        T025: "Extend the labelled dataset to 100 images with a second annotator labelling the same set for agreement checks.",
+        T026: "Implement the product and publication pipeline on the common interface: barcode lookup, nutrition or bibliographic record, and source attribution.",
+        T027: "Add product-record caching, offline behaviour and rate-limit and failure handling so lookups survive bad connectivity.",
+        T028: "Select and prototype an offer-enrichment source (prices and store links) to validate the enrichment pattern before full implementation.",
+        T029: "Implement the text pipeline: transcription with reading order, summarisation and explanation on request.",
+        T030: "Implement the equation pipeline: parse the printed expression, confirm it with the user, solve it symbolically and explain the steps.",
+        T031: "Wire the single recognize endpoint that routes an image through the registered pipelines and returns the unified response.",
+        T032: "Connect capture, router, pipeline and result presentation in the app so a capture produces a live structured result.",
+        T033: "Connect the text, equation and product result screens to live pipeline data.",
+        T034: "Build the domain-chooser prompt shown when the router returns unresolved, listing ranked candidates and the general-description fallback.",
+        T035: "Build the history screen listing past captures chronologically with a detail view backed by the local database.",
+        T036: "Run both router strategies on the labelled set and record the first baseline: accuracy, confusion matrix, latency and cost.",
+        T037: "Build the training-data preparation and augmentation pipeline used for the classifier fine-tuning runs.",
+        T038: "Train the first domain-classifier checkpoint on external GPU compute and record its benchmark metrics.",
+        T039: "Implement the on-device vector store and history embeddings that power semantic search.",
+        T040: "Implement offer enrichment for recognised products using the validated enrichment source.",
+        T041: "Add fixtures and tests for the product lane so it meets the coverage gate.",
+        T042: "Implement the food pipeline returning the probable dish, estimated ingredients and a representative recipe marked as estimates.",
+        T043: "Implement the flora and fauna pipeline returning ranked species candidates with confidence and care or habitat notes.",
+        T044: "Implement the consent flow and the queued upload of opted-in, metadata-free captures to the Supabase training store.",
+        T045: "Log per-request model tier, latency and estimated cost so cascade decisions and budgets can be evaluated.",
+        T046: "Implement grounded conversation v1: follow-up answers restricted to the result and image, stating uncertainty honestly.",
+        T047: "Connect chat to the stored result context and implement the per-capture persistence boundary.",
+        T048: "Connect the food and flora and fauna result screens to live pipeline data.",
+        T049: "Convert the classifier to INT8, benchmark it on a real device and confirm the accuracy and latency trade-off.",
+        T050: "Retrain the classifier on the full dataset (developer set plus consented contributions) as fine-tune v1.",
+        T051: "Implement the model cascade: edge model first, escalating to the cloud model only on low confidence or complexity.",
+        T052: "Complete the 200-image evaluation dataset with second-annotator labels, kept separate from any training data.",
+        T053: "Identify products from packaging text when the barcode does not resolve, flagging the results as lower confidence.",
+        T054: "Implement product comparison logic that extracts comparable attributes across two or more recognised products.",
+        T055: "Implement natural-language semantic search over the local history using the on-device vector store.",
+        T056: "Add language detection, non-English OCR and translation for text results.",
+        T057: "Implement perspective-corrected document scanning: edge detection, four-point transform and deskewing.",
+        T058: "Deploy the proxy to hosted environments with per-user rate limits and budget alerts.",
+        T059: "Add text-to-speech playback of results with language voices and playback controls.",
+        T060: "Export results as JSON and formatted PDF, shared through the Android share sheet without uploads.",
+        T061: "Build the interface for side-by-side product comparison and semantic history search.",
+        T062: "Run the first usability test round and fix the findings in the UI.",
+        T063: "Return and dispatch several domains for one image, aggregating the parallel pipeline results.",
+        T064: "Integrate the cascade with cost thresholds, budget enforcement and per-request logging.",
+        T065: "Compare all router strategies on cost versus accuracy and find the threshold where prompting beats automatic routing.",
+        T066: "Combine several photos of one product into a single evidence query for better identification.",
+        T067: "Implement offline mode: cached data, queued requests and visible offline states.",
+        T068: "Re-query past results from the history screen using semantic search.",
+        T069: "Implement continuous video sampling with stable-frame selection and request throttling.",
+        T070: "Add the multi-image reasoning endpoint that consolidates evidence from several captures.",
+        T071: "Scrub sensitive content on-device before any upload and run the security review.",
+        T072: "Add the live video recognition mode with freeze-frame capture.",
+        T073: "Build capture and presentation for multiple images and multi-label results.",
+        T074: "Extend grounded conversation over multi-image and multi-label results.",
+        T075: "Polish accessibility, error states and offline states across the app.",
+        T076: "Run the final 200-image evaluation: confusion matrices, cost and latency per strategy.",
+        T077: "Finalise model selection, version the chosen models and record them in configuration.",
+        T078: "Cut the release-candidate build and run the regression suite.",
+        T079: "Add product-lane end-to-end tests with failure injection.",
+        T080: "Polish the comparison table and offer presentation.",
+        T081: "Tune memory and speed on the low-specification device.",
+        T082: "Add timeouts, retries with backoff and a circuit breaker around external calls.",
+        T083: "Add integration tests covering all five domains and multi-lane behaviour.",
+        T084: "Run the second usability round and fix the findings.",
+        T085: "Final consistency pass over spacing, terminology and navigation.",
+        T086: "Complete widget and integration tests so core coverage reaches at least 80%.",
+        T087: "Triage and fix the release-blocking defects found in the candidate build.",
+        T088: "Build the signed APK, publish GitHub Release v1.0 and tag the release.",
+        T089: "Finalise the README, setup and deployment guides and clean the repository.",
+        T090: "Fix the remaining bugs in the product and data lane.",
+        T091: "Prepare fixtures and sample data for the demo.",
+        T092: "Fix the remaining bugs in platform services and pipelines.",
+        T093: "Verify deployment from scratch, including backup and restore.",
+        T094: "Fix the remaining application UI bugs.",
+        T095: "Write the onboarding and in-app help text for first-time users.",
+      };
 
-    const viewport = document.getElementById("viewport");
-    const world = document.getElementById("world");
-    const svg = document.getElementById("edges");
-    const drawer = document.getElementById("drawer");
-    const zoomControls = document.getElementById("zoomControls");
+      // App state
+      let tasksMap = new Map();
+      let edges = [];
+      let nodeEls = new Map();
+      let edgeEls = [];
+      let selectedId = null;
+      let hoverId = null;
+      let fullChain = true;
+      let tx = 40,
+        ty = 20,
+        scale = 0.78;
+      let worldWidth = 1000,
+        worldHeight = 1000;
 
-    async function loadMarkdown() {
-      for (const path of ["./task.md", "./project-management/NexLens_Task_Plan.md"]) {
+      const viewport = document.getElementById("viewport");
+      const world = document.getElementById("world");
+      const svg = document.getElementById("edges");
+      const drawer = document.getElementById("drawer");
+      const zoomControls = document.getElementById("zoomControls");
+
+      async function loadMarkdown() {
+        for (const path of [
+          "./task.md",
+          "./project-management/NexLens_Task_Plan.md",
+        ]) {
+          try {
+            const res = await fetch(path, { cache: "no-store" });
+            if (res.ok) {
+              document.getElementById("sourceBadge").textContent =
+                "Live · " + path.replace("./", "");
+              const text = await res.text();
+              try {
+                localStorage.setItem("nexlens-task-md", text);
+              } catch (_) {}
+              return text;
+            }
+          } catch (_) {}
+        }
         try {
-          const res = await fetch(path, { cache: "no-store" });
-          if (res.ok) {
-            document.getElementById("sourceBadge").textContent = "Live · " + path.replace("./", "");
-            const text = await res.text();
-            try { localStorage.setItem("nexlens-task-md", text); } catch (_) {}
-            return text;
+          const cached = localStorage.getItem("nexlens-task-md");
+          if (cached) {
+            document.getElementById("sourceBadge").textContent =
+              "Cached · task.md (this browser)";
+            return cached;
           }
         } catch (_) {}
+        document.getElementById("sourceBadge").textContent =
+          "Embedded snapshot";
+        return FALLBACK_MD;
       }
-      try {
-        const cached = localStorage.getItem("nexlens-task-md");
-        if (cached) {
-          document.getElementById("sourceBadge").textContent = "Cached · task.md (this browser)";
-          return cached;
-        }
-      } catch (_) {}
-      document.getElementById("sourceBadge").textContent = "Embedded snapshot";
-      return FALLBACK_MD;
-    }
 
-    function buildGraph({ sprints, tasks }) {
-      const COL_W = 280, COL_GAP = 86, NODE_W = 248, NODE_H = 66, ROW_GAP = 16;
-      const HEADER_H = 74, TOP_PAD = 18, LEFT_PAD = 24;
+      function buildGraph({ sprints, tasks }) {
+        const COL_W = 280,
+          COL_GAP = 86,
+          NODE_W = 248,
+          NODE_H = 66,
+          ROW_GAP = 16;
+        const HEADER_H = 74,
+          TOP_PAD = 18,
+          LEFT_PAD = 24;
 
-      const bySprint = new Map(sprints.map(s => [s.code, []]));
-      const stateByCode = new Map(sprints.map(s => [s.code, s.state || null]));
-      tasks.forEach(t => {
-        tasksMap.set(t.id, t);
-        if (!bySprint.has(t.sprint)) bySprint.set(t.sprint, []);
-        bySprint.get(t.sprint).push(t);
-      });
+        const bySprint = new Map(sprints.map((s) => [s.code, []]));
+        const stateByCode = new Map(
+          sprints.map((s) => [s.code, s.state || null]),
+        );
+        tasks.forEach((t) => {
+          tasksMap.set(t.id, t);
+          if (!bySprint.has(t.sprint)) bySprint.set(t.sprint, []);
+          bySprint.get(t.sprint).push(t);
+        });
 
-      let maxColHeight = 0;
-      sprints.forEach((sp, colIdx) => {
-        const list = bySprint.get(sp.code) || [];
-        list.sort((a, b) => a.owner.localeCompare(b.owner) || a.id.localeCompare(b.id));
-        const colX = LEFT_PAD + colIdx * (COL_W + COL_GAP);
-        const colH = HEADER_H + list.length * (NODE_H + ROW_GAP) + 12;
-        maxColHeight = Math.max(maxColHeight, colH);
+        let maxColHeight = 0;
+        sprints.forEach((sp, colIdx) => {
+          const list = bySprint.get(sp.code) || [];
+          list.sort(
+            (a, b) =>
+              a.owner.localeCompare(b.owner) || a.id.localeCompare(b.id),
+          );
+          const colX = LEFT_PAD + colIdx * (COL_W + COL_GAP);
+          const colH = HEADER_H + list.length * (NODE_H + ROW_GAP) + 12;
+          maxColHeight = Math.max(maxColHeight, colH);
 
-        const colEl = document.createElement("div");
-        colEl.className = "sprint-col" + (sp.state ? " sprint-" + sp.state : "");
-        colEl.style.left = colX + "px";
-        colEl.style.width = COL_W + "px";
-        colEl.style.height = colH + "px";
-        const stateBadge = sp.state
-          ? `<span class="sprint-state ${sp.state}">${sp.state === "active" ? "Active" : sp.state === "completed" ? "Completed" : "Upcoming"}</span>`
-          : "";
-        colEl.innerHTML = `<div class="sprint-header">
+          const colEl = document.createElement("div");
+          colEl.className =
+            "sprint-col" + (sp.state ? " sprint-" + sp.state : "");
+          colEl.style.left = colX + "px";
+          colEl.style.width = COL_W + "px";
+          colEl.style.height = colH + "px";
+          const stateBadge = sp.state
+            ? `<span class="sprint-state ${sp.state}">${sp.state === "active" ? "Active" : sp.state === "completed" ? "Completed" : "Upcoming"}</span>`
+            : "";
+          colEl.innerHTML = `<div class="sprint-header">
           <div class="sprint-code">${sp.code}${stateBadge}</div>
           <div class="sprint-name" title="${sp.name}">${sp.name}</div>
           <div class="sprint-dates">${sp.dates}</div>
         </div>`;
-        world.appendChild(colEl);
+          world.appendChild(colEl);
 
-        list.forEach((t, rowIdx) => {
-          t.x = colX + (COL_W - NODE_W) / 2;
-          t.y = TOP_PAD + HEADER_H + rowIdx * (NODE_H + ROW_GAP);
-          t.colIdx = colIdx;
+          list.forEach((t, rowIdx) => {
+            t.x = colX + (COL_W - NODE_W) / 2;
+            t.y = TOP_PAD + HEADER_H + rowIdx * (NODE_H + ROW_GAP);
+            t.colIdx = colIdx;
 
-          const el = document.createElement("div");
-          el.className = `node status-${t.status.replace(/\s+/g, "")}`;
-          el.style.left = t.x + "px";
-          el.style.top = t.y + "px";
-          el.dataset.id = t.id;
-          el.innerHTML = `
+            const el = document.createElement("div");
+            el.className = `node status-${t.status.replace(/\s+/g, "")}`;
+            if (t.status === "Ready" && sp.state === "active") {
+              el.classList.add("current-sprint-ready");
+            }
+            el.style.left = t.x + "px";
+            el.style.top = t.y + "px";
+            el.dataset.id = t.id;
+            el.innerHTML = `
             <span class="port left"></span>
             <div class="node-top">
               <div class="node-id-wrap"><span class="status-icon"></span>${t.id}</div>
@@ -717,364 +1361,484 @@
             </div>
             <div class="node-title" title="${t.title}">${t.title}</div>
             <span class="port right"></span>`;
-          el.addEventListener("mouseenter", () => { hoverId = t.id; updateHighlight(); });
-          el.addEventListener("mouseleave", () => { hoverId = null; updateHighlight(); });
-          el.addEventListener("click", (e) => {
-            e.stopPropagation();
-            selectedId = (selectedId === t.id) ? null : t.id;
-            updateHighlight();
-            selectedId ? openDrawer(t) : closeDrawer();
+            el.addEventListener("mouseenter", () => {
+              hoverId = t.id;
+              updateHighlight();
+            });
+            el.addEventListener("mouseleave", () => {
+              hoverId = null;
+              updateHighlight();
+            });
+            el.addEventListener("click", (e) => {
+              e.stopPropagation();
+              selectedId = selectedId === t.id ? null : t.id;
+              updateHighlight();
+              selectedId ? openDrawer(t) : closeDrawer();
+            });
+            world.appendChild(el);
+            nodeEls.set(t.id, el);
           });
-          world.appendChild(el);
-          nodeEls.set(t.id, el);
         });
-      });
 
-      worldWidth = LEFT_PAD * 2 + sprints.length * (COL_W + COL_GAP);
-      worldHeight = TOP_PAD * 2 + maxColHeight;
+        worldWidth = LEFT_PAD * 2 + sprints.length * (COL_W + COL_GAP);
+        worldHeight = TOP_PAD * 2 + maxColHeight;
 
-      // Build edges
-      const seenPairs = new Set();
-      tasks.forEach(t => {
-        t.deps.forEach(d => {
-          const src = tasksMap.get(d.id);
-          if (!src) return;
-          const key = `${src.id}->${t.id}`;
-          if (seenPairs.has(key)) return;
-          seenPairs.add(key);
+        // Build edges
+        const seenPairs = new Set();
+        tasks.forEach((t) => {
+          t.deps.forEach((d) => {
+            const src = tasksMap.get(d.id);
+            if (!src) return;
+            const key = `${src.id}->${t.id}`;
+            if (seenPairs.has(key)) return;
+            seenPairs.add(key);
 
-          const x1 = src.x + NODE_W, y1 = src.y + NODE_H / 2;
-          const x2 = t.x, y2 = t.y + NODE_H / 2;
-          let pathD;
-          if (src.colIdx === t.colIdx) {
-            // Same-sprint curve along right edge
-            const bulge = 36;
-            pathD = `M ${x1} ${y1} C ${x1 + bulge} ${y1}, ${x1 + bulge} ${y2}, ${x1} ${y2}`;
-          } else {
-            const dx = Math.max(48, Math.abs(x2 - x1) * 0.45);
-            pathD = `M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}`;
-          }
+            const x1 = src.x + NODE_W,
+              y1 = src.y + NODE_H / 2;
+            const x2 = t.x,
+              y2 = t.y + NODE_H / 2;
+            let pathD;
+            if (src.colIdx === t.colIdx) {
+              // Same-sprint curve along right edge
+              const bulge = 36;
+              pathD = `M ${x1} ${y1} C ${x1 + bulge} ${y1}, ${x1 + bulge} ${y2}, ${x1} ${y2}`;
+            } else {
+              const dx = Math.max(48, Math.abs(x2 - x1) * 0.45);
+              pathD = `M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}`;
+            }
 
-          const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-          path.setAttribute("d", pathD);
-          let edgeCls = `edge${d.ss ? " ss" : ""}`;
-          if (src.status === "Done") edgeCls += " done";
-          else if (src.sprint === t.sprint && stateByCode.get(src.sprint) === "active") edgeCls += " nostart";
-          path.setAttribute("class", edgeCls);
-          svg.appendChild(path);
-          const edgeObj = { from: src.id, to: t.id, ss: d.ss, el: path };
-          edges.push(edgeObj);
-          edgeEls.push(edgeObj);
+            const path = document.createElementNS(
+              "http://www.w3.org/2000/svg",
+              "path",
+            );
+            path.setAttribute("d", pathD);
+            let edgeCls = `edge${d.ss ? " ss" : ""}`;
+            if (src.status === "Done") edgeCls += " done";
+            else if (
+              src.sprint === t.sprint &&
+              stateByCode.get(src.sprint) === "active"
+            )
+              edgeCls += " nostart";
+            path.setAttribute("class", edgeCls);
+            svg.appendChild(path);
+            const edgeObj = { from: src.id, to: t.id, ss: d.ss, el: path };
+            edges.push(edgeObj);
+            edgeEls.push(edgeObj);
+          });
         });
-      });
-    }
+      }
 
-    function getReachable(startId, direction) {
-      const visited = new Set();
-      const queue = [startId];
-      while (queue.length) {
-        const cur = queue.shift();
-        for (const e of edges) {
-          const next = direction === "up"
-            ? (e.to === cur ? e.from : null)
-            : (e.from === cur ? e.to : null);
-          if (next && !visited.has(next)) {
-            visited.add(next);
-            if (fullChain) queue.push(next);
+      function getReachable(startId, direction) {
+        const visited = new Set();
+        const queue = [startId];
+        while (queue.length) {
+          const cur = queue.shift();
+          for (const e of edges) {
+            const next =
+              direction === "up"
+                ? e.to === cur
+                  ? e.from
+                  : null
+                : e.from === cur
+                  ? e.to
+                  : null;
+            if (next && !visited.has(next)) {
+              visited.add(next);
+              if (fullChain) queue.push(next);
+            }
           }
         }
-      }
-      return visited;
-    }
-
-    function updateHighlight() {
-      const focusId = hoverId || selectedId;
-      const q = document.getElementById("searchInput").value.trim().toLowerCase();
-      const owner = document.getElementById("ownerFilter").value;
-      const status = document.getElementById("statusFilter").value;
-      const filtering = q || owner !== "ALL" || status !== "ALL";
-
-      const matched = new Set();
-      if (filtering) {
-        tasksMap.forEach(t => {
-          const okQ = !q || `${t.id} ${t.title} ${t.area} ${t.branch}`.toLowerCase().includes(q);
-          const okO = owner === "ALL" || t.owner === owner;
-          const okS = status === "ALL" || t.status === status;
-          if (okQ && okO && okS) matched.add(t.id);
-        });
+        return visited;
       }
 
-      if (!focusId) {
+      function updateHighlight() {
+        const focusId = hoverId || selectedId;
+        const q = document
+          .getElementById("searchInput")
+          .value.trim()
+          .toLowerCase();
+        const owner = document.getElementById("ownerFilter").value;
+        const status = document.getElementById("statusFilter").value;
+        const filtering = q || owner !== "ALL" || status !== "ALL";
+
+        const matched = new Set();
+        if (filtering) {
+          tasksMap.forEach((t) => {
+            const okQ =
+              !q ||
+              `${t.id} ${t.title} ${t.area} ${t.branch}`
+                .toLowerCase()
+                .includes(q);
+            const okO = owner === "ALL" || t.owner === owner;
+            const okS = status === "ALL" || t.status === status;
+            if (okQ && okO && okS) matched.add(t.id);
+          });
+        }
+
+        if (!focusId) {
+          nodeEls.forEach((el, id) => {
+            el.classList.remove("selected", "up", "down", "dimmed");
+            if (filtering && !matched.has(id)) el.classList.add("dimmed");
+          });
+          edgeEls.forEach((e) => {
+            e.el.classList.remove("up", "down", "dimmed");
+            if (filtering && !(matched.has(e.from) && matched.has(e.to)))
+              e.el.classList.add("dimmed");
+          });
+          return;
+        }
+
+        const upSet = getReachable(focusId, "up");
+        const downSet = getReachable(focusId, "down");
+
         nodeEls.forEach((el, id) => {
           el.classList.remove("selected", "up", "down", "dimmed");
-          if (filtering && !matched.has(id)) el.classList.add("dimmed");
+          if (id === focusId) el.classList.add("selected");
+          else if (upSet.has(id)) el.classList.add("up");
+          else if (downSet.has(id)) el.classList.add("down");
+          else el.classList.add("dimmed");
         });
-        edgeEls.forEach(e => {
+
+        edgeEls.forEach((e) => {
           e.el.classList.remove("up", "down", "dimmed");
-          if (filtering && !(matched.has(e.from) && matched.has(e.to))) e.el.classList.add("dimmed");
+          const isUp =
+            (e.to === focusId && upSet.has(e.from)) ||
+            (fullChain && upSet.has(e.to) && upSet.has(e.from));
+          const isDown =
+            (e.from === focusId && downSet.has(e.to)) ||
+            (fullChain && downSet.has(e.from) && downSet.has(e.to));
+          if (isUp) {
+            e.el.classList.add("up");
+            svg.appendChild(e.el);
+          } else if (isDown) {
+            e.el.classList.add("down");
+            svg.appendChild(e.el);
+          } else e.el.classList.add("dimmed");
         });
-        return;
       }
 
-      const upSet = getReachable(focusId, "up");
-      const downSet = getReachable(focusId, "down");
+      function openDrawer(t) {
+        document.getElementById("dId").textContent = t.id;
+        document.getElementById("dTitle").textContent = t.title;
+        document.getElementById("dStatus").textContent = t.status;
+        document.getElementById("dSprint").textContent = t.sprint;
+        document.getElementById("dOwner").textContent = t.owner;
+        document.getElementById("dDays").textContent = `${t.days} day(s)`;
+        document.getElementById("dArea").textContent = t.area;
+        document.getElementById("dBranch").textContent = t.branch;
+        document.getElementById("dTodo").textContent =
+          TASK_DO[t.id] || "TBD (owner: " + t.owner + ")";
 
-      nodeEls.forEach((el, id) => {
-        el.classList.remove("selected", "up", "down", "dimmed");
-        if (id === focusId) el.classList.add("selected");
-        else if (upSet.has(id)) el.classList.add("up");
-        else if (downSet.has(id)) el.classList.add("down");
-        else el.classList.add("dimmed");
+        const renderRel = (containerId, ids) => {
+          const el = document.getElementById(containerId);
+          el.innerHTML = ids.length ? "" : `<div class="empty-msg">None</div>`;
+          ids.forEach((id) => {
+            const item = tasksMap.get(id);
+            if (!item) return;
+            const row = document.createElement("div");
+            row.className = "rel-item";
+            row.innerHTML = `<span class="id">${item.id}</span><span class="name">${item.title}</span>`;
+            row.onclick = () => focusNode(item.id);
+            el.appendChild(row);
+          });
+        };
+
+        renderRel(
+          "dUpstream",
+          edges.filter((e) => e.to === t.id).map((e) => e.from),
+        );
+        renderRel(
+          "dDownstream",
+          edges.filter((e) => e.from === t.id).map((e) => e.to),
+        );
+        drawer.classList.add("open");
+        zoomControls.classList.add("shifted");
+      }
+
+      function closeDrawer() {
+        drawer.classList.remove("open");
+        zoomControls.classList.remove("shifted");
+      }
+
+      function focusNode(id) {
+        const t = tasksMap.get(id);
+        if (!t) return;
+        selectedId = id;
+        updateHighlight();
+        openDrawer(t);
+        const vw = viewport.clientWidth - 340,
+          vh = viewport.clientHeight;
+        scale = Math.max(scale, 0.85);
+        tx = vw / 2 - (t.x + 124) * scale;
+        ty = vh / 2 - (t.y + 33) * scale;
+        applyTransform();
+      }
+
+      function applyTransform() {
+        world.style.transform = `translate(${tx}px, ${ty}px) scale(${scale})`;
+      }
+
+      function fitToScreen() {
+        const pad = 40;
+        scale = Math.min(
+          (viewport.clientWidth - pad) / worldWidth,
+          (viewport.clientHeight - pad) / worldHeight,
+          1,
+        );
+        tx = (viewport.clientWidth - worldWidth * scale) / 2;
+        ty = (viewport.clientHeight - worldHeight * scale) / 2;
+        applyTransform();
+      }
+
+      // Pan & Zoom listeners
+      let dragging = false,
+        startX = 0,
+        startY = 0;
+      viewport.addEventListener("mousedown", (e) => {
+        if (e.target.closest(".node")) return;
+        dragging = true;
+        startX = e.clientX - tx;
+        startY = e.clientY - ty;
+        viewport.classList.add("grabbing");
       });
-
-      edgeEls.forEach(e => {
-        e.el.classList.remove("up", "down", "dimmed");
-        const isUp = (e.to === focusId && upSet.has(e.from)) || (fullChain && upSet.has(e.to) && upSet.has(e.from));
-        const isDown = (e.from === focusId && downSet.has(e.to)) || (fullChain && downSet.has(e.from) && downSet.has(e.to));
-        if (isUp) { e.el.classList.add("up"); svg.appendChild(e.el); }
-        else if (isDown) { e.el.classList.add("down"); svg.appendChild(e.el); }
-        else e.el.classList.add("dimmed");
+      window.addEventListener("mousemove", (e) => {
+        if (!dragging) return;
+        tx = e.clientX - startX;
+        ty = e.clientY - startY;
+        applyTransform();
       });
-    }
+      window.addEventListener("mouseup", () => {
+        dragging = false;
+        viewport.classList.remove("grabbing");
+      });
+      viewport.addEventListener("click", () => {
+        if (selectedId) {
+          selectedId = null;
+          closeDrawer();
+          updateHighlight();
+        }
+      });
+      viewport.addEventListener(
+        "wheel",
+        (e) => {
+          e.preventDefault();
+          const factor = e.deltaY < 0 ? 1.12 : 0.89;
+          const rect = viewport.getBoundingClientRect();
+          const mx = e.clientX - rect.left,
+            my = e.clientY - rect.top;
+          const newScale = Math.min(2, Math.max(0.22, scale * factor));
+          tx = mx - (mx - tx) * (newScale / scale);
+          ty = my - (my - ty) * (newScale / scale);
+          scale = newScale;
+          applyTransform();
+        },
+        { passive: false },
+      );
 
-    function openDrawer(t) {
-      document.getElementById("dId").textContent = t.id;
-      document.getElementById("dTitle").textContent = t.title;
-      document.getElementById("dStatus").textContent = t.status;
-      document.getElementById("dSprint").textContent = t.sprint;
-      document.getElementById("dOwner").textContent = `Member ${t.owner}`;
-      document.getElementById("dDays").textContent = `${t.days} day(s)`;
-      document.getElementById("dArea").textContent = t.area;
-      document.getElementById("dBranch").textContent = t.branch;
-      document.getElementById("dTodo").textContent = TASK_DO[t.id] || ("TBD (owner: " + t.owner + ")");
-
-      const renderRel = (containerId, ids) => {
-        const el = document.getElementById(containerId);
-        el.innerHTML = ids.length ? "" : `<div class="empty-msg">None</div>`;
-        ids.forEach(id => {
-          const item = tasksMap.get(id);
-          if (!item) return;
-          const row = document.createElement("div");
-          row.className = "rel-item";
-          row.innerHTML = `<span class="id">${item.id}</span><span class="name">${item.title}</span>`;
-          row.onclick = () => focusNode(item.id);
-          el.appendChild(row);
-        });
+      document.getElementById("zoomInBtn").onclick = () => {
+        scale = Math.min(2, scale * 1.2);
+        applyTransform();
+      };
+      document.getElementById("zoomOutBtn").onclick = () => {
+        scale = Math.max(0.22, scale * 0.82);
+        applyTransform();
+      };
+      document.getElementById("fitBtn").onclick = fitToScreen;
+      document.getElementById("closeDrawer").onclick = () => {
+        selectedId = null;
+        closeDrawer();
+        updateHighlight();
+      };
+      document.getElementById("searchInput").oninput = (e) => {
+        const v = e.target.value.trim().toLowerCase();
+        if (v === CONTROL_WORD) {
+          e.target.value = "";
+          openControl();
+          return;
+        }
+        updateHighlight();
+      };
+      document.getElementById("guideBtn").onclick = () =>
+        document.getElementById("guide").classList.toggle("open");
+      document.getElementById("closeGuide").onclick = () =>
+        document.getElementById("guide").classList.remove("open");
+      document.getElementById("ownerFilter").onchange = updateHighlight;
+      document.getElementById("statusFilter").onchange = updateHighlight;
+      document.getElementById("chainToggle").onclick = (e) => {
+        fullChain = !fullChain;
+        e.target.textContent = fullChain ? "Full Chain" : "Direct Only";
+        e.target.classList.toggle("active", fullChain);
+        updateHighlight();
       };
 
-      renderRel("dUpstream", edges.filter(e => e.to === t.id).map(e => e.from));
-      renderRel("dDownstream", edges.filter(e => e.from === t.id).map(e => e.to));
-      drawer.classList.add("open");
-      zoomControls.classList.add("shifted");
-    }
+      let currentMD = null;
+      let sprintsList = [];
+      let taskMdHandle = null;
 
-    function closeDrawer() {
-      drawer.classList.remove("open");
-      zoomControls.classList.remove("shifted");
-    }
-
-    function focusNode(id) {
-      const t = tasksMap.get(id);
-      if (!t) return;
-      selectedId = id;
-      updateHighlight();
-      openDrawer(t);
-      const vw = viewport.clientWidth - 340, vh = viewport.clientHeight;
-      scale = Math.max(scale, 0.85);
-      tx = vw / 2 - (t.x + 124) * scale;
-      ty = vh / 2 - (t.y + 33) * scale;
-      applyTransform();
-    }
-
-    function applyTransform() {
-      world.style.transform = `translate(${tx}px, ${ty}px) scale(${scale})`;
-    }
-
-    function fitToScreen() {
-      const pad = 40;
-      scale = Math.min((viewport.clientWidth - pad) / worldWidth, (viewport.clientHeight - pad) / worldHeight, 1);
-      tx = (viewport.clientWidth - worldWidth * scale) / 2;
-      ty = (viewport.clientHeight - worldHeight * scale) / 2;
-      applyTransform();
-    }
-
-    // Pan & Zoom listeners
-    let dragging = false, startX = 0, startY = 0;
-    viewport.addEventListener("mousedown", e => {
-      if (e.target.closest(".node")) return;
-      dragging = true; startX = e.clientX - tx; startY = e.clientY - ty;
-      viewport.classList.add("grabbing");
-    });
-    window.addEventListener("mousemove", e => {
-      if (!dragging) return;
-      tx = e.clientX - startX; ty = e.clientY - startY;
-      applyTransform();
-    });
-    window.addEventListener("mouseup", () => { dragging = false; viewport.classList.remove("grabbing"); });
-    viewport.addEventListener("click", () => {
-      if (selectedId) { selectedId = null; closeDrawer(); updateHighlight(); }
-    });
-    viewport.addEventListener("wheel", e => {
-      e.preventDefault();
-      const factor = e.deltaY < 0 ? 1.12 : 0.89;
-      const rect = viewport.getBoundingClientRect();
-      const mx = e.clientX - rect.left, my = e.clientY - rect.top;
-      const newScale = Math.min(2, Math.max(0.22, scale * factor));
-      tx = mx - (mx - tx) * (newScale / scale);
-      ty = my - (my - ty) * (newScale / scale);
-      scale = newScale;
-      applyTransform();
-    }, { passive: false });
-
-    document.getElementById("zoomInBtn").onclick = () => { scale = Math.min(2, scale * 1.2); applyTransform(); };
-    document.getElementById("zoomOutBtn").onclick = () => { scale = Math.max(0.22, scale * 0.82); applyTransform(); };
-    document.getElementById("fitBtn").onclick = fitToScreen;
-    document.getElementById("closeDrawer").onclick = () => { selectedId = null; closeDrawer(); updateHighlight(); };
-    document.getElementById("searchInput").oninput = (e) => {
-      const v = e.target.value.trim().toLowerCase();
-      if (v === CONTROL_WORD) {
-        e.target.value = "";
-        openControl();
-        return;
+      function rebuildFromMarkdown() {
+        world.innerHTML = "";
+        svg.innerHTML = "";
+        world.appendChild(svg); // re-attach the edges layer: clearing #world detached it
+        tasksMap.clear();
+        edges.length = 0;
+        nodeEls.clear();
+        edgeEls.length = 0;
+        selectedId = null;
+        hoverId = null;
+        closeDrawer();
+        const parsed = parseTaskMarkdown(currentMD);
+        sprintsList = parsed.sprints;
+        buildGraph(parsed);
+        refreshSprintStates();
+        applyTransform();
+        fitToScreen();
       }
-      updateHighlight();
-    };
-    document.getElementById("guideBtn").onclick = () => document.getElementById("guide").classList.toggle("open");
-    document.getElementById("closeGuide").onclick = () => document.getElementById("guide").classList.remove("open");
-    document.getElementById("ownerFilter").onchange = updateHighlight;
-    document.getElementById("statusFilter").onchange = updateHighlight;
-    document.getElementById("chainToggle").onclick = (e) => {
-      fullChain = !fullChain;
-      e.target.textContent = fullChain ? "Full Chain" : "Direct Only";
-      e.target.classList.toggle("active", fullChain);
-      updateHighlight();
-    };
 
-    let currentMD = null;
-    let sprintsList = [];
-    let taskMdHandle = null;
-
-    function rebuildFromMarkdown() {
-      world.innerHTML = "";
-      svg.innerHTML = "";
-      world.appendChild(svg); // re-attach the edges layer: clearing #world detached it
-      tasksMap.clear(); edges.length = 0; nodeEls.clear(); edgeEls.length = 0;
-      selectedId = null; hoverId = null; closeDrawer();
-      const parsed = parseTaskMarkdown(currentMD);
-      sprintsList = parsed.sprints;
-      buildGraph(parsed);
-      refreshSprintStates();
-      applyTransform();
-      fitToScreen();
-    }
-
-    // Sprint activation happens automatically on the scheduled dates: states are
-    // recomputed on load, every minute and whenever the tab regains focus.
-    function refreshSprintStates() {
-      if (!sprintsList.length) return;
-      let changed = false;
-      sprintsList.forEach(sp => {
-        const s = sprintState(sp.dates);
-        if (s && s !== sp.state) { sp.state = s; changed = true; }
-      });
-      if (changed) rebuildFromMarkdown();
-    }
-    setInterval(refreshSprintStates, 60000);
-    document.addEventListener("visibilitychange", () => { if (!document.hidden) refreshSprintStates(); });
-
-    function setStatusInMarkdown(md, taskId, status) {
-      const lines = md.split("\n");
-      for (let i = 0; i < lines.length; i++) {
-        const line = lines[i].trim();
-        if (!line.startsWith("|")) continue;
-        const cells = line.split("|").slice(1, -1).map(c => c.trim());
-        if (cells[0] === taskId && cells.length >= 9) {
-          cells[3] = status;
-          lines[i] = "| " + cells.join(" | ") + " |";
-          return lines.join("\n");
-        }
-      }
-      return md;
-    }
-
-    async function saveTaskMarkdown(text) {
-      if (window.showSaveFilePicker) {
-        try {
-          if (!taskMdHandle) {
-            taskMdHandle = await window.showSaveFilePicker({
-              suggestedName: "task.md",
-              types: [{ description: "Markdown", accept: { "text/markdown": [".md"] } }]
-            });
+      // Sprint activation happens automatically on the scheduled dates: states are
+      // recomputed on load, every minute and whenever the tab regains focus.
+      function refreshSprintStates() {
+        if (!sprintsList.length) return;
+        let changed = false;
+        sprintsList.forEach((sp) => {
+          const s = sprintState(sp.dates);
+          if (s && s !== sp.state) {
+            sp.state = s;
+            changed = true;
           }
-          const perm = await taskMdHandle.queryPermission({ mode: "readwrite" });
-          if (perm !== "granted") await taskMdHandle.requestPermission({ mode: "readwrite" });
-          const w = await taskMdHandle.createWritable();
-          await w.write(text);
-          await w.close();
-          return "Saved to task.md \u2713 map updated. Commit the change in git when ready.";
-        } catch (err) {
-          if (err && err.name === "AbortError") return "Save cancelled.";
-          return "Direct save failed (" + (err && err.name ? err.name : "error") + ") \u2014 use Download instead.";
-        }
-      }
-      const blob = new Blob([text], { type: "text/markdown" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "task.md";
-      a.click();
-      return "Downloaded task.md \u2014 replace docs/task.md with it, then commit.";
-    }
-
-    const controlEl = document.getElementById("control");
-    function openControl() {
-      const sel = document.getElementById("cpTask");
-      sel.innerHTML = "";
-      if (!tasksMap.size) { closeControl(); return; }
-      const ph = document.createElement("option");
-      ph.value = ""; ph.disabled = true;
-      ph.textContent = "— select a task —";
-      sel.appendChild(ph);
-      const groups = {};
-      tasksMap.forEach(t => { (groups[t.sprint] = groups[t.sprint] || []).push(t); });
-      Object.keys(groups).sort().forEach(sp => {
-        const og = document.createElement("optgroup");
-        og.label = sp;
-        groups[sp].sort((a, b) => a.id.localeCompare(b.id)).forEach(t => {
-          const opt = document.createElement("option");
-          opt.value = t.id;
-          opt.textContent = t.id + " \u2014 " + t.title + " (" + t.status + ")";
-          og.appendChild(opt);
         });
-        sel.appendChild(og);
+        if (changed) rebuildFromMarkdown();
+      }
+      setInterval(refreshSprintStates, 60000);
+      document.addEventListener("visibilitychange", () => {
+        if (!document.hidden) refreshSprintStates();
       });
-      if (selectedId) sel.value = selectedId; else sel.selectedIndex = 1;
-      closeDrawer();
-      controlEl.classList.add("open");
-      zoomControls.classList.add("shifted");
-    }
-    function closeControl() {
-      controlEl.classList.remove("open");
-      zoomControls.classList.remove("shifted");
-    }
-    document.getElementById("closeControl").onclick = () => { closeControl(); updateHighlight(); };
-    document.getElementById("cpSave").onclick = async () => {
-      const id = document.getElementById("cpTask").value;
-      const status = document.getElementById("cpStatus").value;
-      const msg = document.getElementById("cpMsg");
-      msg.textContent = "Saving\u2026";
-      currentMD = setStatusInMarkdown(currentMD, id, status);
-      try { localStorage.setItem("nexlens-task-md", currentMD); } catch (_) {}
-      msg.textContent = await saveTaskMarkdown(currentMD);
-      rebuildFromMarkdown();
-    };
-    document.getElementById("cpDownload").onclick = async () => {
-      document.getElementById("cpMsg").textContent = await saveTaskMarkdown(currentMD);
-    };
 
-    loadMarkdown().then(md => {
-      currentMD = md;
-      rebuildFromMarkdown();
-    });
-  </script>
-</body>
+      function setStatusInMarkdown(md, taskId, status) {
+        const lines = md.split("\n");
+        for (let i = 0; i < lines.length; i++) {
+          const line = lines[i].trim();
+          if (!line.startsWith("|")) continue;
+          const cells = line
+            .split("|")
+            .slice(1, -1)
+            .map((c) => c.trim());
+          if (cells[0] === taskId && cells.length >= 9) {
+            cells[3] = status;
+            lines[i] = "| " + cells.join(" | ") + " |";
+            return lines.join("\n");
+          }
+        }
+        return md;
+      }
+
+      async function saveTaskMarkdown(text) {
+        if (window.showSaveFilePicker) {
+          try {
+            if (!taskMdHandle) {
+              taskMdHandle = await window.showSaveFilePicker({
+                suggestedName: "task.md",
+                types: [
+                  {
+                    description: "Markdown",
+                    accept: { "text/markdown": [".md"] },
+                  },
+                ],
+              });
+            }
+            const perm = await taskMdHandle.queryPermission({
+              mode: "readwrite",
+            });
+            if (perm !== "granted")
+              await taskMdHandle.requestPermission({ mode: "readwrite" });
+            const w = await taskMdHandle.createWritable();
+            await w.write(text);
+            await w.close();
+            return "Saved to task.md \u2713 map updated. Commit the change in git when ready.";
+          } catch (err) {
+            if (err && err.name === "AbortError") return "Save cancelled.";
+            return (
+              "Direct save failed (" +
+              (err && err.name ? err.name : "error") +
+              ") \u2014 use Download instead."
+            );
+          }
+        }
+        const blob = new Blob([text], { type: "text/markdown" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "task.md";
+        a.click();
+        return "Downloaded task.md \u2014 replace docs/task.md with it, then commit.";
+      }
+
+      const controlEl = document.getElementById("control");
+      function openControl() {
+        const sel = document.getElementById("cpTask");
+        sel.innerHTML = "";
+        if (!tasksMap.size) {
+          closeControl();
+          return;
+        }
+        const ph = document.createElement("option");
+        ph.value = "";
+        ph.disabled = true;
+        ph.textContent = "— select a task —";
+        sel.appendChild(ph);
+        const groups = {};
+        tasksMap.forEach((t) => {
+          (groups[t.sprint] = groups[t.sprint] || []).push(t);
+        });
+        Object.keys(groups)
+          .sort()
+          .forEach((sp) => {
+            const og = document.createElement("optgroup");
+            og.label = sp;
+            groups[sp]
+              .sort((a, b) => a.id.localeCompare(b.id))
+              .forEach((t) => {
+                const opt = document.createElement("option");
+                opt.value = t.id;
+                opt.textContent =
+                  t.id + " \u2014 " + t.title + " (" + t.status + ")";
+                og.appendChild(opt);
+              });
+            sel.appendChild(og);
+          });
+        if (selectedId) sel.value = selectedId;
+        else sel.selectedIndex = 1;
+        closeDrawer();
+        controlEl.classList.add("open");
+        zoomControls.classList.add("shifted");
+      }
+      function closeControl() {
+        controlEl.classList.remove("open");
+        zoomControls.classList.remove("shifted");
+      }
+      document.getElementById("closeControl").onclick = () => {
+        closeControl();
+        updateHighlight();
+      };
+      document.getElementById("cpSave").onclick = async () => {
+        const id = document.getElementById("cpTask").value;
+        const status = document.getElementById("cpStatus").value;
+        const msg = document.getElementById("cpMsg");
+        msg.textContent = "Saving\u2026";
+        currentMD = setStatusInMarkdown(currentMD, id, status);
+        try {
+          localStorage.setItem("nexlens-task-md", currentMD);
+        } catch (_) {}
+        msg.textContent = await saveTaskMarkdown(currentMD);
+        rebuildFromMarkdown();
+      };
+      document.getElementById("cpDownload").onclick = async () => {
+        document.getElementById("cpMsg").textContent =
+          await saveTaskMarkdown(currentMD);
+      };
+
+      loadMarkdown().then((md) => {
+        currentMD = md;
+        rebuildFromMarkdown();
+      });
+    </script>
+  </body>
 </html>

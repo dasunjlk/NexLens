@@ -8,7 +8,7 @@ also delivered with the APK [SRS §2.6 Release notes].
 ### Added
 - Repository scaffold per project-structure.md: `app/`, `backend/`, `ml/`, `scripts/`, `.github/`
   (PR template, issue templates, CODEOWNERS owners-TBD, workflows placeholder) with placeholders
-  for code files arriving in T007/T018.
+  for code files arriving in T006/T016.
 - Root guides: `AGENTS.md` (copied from the team's Agent.md), `CLAUDE.md` (one line), `README.md`,
   `CONTRIBUTING.md`.
 - Documentation set: `docs/` index, product, design, ml, api, security, testing (traceability),
@@ -62,7 +62,39 @@ also delivered with the APK [SRS §2.6 Release notes].
   a "What to do" summary per task in the inspector drawer; and an author-only progress editor
   that writes status changes back to docs/task.md and refreshes the map.
 
+### Added
+- GitHub Actions deployment for the task map (`.github/workflows/deploy-taskmap.yml`): publishes
+  **only** `task.html` plus a root redirect to Pages on changes to `develop`. Replaces the earlier
+  branch-based deployment, which published the whole docs/ folder.
+
+### Fixed
+- Pages artifact now excludes `task.md` and validates its exact file count. The task map falls back
+  to its embedded snapshot when `task.md` is not deployed; Pages must use the GitHub Actions source
+  because branch-based publishing is a repository setting and still exposes the full `docs/` tree.
+
+### Changed
+- Member placeholders replaced with real names across the board, sprint plan, sprint files, task
+  map and the overall-diagram legend: A → Dasun, B → Pawani, C → Varminsiva, D → Isira.
+
+### Added
+- CI pipeline (T002): `.github/workflows/ci.yml` runs on every PR into develop/main and on pushes
+  to protected branches — secret scan (gitleaks), dependency review, and path-gated Flutter
+  (format, analyze, tests, coverage gate >= 80%) and backend (black, ruff, mypy, pytest) jobs that
+  self-activate as app/backend code lands (T006/T016).
+
+### Changed
+- Board: T001 (Repository setup and branch protection) and T002 (CI pipeline) marked Done;
+  snapshot date 2026-11-23.
+
+### Changed
+- Task IDs renumbered sequentially without gaps (T001–T095) per the updated task plan and sprint
+  plan; the removed-gap IDs shifted down (T004→T003, T005→T004, T006→T005, T007→T006,
+  T009→T007 … T104→T095). Updated: docs/task.md, sprint plan, sprint files, docs/task.html
+  (fallback + What-to-do keys), CI workflow comments, cross-references in product/design/ml/api/
+  security/setup docs, and all dependency diagrams (SVG + PNG regenerated).
+
 ### Unreleased (code)
-- Application, backend and ML code: not started — Flutter scaffold is task T007 (SP01), proxy T018
+- Application, backend and ML code: not started — Flutter scaffold is task T006 (SP01), proxy T016
   (SP01) [Sprint Plan §3].
-- Added a Requests-based product API smoke check and recorded published Open Food Facts/Open Library rate limits and licensing guidance.
+- Product API smoke check (T003): implemented opt-in live reachability checks and mocked offline test suites for Open Food Facts and Open Library, verifying response parsing and rate-limit header extraction.
+- Product API licensing terms (T003): documented fair-use rate limits and licensing terms (ODbL, DBCL, CC BY-SA) in `docs/references/product-api-terms.md`, with operational smoke report recorded in `docs/operations/product-api-smoke-2026-11-23.json`.

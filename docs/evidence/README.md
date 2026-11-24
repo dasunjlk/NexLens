@@ -13,4 +13,4 @@ Evaluation results, test reports and demo captures that back the claims made in 
 
 ## Current state
 
-Empty — first evidence lands with T011/T038 (eval harness, router baseline run) [Sprint Plan §3].
+Empty — first evidence lands with T009/T036 (eval harness, router baseline run) [Sprint Plan §3].

@@ -1,0 +1,72 @@
+# Deploys only task.html and a root redirect to GitHub Pages.
+# Pages must use the GitHub Actions source; branch deployment exposes all of docs/.
+# Switch Pages source to "GitHub Actions" before the first run:
+#   Settings -> Pages -> Build and deployment -> Source: GitHub Actions
+
+name: Deploy task map
+
+on:
+  push:
+    branches: [develop]
+    paths: ["docs/task.md", "docs/task.html", "docs/index.html"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # Branch-based Pages deployment bypasses this workflow and exposes all
+      # of docs/. Fail visibly if the repository setting drifts from Actions.
+      - name: Verify GitHub Pages uses workflow deployment
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PAGES_API: https://api.github.com/repos/${{ github.repository }}/pages
+        run: |
+          build_type="$(curl --fail-with-body --silent --show-error \
+            --header "Accept: application/vnd.github+json" \
+            --header "Authorization: Bearer ${GITHUB_TOKEN}" \
+            "$PAGES_API" | jq -r '.build_type')"
+          test "$build_type" = "workflow" || {
+            echo "GitHub Pages must use GitHub Actions, not branch deployment."
+            echo "Set Settings > Pages > Build and deployment > Source to GitHub Actions."
+            exit 1
+          }
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Prepare deployment folder (task map only)
+        run: |
+          mkdir -p _dist
+          cp docs/task.html _dist/
+          printf '%s\n' \
+            '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=task.html"><title>NexLens task map</title></head><body><p>Redirecting to <a href="task.html">the task map</a>&hellip;</p></body></html>' \
+            > _dist/index.html
+          test -f _dist/task.html
+          test -f _dist/index.html
+          test ! -e _dist/task.md
+          test "$(find _dist -type f | wc -l)" -eq 2
+
+      - name: Upload Pages artifact
+        id: deployment
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _dist
+
+      - name: Deploy to GitHub Pages
+        uses: actions/deploy-pages@v4

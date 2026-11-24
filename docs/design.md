@@ -114,7 +114,7 @@ Three isolated environments (dev / test / prod) selected via Flutter build flavo
 GitHub Releases (AAB only if Google Play is used); proxy as a container on Cloud Run scaling to
 zero; CI on every PR (format, analyze, tests, coverage gate, I1–I7 contract tests with fixtures,
 secret scanning) [HLD §8.1–8.4]. Operational detail lives in [operations/](operations/) as it is
-produced (T061, T086).
+produced (T058, T082).
 
 ## Conflicts
 

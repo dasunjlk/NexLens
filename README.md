@@ -15,7 +15,7 @@ domain-inference accuracy and the optimal fallback behaviour when confidence is 
 ## Quick start
 
 TBD (owner: DevOps Lead). Prerequisites, build, run and test commands are defined in
-[docs/setup.md](docs/setup.md); the Flutter scaffold and CI pipeline land with tasks T007 and T002
+[docs/setup.md](docs/setup.md); the Flutter scaffold and CI pipeline land with tasks T006 and T002
 (SP00–SP01) per [docs/project-management/NexLens_Sprint_Plan.md](docs/project-management/NexLens_Sprint_Plan.md).
 
 ## Workflow

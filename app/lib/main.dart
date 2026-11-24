@@ -1,1 +1,1 @@
-// Placeholder - Flutter entry point arrives with task T007 (SP01).
+// Placeholder - Flutter entry point arrives with task T006 (SP01).

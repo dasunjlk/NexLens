@@ -63,6 +63,6 @@ visual board (dependency chains, search, owner/status filters, pan/zoom) |
   Ownership, status and version are tracked centrally in the index above; `kebab-case.md`
   filenames [project-structure §3].
 - IDs: FR-xx, NFR-xx, IR-xx, DR-xx, UCS-xx (SRS); I1–I7 (interfaces); ADR-nn (decisions);
-  R# (risks); TC-### (test cases); T### (tasks); SPxx (sprints); B-## (backlog).
+  R# (risks); TC-### (test cases); T### (tasks, numbered sequentially without gaps); SPxx (sprints); B-## (backlog).
 - Unknowns are written as `TBD (owner: <role>)` and listed under Open Questions in the file
   [AGENTS.md].
