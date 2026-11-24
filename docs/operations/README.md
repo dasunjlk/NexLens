@@ -38,4 +38,4 @@ CI/CD, release process, runbooks and environment records.
 
 ## Current state
 
-Empty — operations artifacts are produced from SP00 onwards (T002, T003, T004, T058).
+- [Platform API smoke report, 2026-11-24](platform-api-smoke-2026-11-24.json): Script `scripts/platform_api_smoke.py` executed successfully. In the absence of environment credentials (`PLANTNET_API_KEY`, `GEMINI_API_KEY`, `SUPABASE_URL`/`SUPABASE_ANON_KEY`, `BACKEND_BASE_URL`), all providers report safely as unconfigured without making unauthorized network calls or leaking secrets.

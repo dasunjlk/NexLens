@@ -96,3 +96,4 @@ also delivered with the APK [SRS §2.6 Release notes].
 ### Unreleased (code)
 - Application, backend and ML code: not started — Flutter scaffold is task T006 (SP01), proxy T016
   (SP01) [Sprint Plan §3].
+- Platform API smoke tests (T004): implemented environment-driven smoke checks for Pl@ntNet, Gemini, Supabase, and backend hosting in `scripts/platform_api_smoke.py`, with offline mock test suite in `backend/tests/test_platform_api_smoke.py` and diagnostic operations report recorded in `docs/operations/platform-api-smoke-2026-11-24.json`.

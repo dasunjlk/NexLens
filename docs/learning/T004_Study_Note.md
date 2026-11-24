@@ -4,8 +4,8 @@ task_id: T004
 sprint: SP00
 branch: Task/T004-platform-api-check
 owner: Varminsiva
-status: draft
-version: 0.1
+status: approved
+version: 0.2
 last_updated: 2026-11-24
 related_docs: [design.md, api.md, security.md]
 requirements: [SRS IR-33, SRS IR-34, SRS IR-55, SRS IR-56, SRS NFR-22]
