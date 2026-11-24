@@ -93,10 +93,9 @@ also delivered with the APK [SRS §2.6 Release notes].
   (fallback + What-to-do keys), CI workflow comments, cross-references in product/design/ml/api/
   security/setup docs, and all dependency diagrams (SVG + PNG regenerated).
 
-## [Unreleased]
-
-### Added
+### Unreleased (code)
+- Application, backend and ML code: Flutter scaffold implemented in T006, backend proxy in T016 (SP01) [Sprint Plan §3].
+- Product API smoke check (T003): implemented opt-in live reachability checks and mocked offline test suites for Open Food Facts and Open Library, verifying response parsing and rate-limit header extraction.
+- Product API licensing terms (T003): documented fair-use rate limits and licensing terms (ODbL, DBCL, CC BY-SA) in `docs/references/product-api-terms.md`, with operational smoke report recorded in `docs/operations/product-api-smoke-2026-11-23.json`.
 - Mobile client scaffold (T006): initialized Flutter application shell under `app/` targeting Android (`com.cyclops.nexlens`), configured Riverpod (`^3.5.0`) state management and `flutter_lints` rules, and added baseline widget tests with 100% core shell coverage.
-
-### Changed
 - Setup guide (T006): documented Flutter SDK 3.47.x (Dart `>=3.13.0 <4.0.0`) requirements and app build/run/test commands in `docs/setup.md`.
