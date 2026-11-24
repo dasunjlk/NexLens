@@ -96,3 +96,5 @@ also delivered with the APK [SRS §2.6 Release notes].
 ### Unreleased (code)
 - Application, backend and ML code: not started — Flutter scaffold is task T006 (SP01), proxy T016
   (SP01) [Sprint Plan §3].
+- Product API smoke check (T003): implemented opt-in live reachability checks and mocked offline test suites for Open Food Facts and Open Library, verifying response parsing and rate-limit header extraction.
+- Product API licensing terms (T003): documented fair-use rate limits and licensing terms (ODbL, DBCL, CC BY-SA) in `docs/references/product-api-terms.md`, with operational smoke report recorded in `docs/operations/product-api-smoke-2026-11-23.json`.

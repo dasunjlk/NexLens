@@ -38,4 +38,8 @@ CI/CD, release process, runbooks and environment records.
 
 ## Current state
 
-Empty — operations artifacts are produced from SP00 onwards (T002, T003, T004, T058).
+- [Product API smoke report, 2026-11-23](product-api-smoke-2026-11-23.json): Open Food Facts
+  and Open Library both returned HTTP 200 with JSON from the local developer workstation. The
+  report tests that workstation's egress only; no development deployment egress region was
+  configured, so reachability from it remains unverified. Published limits and licensing are
+  recorded in [product API terms](../references/product-api-terms.md).

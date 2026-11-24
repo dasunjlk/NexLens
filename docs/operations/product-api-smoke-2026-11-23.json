@@ -1,0 +1,31 @@
+{
+  "checked_at_utc": "2026-11-23T16:33:16.317101+00:00",
+  "development_region": "not configured; checked from local developer workstation",
+  "region_note": "The probe used this process's network egress; no deployment region was configured or inferred.",
+  "terms_reference": "docs/references/product-api-terms.md",
+  "all_reachable": true,
+  "results": [
+    {
+      "service": "open_food_facts",
+      "endpoint": "https://world.openfoodfacts.org/api/v3/product/3017620422003",
+      "reachable": true,
+      "http_status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "response_is_json_object": true,
+      "elapsed_ms": 1025.9,
+      "rate_limit_headers": {},
+      "error": null
+    },
+    {
+      "service": "open_library",
+      "endpoint": "https://openlibrary.org/search.json",
+      "reachable": true,
+      "http_status": 200,
+      "content_type": "application/json",
+      "response_is_json_object": true,
+      "elapsed_ms": 1241.9,
+      "rate_limit_headers": {},
+      "error": null
+    }
+  ]
+}
