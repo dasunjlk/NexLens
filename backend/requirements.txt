@@ -1,1 +1,4 @@
+# Placeholder - backend dependencies are pinned in task T016 (SP01).
+# Pydantic v2 schemas for contract draft (T005).
 pydantic>=2.0,<3.0
+

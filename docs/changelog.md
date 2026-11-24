@@ -96,3 +96,4 @@ also delivered with the APK [SRS §2.6 Release notes].
 ### Unreleased (code)
 - Application, backend and ML code: not started — Flutter scaffold is task T006 (SP01), proxy T016
   (SP01) [Sprint Plan §3].
+- Result schema and pipeline interface draft (T005): implemented Pydantic v2 schemas for ContextEnvelope, PipelineInput, UnifiedResult (RecognitionResult), RouterOutput, and Conversation contracts in `backend/app/schemas/contracts.py`; defined BasePipeline ABC and PipelineRegistry in `backend/app/services/pipeline.py` with comprehensive unit tests in `backend/tests/test_contract_draft.py`.

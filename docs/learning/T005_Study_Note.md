@@ -4,8 +4,8 @@ task_id: T005
 sprint: SP00
 branch: Task/T005-contract-draft
 owner: Varminsiva
-status: draft
-version: 0.1
+status: approved
+version: 0.2
 last_updated: 2026-11-24
 related_docs: [design.md, api.md, specifications/interface-contracts.md]
 requirements: [SRS IR-39, SRS IR-40, SRS IR-41, SRS IR-42]
