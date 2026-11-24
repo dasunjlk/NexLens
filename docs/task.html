@@ -279,6 +279,16 @@
       .node.dimmed {
         opacity: 0.15;
       }
+      /* Ready tasks are actionable only in the active sprint. Keep this to a
+       border and status icon so it is visible without competing with task status or graph state. */
+      .node.current-sprint-ready {
+        border-color: var(--yellow);
+        box-shadow: 0 0 0 1px rgba(227, 179, 65, 0.4);
+      }
+      .node.current-sprint-ready .status-icon {
+        background: var(--yellow);
+        border: none;
+      }
       .node.selected {
         border-color: var(--text);
         box-shadow: 0 0 0 2px rgba(230, 237, 243, 0.25);
@@ -294,11 +304,6 @@
         border-color: var(--blue);
         box-shadow: 0 0 0 1px rgba(47, 129, 247, 0.45);
         z-index: 3;
-      }
-      /* Ready tasks are actionable only in the active sprint. Keep this to a
-       border so it is visible without competing with task status or graph state. */
-      .node.current-sprint-ready {
-        border-color: var(--yellow);
       }
 
       .node-top {
@@ -1081,7 +1086,7 @@
         return new Date(y, MONTHS[mm[1]], +dd[1]);
       }
       function sprintState(dates) {
-        const parts = dates.split("–").map((s) => s.trim());
+        const parts = dates.split(/[–—-]| - /).map((s) => s.trim());
         if (parts.length !== 2) return null;
         const endYm = parts[1].match(/(\d{4})/);
         const startYm = parts[0].match(/(\d{4})/);
@@ -1313,6 +1318,32 @@
           bySprint.get(t.sprint).push(t);
         });
 
+        function canTaskStart(t) {
+          if (t.status === "Done") return false;
+          if (!t.deps || t.deps.length === 0) return true;
+          for (const d of t.deps) {
+            // T007 authors the router contract and T014 implements pipeline interface agreeing on that contract.
+            // T007 can start immediately; T014 waits for T007.
+            if (d.ss && t.id === "T007" && d.id === "T014") continue;
+            const dep = tasksMap.get(d.id);
+            if (!dep || dep.status !== "Done") return false;
+          }
+          return true;
+        }
+
+        // Find the index of the current active sprint in sequence:
+        // the first sprint that is not fully completed.
+        let currentSprintIdx = -1;
+        for (let i = 0; i < sprints.length; i++) {
+          const sTasks = bySprint.get(sprints[i].code) || [];
+          const allDone =
+            sTasks.length > 0 && sTasks.every((item) => item.status === "Done");
+          if (!allDone) {
+            currentSprintIdx = i;
+            break;
+          }
+        }
+
         let maxColHeight = 0;
         sprints.forEach((sp, colIdx) => {
           const list = bySprint.get(sp.code) || [];
@@ -1320,6 +1351,24 @@
             (a, b) =>
               a.owner.localeCompare(b.owner) || a.id.localeCompare(b.id),
           );
+
+          // A sprint can start if all prior sprints are fully completed (all tasks Done)
+          const priorSprintsFinished = sprints
+            .slice(0, colIdx)
+            .every((prevSp) => {
+              const prevTasks = bySprint.get(prevSp.code) || [];
+              return (
+                prevTasks.length > 0 &&
+                prevTasks.every((item) => item.status === "Done")
+              );
+            });
+          const thisSprintFinished =
+            list.length > 0 && list.every((item) => item.status === "Done");
+          const isCurrentSprint =
+            priorSprintsFinished &&
+            !thisSprintFinished &&
+            (sp.state === "active" || colIdx === currentSprintIdx);
+
           const colX = LEFT_PAD + colIdx * (COL_W + COL_GAP);
           const colH = HEADER_H + list.length * (NODE_H + ROW_GAP) + 12;
           maxColHeight = Math.max(maxColHeight, colH);
@@ -1345,9 +1394,14 @@
             t.y = TOP_PAD + HEADER_H + rowIdx * (NODE_H + ROW_GAP);
             t.colIdx = colIdx;
 
+            const isReadyToStart = isCurrentSprint && canTaskStart(t);
+            const effectiveStatus =
+              isReadyToStart && t.status === "Blocked" ? "Ready" : t.status;
+            t.effectiveStatus = effectiveStatus;
+
             const el = document.createElement("div");
-            el.className = `node status-${t.status.replace(/\s+/g, "")}`;
-            if (t.status === "Ready" && sp.state === "active") {
+            el.className = `node status-${effectiveStatus.replace(/\s+/g, "")}`;
+            if (isReadyToStart) {
               el.classList.add("current-sprint-ready");
             }
             el.style.left = t.x + "px";
@@ -1470,7 +1524,8 @@
                 .toLowerCase()
                 .includes(q);
             const okO = owner === "ALL" || t.owner === owner;
-            const okS = status === "ALL" || t.status === status;
+            const st = t.effectiveStatus || t.status;
+            const okS = status === "ALL" || st === status;
             if (okQ && okO && okS) matched.add(t.id);
           });
         }
@@ -1520,7 +1575,8 @@
       function openDrawer(t) {
         document.getElementById("dId").textContent = t.id;
         document.getElementById("dTitle").textContent = t.title;
-        document.getElementById("dStatus").textContent = t.status;
+        document.getElementById("dStatus").textContent =
+          t.effectiveStatus || t.status;
         document.getElementById("dSprint").textContent = t.sprint;
         document.getElementById("dOwner").textContent = t.owner;
         document.getElementById("dDays").textContent = `${t.days} day(s)`;
