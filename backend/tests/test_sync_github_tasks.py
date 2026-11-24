@@ -23,14 +23,37 @@ def test_determine_status_closed() -> None:
 
 
 def test_determine_status_open_with_labels() -> None:
-    assert determine_status({"state": "open", "labels": [{"name": "status: in-progress"}]}, "Blocked") == "InProgress"
-    assert determine_status({"state": "open", "labels": [{"name": "status: review"}]}, "Blocked") == "Review"
-    assert determine_status({"state": "open", "labels": [{"name": "status: ready"}]}, "Blocked") == "Ready"
-    assert determine_status({"state": "open", "labels": [{"name": "status: blocked"}]}, "Ready") == "Blocked"
+    assert (
+        determine_status(
+            {"state": "open", "labels": [{"name": "status: in-progress"}]}, "Blocked"
+        )
+        == "InProgress"
+    )
+    assert (
+        determine_status(
+            {"state": "open", "labels": [{"name": "status: review"}]}, "Blocked"
+        )
+        == "Review"
+    )
+    assert (
+        determine_status(
+            {"state": "open", "labels": [{"name": "status: ready"}]}, "Blocked"
+        )
+        == "Ready"
+    )
+    assert (
+        determine_status(
+            {"state": "open", "labels": [{"name": "status: blocked"}]}, "Ready"
+        )
+        == "Blocked"
+    )
 
 
 def test_determine_status_fallback_to_existing() -> None:
-    assert determine_status({"state": "open", "labels": [{"name": "type:task"}]}, "Ready") == "Ready"
+    assert (
+        determine_status({"state": "open", "labels": [{"name": "type:task"}]}, "Ready")
+        == "Ready"
+    )
     assert determine_status({"state": "open", "labels": []}, None) == "Blocked"
 
 
@@ -44,7 +67,11 @@ def test_extract_owner_from_label_and_body() -> None:
     issue_body = {"labels": [], "body": "**Task:** Test\n**Owner:** Dasun\n"}
     assert extract_owner(issue_body, None) == "Dasun"
 
-    issue_assignee = {"labels": [], "body": "", "assignees": [{"login": "isirabhanuka"}]}
+    issue_assignee = {
+        "labels": [],
+        "body": "",
+        "assignees": [{"login": "isirabhanuka"}],
+    }
     assert extract_owner(issue_assignee, None) == "Isira"
 
 

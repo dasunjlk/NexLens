@@ -162,7 +162,9 @@ def extract_area(issue: dict, existing_area: str | None) -> str:
     return existing_area or "General"
 
 
-def extract_metadata_from_body(body: str, existing: dict[str, str] | None) -> dict[str, str]:
+def extract_metadata_from_body(
+    body: str, existing: dict[str, str] | None
+) -> dict[str, str]:
     """Extract estimate, dependencies, and branch from issue body if present."""
     result = {
         "days": (existing.get("days") if existing else None) or "1",
@@ -272,7 +274,10 @@ def sync_tasks(repo: str, token: str | None = None, dry_run: bool = False) -> No
     # Update docs/task.md
     if task_md_path.is_file():
         md_text = task_md_path.read_text(encoding="utf-8")
-        header_part = md_text.split("## Tasks")[0] + "## Tasks\n\n| ID | Sprint | Task | Status | Owner | Days | Dependencies | Branch | Primary area |\n|---|---|---|---|---|---|---|---|---|\n"
+        header_part = (
+            md_text.split("## Tasks")[0]
+            + "## Tasks\n\n| ID | Sprint | Task | Status | Owner | Days | Dependencies | Branch | Primary area |\n|---|---|---|---|---|---|---|---|---|\n"
+        )
         new_md = header_part + task_table_content + "\n"
 
         if dry_run:
@@ -289,7 +294,11 @@ def sync_tasks(repo: str, token: str | None = None, dry_run: bool = False) -> No
         m_fb = re.search(r"const FALLBACK_MD = `([\s\S]*?)`;", html_text)
         if m_fb:
             fb_content = m_fb.group(1).strip()
-            sprint_lines = [l for l in fb_content.splitlines() if re.match(r"^\|\s*SP\d+", l.strip())]
+            sprint_lines = [
+                l
+                for l in fb_content.splitlines()
+                if re.match(r"^\|\s*SP\d+", l.strip())
+            ]
             sprint_part = "\n".join(sprint_lines)
 
             # Build escaped task rows for template literal (escape backticks)
