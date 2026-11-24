@@ -47,7 +47,7 @@ it shows its embedded snapshot).
 | T005 | SP00 | Result schema and pipeline interface draft | Done | Varminsiva | 2 | None | `Task/T005-contract-draft` | API contracts |
 | T006 | SP00 | Flutter project scaffold | Done | Isira | 1 | T001 | `Task/T006-flutter-scaffold` | Mobile app shell |
 | T007 | SP01 | Router output contract v1 | Blocked | Dasun | 1 | T005, T014 (SS) | `Task/T007-router-contract` | API contracts |
-| T008 | SP01 | Label schema and labelling tool setup | Blocked | Dasun | 2 | None | `Task/T008-labelling-setup` | Dataset and labelling |
+| T008 | SP01 | Label schema and labelling tool setup | Done | Dasun | 2 | None | `Task/T008-labelling-setup` | Dataset and labelling |
 | T009 | SP01 | Evaluation harness (accuracy, confusion matrix, latency) | Blocked | Dasun | 3 | T008 | `Task/T009-eval-harness` | Evaluation |
 | T010 | SP01 | Dataset batch 1 (first 50 images) | Blocked | Dasun | 3 | T008 | `Task/T010-dataset-batch1` | Dataset and labelling |
 | T011 | SP01 | Barcode decoding and checksum validation | Blocked | Pawani | 3 | T006 | `Task/T011-barcode-decode` | Product data |
