@@ -7,6 +7,8 @@
 name: Deploy task map
 
 on:
+  schedule:
+    - cron: '0 * * * *' # Hourly automatic sync
   issues:
     types: [opened, edited, deleted, closed, reopened, labeled, unlabeled, assigned, unassigned, milestoned, demilestoned]
   milestone:
@@ -83,13 +85,14 @@ jobs:
         run: |
           mkdir -p _dist
           cp docs/task.html _dist/
+          cp docs/task.md _dist/
           printf '%s\n' \
             '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=task.html"><title>NexLens task map</title></head><body><p>Redirecting to <a href="task.html">the task map</a>&hellip;</p></body></html>' \
             > _dist/index.html
           test -f _dist/task.html
+          test -f _dist/task.md
           test -f _dist/index.html
-          test ! -e _dist/task.md
-          test "$(find _dist -type f | wc -l)" -eq 2
+          test "$(find _dist -type f | wc -l)" -eq 3
 
       - name: Upload Pages artifact
         id: deployment

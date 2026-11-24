@@ -972,7 +972,7 @@
 | T005 | SP00 | Result schema and pipeline interface draft | Done | Varminsiva | 2 | None | \`Task/T005-contract-draft\` | API contracts |
 | T006 | SP00 | Flutter project scaffold | Done | Isira | 1 | T001 | \`Task/T006-flutter-scaffold\` | Mobile app shell |
 | T007 | SP01 | Router output contract v1 | Blocked | Dasun | 1 | T005, T014 (SS) | \`Task/T007-router-contract\` | API contracts |
-| T008 | SP01 | Label schema and labelling tool setup | Blocked | Dasun | 2 | None | \`Task/T008-labelling-setup\` | Dataset and labelling |
+| T008 | SP01 | Label schema and labelling tool setup | Done | Dasun | 2 | None | \`Task/T008-labelling-setup\` | Dataset and labelling |
 | T009 | SP01 | Evaluation harness (accuracy, confusion matrix, latency) | Blocked | Dasun | 3 | T008 | \`Task/T009-eval-harness\` | Evaluation |
 | T010 | SP01 | Dataset batch 1 (first 50 images) | Blocked | Dasun | 3 | T008 | \`Task/T010-dataset-batch1\` | Dataset and labelling |
 | T011 | SP01 | Barcode decoding and checksum validation | Blocked | Pawani | 3 | T006 | \`Task/T011-barcode-decode\` | Product data |
@@ -1268,6 +1268,19 @@
       const zoomControls = document.getElementById("zoomControls");
 
       async function loadMarkdown() {
+        const sb = document.getElementById("sourceBadge");
+        if (sb) {
+          sb.style.cursor = "pointer";
+          sb.title = "Click to clear local browser cache and reload";
+          sb.onclick = () => {
+            try {
+              localStorage.removeItem("nexlens-task-md");
+              localStorage.removeItem("nexlens-task-edited");
+            } catch (_) {}
+            location.reload();
+          };
+        }
+
         for (const path of [
           "./task.md",
           "./project-management/NexLens_Task_Plan.md",
@@ -1275,8 +1288,7 @@
           try {
             const res = await fetch(path, { cache: "no-store" });
             if (res.ok) {
-              document.getElementById("sourceBadge").textContent =
-                "Live · " + path.replace("./", "");
+              if (sb) sb.textContent = "Live · " + path.replace("./", "");
               const text = await res.text();
               try {
                 localStorage.setItem("nexlens-task-md", text);
@@ -1287,14 +1299,12 @@
         }
         try {
           const cached = localStorage.getItem("nexlens-task-md");
-          if (cached) {
-            document.getElementById("sourceBadge").textContent =
-              "Cached · task.md (this browser)";
+          if (cached && localStorage.getItem("nexlens-task-edited") === "true") {
+            if (sb) sb.textContent = "Draft · task.md (this browser)";
             return cached;
           }
         } catch (_) {}
-        document.getElementById("sourceBadge").textContent =
-          "Embedded snapshot";
+        if (sb) sb.textContent = "Live · snapshot";
         return FALLBACK_MD;
       }
 
