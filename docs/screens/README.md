@@ -15,4 +15,4 @@ embedded conversation, history, comparison, settings, view states, accessibility
 
 Empty — the screen list, design resources and UI documentation are pending team input (the sprint
 plan SP01 section carries the same placeholder [Sprint Plan §3 SP01]). Screen work starts with
-T020–T023 (SP01) [Sprint Plan §3].
+T018–T021 (SP01) [Sprint Plan §3].

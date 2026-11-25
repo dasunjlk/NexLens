@@ -22,10 +22,10 @@ items below are extended features [E] or open decisions awaiting a scope ruling.
 | ID | Item | Source | Priority | Status |
 |---|---|---|---|---|
 | B-01 | Google Play distribution (AAB) if required by the supervisor | HLD OI-15; HLD §8.2 | Low | Unscheduled |
-| B-02 | Offer-enrichment provider integration — depends on provider selection or scope drop | HLD OI-03; SRS FR-50 | Medium ([E]) | Unscheduled (T030/T042 cover prototyping) |
+| B-02 | Offer-enrichment provider integration — depends on provider selection or scope drop | HLD OI-03; SRS FR-50 | Medium ([E]) | Unscheduled (T028/T040 cover prototyping) |
 | B-03 | Continuous-video energy measurement per hour | SRS NFR-15 (SHOULD, target TBD) | Low | Unscheduled |
 | B-04 | Multilingual language list beyond English | SRS FR-43 [E]; C-13 | Medium ([E]) | Blocked on language list decision |
-| B-05 | App tutorial / onboarding flow beyond in-app help text | SRS §2.6 App tutorial; T104 covers help text | Low | Unscheduled |
+| B-05 | App tutorial / onboarding flow beyond in-app help text | SRS §2.6 App tutorial; T095 covers help text | Low | Unscheduled |
 
 New entries are added only from cited sources with change control [SRS §1.4.2 Change Control];
 never invented [AGENTS.md].

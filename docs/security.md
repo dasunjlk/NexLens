@@ -56,7 +56,7 @@ only operational data [HLD §7.4; SRS NFR-26, DR-11].
 
 ## 6. Threat list and mitigations
 
-Qualitative register; owners confirm at the security review (T074) — likelihood/impact ratings are
+Qualitative register; owners confirm at the security review (T071) — likelihood/impact ratings are
 initial estimates.
 
 | # | Threat | Lik. | Imp. | Mitigation | Source |
@@ -85,4 +85,4 @@ are reviewed before processing and recorded [SRS NFR-96; HLD OI-01/OI-04].
 
 - Confirm the PDPA compliance plan incl. privacy notice and deletion process [SRS C-23] — owner: Compliance Officer.
 - Cloud-model provider data-use terms vs privacy notice [HLD OI-04; R14] — owner: Security Lead.
-- Final likelihood/impact ratings and security-review scope for T074 — owner: Security Lead.
+- Final likelihood/impact ratings and security-review scope for T071 — owner: Security Lead.

@@ -46,7 +46,7 @@ request, and the confidence threshold at which prompting outperforms automatic s
 
 > **Conflict CF-2 (benchmark size).** Brief §3 and HLD §8.5 say "approximately 200 images";
 > AI/ML §9 says "about 300 images, including at least 40 multi-label examples". Unresolved —
-> needs a ruling (owner: AI Lead) before dataset batch planning (T012/T027/T055).
+> needs a ruling (owner: AI Lead) before dataset batch planning (T010/T025/T052).
 
 ## 4. Labelling protocol
 

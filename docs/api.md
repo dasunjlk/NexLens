@@ -9,13 +9,13 @@ Supabase is called directly by the app for authentication, consent records and t
 
 The proxy is contract-first: Pydantic schemas in `backend/app/schemas/` [project-structure §1;
 AGENTS.md]. Exact paths, request/response schemas and error bodies are **TBD (owner: Backend
-Lead)** and are fixed during T006/T009/T016 contract work (SP00–SP01) [Sprint Plan §3]. Planned
+Lead)** and are fixed during T005/T007/T014 contract work (SP00–SP01) [Sprint Plan §3]. Planned
 capabilities, derived only from scheduled tasks and the HLD:
 
 | Capability | Purpose | Source | Endpoint |
 |---|---|---|---|
-| Recognize | Single endpoint wiring the router and registered pipelines | Sprint Plan T033 | TBD |
-| Multi-image reasoning | Multi-image evidence consolidation | Sprint Plan T073 | TBD |
+| Recognize | Single endpoint wiring the router and registered pipelines | Sprint Plan T031 | TBD |
+| Multi-image reasoning | Multi-image evidence consolidation | Sprint Plan T070 | TBD |
 | Symbolic solve | SymPy step-by-step equation solving | HLD §5.5; AI/ML §5 | TBD |
 | Cloud-model passthrough | Scrubbed image/text + task prompt → structured JSON | HLD §6.4 | TBD |
 | Plant identification passthrough | Pl@ntNet species candidates | HLD §6.2 | TBD |
@@ -32,16 +32,24 @@ result, invalid response) handled by the calling pipeline [IR-38].
 
 | Service | Purpose | Request → Response | Limits and fallback | Source |
 |---|---|---|---|---|
-| Open Food Facts | Product records and nutrition for food barcodes | Barcode number → name, brand, ingredients, nutrition, images, quality flags [HLD §6.1] | Fair-use read limits; custom User-Agent; offline served from ApiCache; unknown barcode → label-OCR fallback [HLD §6.1; SRS FR-47–49] | SRS IR-31; HLD §6.1 |
-| Open Library | Bibliographic records for ISBNs | ISBN → title, authors, publisher, date, cover [HLD §6.1] | Fair-use; same offline/fallback chain [HLD §6.1] | SRS IR-32; HLD §6.1 |
+| Open Food Facts | Product records and nutrition for food barcodes | Barcode number → name, brand, ingredients, nutrition, images, quality flags [HLD §6.1] | 15 product reads/min/IP; 10 search requests/min/IP; custom User-Agent; offline served from ApiCache; unknown barcode → label-OCR fallback [provider docs; HLD §6.1; SRS FR-47–49]. Database ODbL 1.0, contents DBCL 1.0, images CC BY-SA 3.0; see [licence record](references/product-api-terms.md) [HLD §6.1; SRS NFR-95]. | SRS IR-31; HLD §6.1 |
+| Open Library | Bibliographic records for ISBNs | ISBN → title, authors, publisher, date, cover [HLD §6.1] | 1 req/s unidentified; up to 3 req/s with identifying User-Agent and contact; cache responses, no bulk API use [provider docs; HLD §6.1]. Metadata and cover reuse rights must be checked against the provider licensing guidance and record/source; see [licence record](references/product-api-terms.md) [HLD §6.1; SRS NFR-95]. | SRS IR-32; HLD §6.1 |
 | Pl@ntNet | Plant species candidates | Scrubbed image + organ hint → ranked species with confidence [HLD §6.2] | Daily free-tier limit checked in the proxy; offline → on-device result only [HLD §6.2] | SRS IR-33; HLD §6.2 |
 | Gemini Flash API | Escalated recognition, unsupported-script translation, grounded answers | Scrubbed image/text + task prompt + grounded context → structured JSON validated against the response schema [HLD §6.4] | Free-tier rate limits; cascade enforces spending ceiling; offline → cascade disabled with notice [HLD §6.4] | SRS IR-34; HLD §6.4 |
 | Offer enrichment | Prices and store links for recognised products | Product name/brand/barcode → offer list [HLD §6.3] | Provider **TBD (owner: Product Owner)** (OI-03); optional feature; cached offers shown offline [HLD §6.3] | SRS IR-35; HLD §6.3 |
 | Supabase | Auth (sign-up/login/tokens), consent records, contributed images | SDK over HTTPS [HLD §6.5] | Free-plan limits TBD (OI-11); offline: existing session works, contributions queue [HLD §6.5] | SRS IR-55/56; HLD §6.5 |
 | Wikidata | Knowledge-graph entity linking for text entities | Entity name → entity ID, description, categories, links [AI/ML §8.4] | Confidence threshold before display; source always shown [AI/ML §8.4] | AI/ML §8.4 |
 
-Exact endpoint URLs, quotas and licence terms for each provider are verified by smoke tests T004 /
-T005 and recorded in the operations log [Sprint Plan §3 SP00; HLD OI-01; SRS C-21].
+Provider-published limits and licensing references are recorded separately from live reachability
+results in [references/product-api-terms.md](references/product-api-terms.md) and the
+[operations log](operations/README.md) [Sprint Plan §3 SP00; HLD OI-01; SRS C-21]. A successful
+smoke check does not validate licensing or determine a provider's quota.
+
+The product-provider limits and licence sources currently verified are recorded in
+[references/product-api-terms.md](references/product-api-terms.md). Run the live, opt-in
+reachability check from the development network using
+`python3 backend/tests/smoke/smoke_test.py --region <development-region>`; its output captures
+observed response headers but does not experimentally probe or infer a service quota.
 
 ## 3. Data contracts
 
@@ -59,7 +67,7 @@ refresh automatically and sign-out deactivates device tokens [SRS NFR-76].
 
 ## Open Questions
 
-- Proxy endpoint paths and schemas — owner: Backend Lead (contract tasks T006/T009/T016/T033).
-- Provider endpoint URLs, quotas and licence confirmations — owner: Backend Lead (T004/T005; C-21).
+- Proxy endpoint paths and schemas — owner: Backend Lead (contract tasks T005/T007/T014/T031).
+- Provider endpoint URLs, quotas and licence confirmations — owner: Backend Lead (T003/T004; C-21).
 - Offer-enrichment provider selection or scope-drop — owner: Product Owner (OI-03).
 - Supabase plan limits and hosting region — owner: DevOps Lead (OI-11).

@@ -1,0 +1,122 @@
+from enum import Enum
+from typing import Any
+
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+
+class RecognitionDomain(str, Enum):
+    TEXT = "text"
+    PACKAGED_PRODUCT = "packaged_product"
+    PREPARED_FOOD = "prepared_food"
+    FLORA_FAUNA = "flora_fauna"
+    EQUATION = "equation"
+
+
+class ImageCrop(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    reference: str = Field(min_length=1)
+    label: str | None = None
+    bounding_box: list[float] | None = None
+
+
+class ContextEnvelope(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    scene_image_reference: str | None = None
+    crops: list[ImageCrop] = Field(default_factory=list)
+    text_context: str | None = None
+    audio_context: str | None = None
+    quality_score: float | None = Field(default=None, ge=0.0, le=1.0)
+    metadata: dict[str, Any] = Field(default_factory=dict)
+
+
+class PipelineInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    image_reference: str | None = None
+    crops: list[ImageCrop] = Field(default_factory=list)
+    context: ContextEnvelope = Field(default_factory=ContextEnvelope)
+
+
+class SourceAttribution(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    source_name: str = Field(min_length=1)
+    source_type: str = Field(min_length=1)
+    reference: str | None = None
+    licence: str | None = None
+
+
+class UnifiedResult(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    domain: RecognitionDomain | None = None
+    entity: str | None = None
+    label: str | None = None
+    payload: dict[str, Any] = Field(default_factory=dict)
+    confidence: float = Field(ge=0.0, le=1.0)
+    data_source: SourceAttribution | None = None
+    unresolved: bool = False
+    uncertainty: float | None = Field(default=None, ge=0.0, le=1.0)
+    warnings: list[str] = Field(default_factory=list)
+
+    @model_validator(mode="after")
+    def validate_unresolved_state(self) -> "UnifiedResult":
+        if self.unresolved:
+            if self.domain is not None:
+                raise ValueError("unresolved results must not specify a domain")
+            return self
+        if self.domain is None:
+            raise ValueError("resolved results must specify a domain")
+        return self
+
+
+RecognitionResult = UnifiedResult
+
+
+class RouterCandidate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    domain: RecognitionDomain
+    confidence: float = Field(ge=0.0, le=1.0)
+    label: str | None = None
+
+
+class RouterOutput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    candidates: list[RouterCandidate] = Field(default_factory=list)
+    threshold: float = Field(default=0.5, ge=0.0, le=1.0)
+    unresolved: bool = False
+    general_description_fallback: bool = True
+
+    @model_validator(mode="after")
+    def apply_threshold_fallback(self) -> "RouterOutput":
+        self.candidates.sort(key=lambda candidate: candidate.confidence, reverse=True)
+        if not self.candidates:
+            self.unresolved = True
+            return self
+        if self.candidates[0].confidence < self.threshold:
+            self.unresolved = True
+        return self
+
+
+class ConversationRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    stored_result: UnifiedResult
+    image_reference: str | None = None
+    question: str = Field(min_length=1)
+    context: ContextEnvelope = Field(default_factory=ContextEnvelope)
+
+
+class ConversationResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    answer: str = Field(min_length=1)
+    grounded: bool
+    confidence: float = Field(ge=0.0, le=1.0)
+    uncertainty: float | None = Field(default=None, ge=0.0, le=1.0)
+    sources: list[SourceAttribution] = Field(default_factory=list)
+    warnings: list[str] = Field(default_factory=list)

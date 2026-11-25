@@ -1,13 +1,13 @@
 # Setup Guide
 
-Values marked TBD are filled in as the corresponding tasks land (T002 CI, T007 Flutter scaffold,
-T018 proxy). This file is what [../AGENTS.md](../AGENTS.md) §Commands points at.
+Values marked TBD are filled in as the corresponding tasks land (T002 CI, T006 Flutter scaffold,
+T016 proxy). This file is what [../AGENTS.md](../AGENTS.md) §Commands points at.
 
 ## Prerequisites
 
 | Tool | Purpose | Version |
 |---|---|---|
-| Flutter SDK (Dart) | Mobile client [HLD §5.2] | TBD (owner: DevOps Lead) |
+| Flutter SDK (Dart) | Mobile client [HLD §5.2] | Flutter 3.47.x (Dart >=3.13.0) [T006] |
 | Android SDK / platform tools | Build + devices [SRS §2.4.2] | TBD |
 | Python | FastAPI proxy [HLD §5.5] | TBD |
 | Git + GitHub account | Version control [HLD §5.7] | — |
@@ -28,7 +28,7 @@ FR-77].
 
 ## Commands
 
-Effective once T007 (scaffold) and T002 (CI) land [Sprint Plan §3; HLD §8.4]:
+Effective once T006 (scaffold) and T002 (CI) land [Sprint Plan §3; HLD §8.4]:
 
 | Purpose | Command |
 |---|---|
@@ -37,8 +37,8 @@ Effective once T007 (scaffold) and T002 (CI) land [Sprint Plan §3; HLD §8.4]:
 | Unit/widget tests | `flutter test` [HLD §5.7] |
 | Integration tests | `flutter test integration_test` [HLD §5.7] |
 | Backend tests | `pytest` [HLD §5.7] |
-| Run app (debug, dev flavor) | TBD (owner: Mobile Dev Lead) |
-| Build release APK | TBD (owner: Mobile Dev Lead) — signed release per [HLD §8.2] |
+| Run app (debug) | `cd app && flutter run` [HLD §8.1] |
+| Build release APK | `cd app && flutter build apk --release` [HLD §8.2] |
 | Run proxy locally | TBD (owner: Backend Lead) — FastAPI in `backend/` [HLD §8.1] |
 
 CI additionally runs the coverage gate and I1–I7 contract tests with recorded fixtures on every PR
@@ -59,5 +59,5 @@ decision is OI-10. Model versions are recorded per release [HLD §8.2; NFR-63].
 
 ## Open Questions
 
-- Tool version pins (Flutter, Python, Android SDK) — owner: DevOps Lead.
-- Exact flavor/run/build invocations — owner: Mobile Dev Lead / Backend Lead (T007/T018).
+- Tool version pins (Python, Android SDK) — owner: DevOps Lead (Flutter pinned in T006).
+- Exact flavor configuration — owner: Mobile Dev Lead / Backend Lead (T016/T058).
