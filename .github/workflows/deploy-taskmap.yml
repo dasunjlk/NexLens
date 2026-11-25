@@ -15,7 +15,7 @@ on:
     types: [created, closed, opened, edited, deleted]
   push:
     branches: [develop]
-    paths: ["docs/task.md", "docs/task.html", "scripts/sync_github_tasks.py"]
+    paths: ["docs/task.md", "docs/task.html", "scripts/sync_github_tasks.py", ".github/workflows/deploy-taskmap.yml"]
   workflow_dispatch:
 
 permissions:
@@ -29,11 +29,8 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -86,19 +83,28 @@ jobs:
           mkdir -p _dist
           cp docs/task.html _dist/
           cp docs/task.md _dist/
+          touch _dist/.nojekyll
           printf '%s\n' \
             '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=task.html"><title>NexLens task map</title></head><body><p>Redirecting to <a href="task.html">the task map</a>&hellip;</p></body></html>' \
             > _dist/index.html
           test -f _dist/task.html
           test -f _dist/task.md
           test -f _dist/index.html
-          test "$(find _dist -type f | wc -l)" -eq 3
+          test -f _dist/.nojekyll
+          test "$(find _dist -type f | wc -l)" -eq 4
 
       - name: Upload Pages artifact
-        id: deployment
         uses: actions/upload-pages-artifact@v3
         with:
           path: _dist
 
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
       - name: Deploy to GitHub Pages
+        id: deployment
         uses: actions/deploy-pages@v4
