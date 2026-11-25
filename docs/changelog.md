@@ -3,6 +3,23 @@
 App releases are tagged `v<sprint>` at sprint end [Sprint Plan §1]; release notes per release are
 also delivered with the APK [SRS §2.6 Release notes].
 
+## [Unreleased] — SP01 (T008, branch `21-t008-label-schema-and-labelling-tool-setup`)
+
+### Added
+- Canonical dataset label schema (`ml/labelling/schema.py`) aligned with `RecognitionDomain` and
+  SRS DR-12 (`AnnotatorSubmission`, `DatasetRecord`, `DatasetManifest`).
+- Local Label Studio configuration (`ml/labelling/label_studio_config.xml`), Docker Compose setup
+  (`ml/labelling/docker-compose.yml`), and annotation guide (`ml/labelling/README.md`).
+- Label Studio JSON export converter (`ml/labelling/converter.py`) and inter-annotator agreement
+  calculator (`ml/labelling/agreement.py`: exact-match rate, per-domain Cohen's κ, multi-label
+  Krippendorff's α with Jaccard distance).
+- Unit test suite (`ml/tests/`) and `ml` CI job in `.github/workflows/ci.yml`.
+
+### Changed
+- Agreed and completed all 6 labelling protocol decisions (tie-break rules, quality criteria,
+  general-fallback/handwriting handling, Krippendorff's α ≥ 0.75 gate, Label Studio export format,
+  provenance/consent fields) in `docs/specifications/labelling-protocol.md` (Feasibility Gate 3).
+
 ## [0.1.0] — 2026-11-21 (documentation scaffold, branch `docs/setup-project-docs`)
 
 ### Added
