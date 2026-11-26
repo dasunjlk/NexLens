@@ -6,11 +6,7 @@ class ResponsiveLayout extends StatelessWidget {
   final Widget mobile;
   final Widget? tablet;
 
-  const ResponsiveLayout({
-    super.key,
-    required this.mobile,
-    this.tablet,
-  });
+  const ResponsiveLayout({super.key, required this.mobile, this.tablet});
 
   @override
   Widget build(BuildContext context) {

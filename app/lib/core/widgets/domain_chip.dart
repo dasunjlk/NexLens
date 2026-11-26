@@ -1,6 +1,7 @@
 // ignore_for_file: deprecated_member_use
 
 import 'package:flutter/material.dart';
+
 import '../theme/app_colors.dart';
 
 class DomainChip extends StatelessWidget {
