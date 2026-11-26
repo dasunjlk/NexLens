@@ -28,6 +28,7 @@ jobs:
     outputs:
       client: ${{ steps.filter.outputs.client }}
       backend: ${{ steps.filter.outputs.backend }}
+      ml: ${{ steps.filter.outputs.ml }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -40,6 +41,8 @@ jobs:
               - "app/**"
             backend:
               - "backend/**"
+            ml:
+              - "ml/**"
 
   secret-scan:
     name: Secret scan (gitleaks)
@@ -126,3 +129,30 @@ jobs:
           code=$?
           if [ "$code" -eq 5 ]; then echo "No backend tests collected yet - skipped until T016"; exit 0; fi
           exit $code
+
+  ml:
+    name: ML labelling & evaluation (black, ruff, mypy, pytest)
+    needs: changes
+    if: needs.changes.outputs.ml == 'true'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ml
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install tooling
+        run: |
+          python -m pip install --upgrade pip
+          pip install black ruff mypy pytest pytest-cov
+          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+      - name: Format check (black)
+        run: black --check .
+      - name: Lint (ruff)
+        run: ruff check .
+      - name: Type check (mypy)
+        run: mypy labelling tests
+      - name: Tests with coverage (pytest)
+        run: pytest --cov=labelling --cov-report=term-missing --cov-fail-under=80
