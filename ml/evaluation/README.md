@@ -7,7 +7,7 @@ Offline evaluation tool comparing domain-routing strategies (`vision_classifier`
 ## Metrics Computed
 
 - **Classification**: Exact-match accuracy, Macro-F1, Micro-F1, and per-domain Precision / Recall / F1 / Support across the 5 canonical `DomainLabel` classes.
-- **Confusion Matrix**: 6×6 matrix over the 5 domains plus `unresolved`.
+- **Confusion Matrix**: 6×6 matrix over the 5 domains plus `unresolved` (projects multi-label records to top-1 ground truth and top-1 predicted candidate; full multi-label scoring is reported in per-domain Precision / Recall / F1).
 - **Calibration**: 10-bin Expected Calibration Error (ECE).
 - **Fallback & Negative Slices**:
   - `fallback_accuracy`: rate at which `is_general_fallback=True` images return `unresolved=True` or empty predictions.

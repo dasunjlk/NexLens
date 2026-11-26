@@ -1,9 +1,8 @@
 """Confidence threshold sweep and prompt-vs-auto analysis (AI/ML §9; T024)."""
 
-from labelling.schema import DatasetManifest
-
 from evaluation.metrics import align_records_and_predictions, compute_domain_metrics
 from evaluation.schemas import PredictionRecord, PredictionSet, ThresholdPoint
+from labelling.schema import DatasetManifest
 
 DEFAULT_THRESHOLDS: list[float] = [round(0.1 * idx, 2) for idx in range(1, 10)]
 

@@ -2,8 +2,6 @@
 
 import math
 
-from labelling.schema import DatasetManifest, DatasetRecord, DomainLabel
-
 from evaluation.schemas import (
     ConfusionMatrix,
     CostStats,
@@ -13,6 +11,7 @@ from evaluation.schemas import (
     PredictionRecord,
     PredictionSet,
 )
+from labelling.schema import DatasetManifest, DatasetRecord, DomainLabel
 
 UNRESOLVED_LABEL = "unresolved"
 

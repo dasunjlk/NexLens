@@ -3,8 +3,9 @@
 from datetime import UTC, datetime
 from enum import Enum
 
-from labelling.schema import DomainLabel
 from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+from labelling.schema import DomainLabel
 
 
 class StrategyName(str, Enum):

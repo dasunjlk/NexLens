@@ -3,8 +3,6 @@
 import argparse
 from pathlib import Path
 
-from labelling.schema import DatasetManifest
-
 from evaluation.comparator import compare_strategies, format_markdown_report
 from evaluation.metrics import evaluate_predictions
 from evaluation.schemas import (
@@ -14,6 +12,7 @@ from evaluation.schemas import (
     StrategyName,
 )
 from evaluation.thresholds import sweep_thresholds
+from labelling.schema import DatasetManifest
 
 
 def run_evaluation(

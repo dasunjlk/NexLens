@@ -3,9 +3,8 @@
 from abc import ABC, abstractmethod
 from pathlib import Path
 
-from labelling.schema import DatasetRecord
-
 from evaluation.schemas import PredictionRecord, PredictionSet, StrategyName
+from labelling.schema import DatasetRecord
 
 
 class EvalStrategy(ABC):
