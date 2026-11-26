@@ -1,6 +1,6 @@
-// ignore_for_file: deprecated_member_use
-
 import 'package:flutter/material.dart';
+
+import '../theme/app_breakpoints.dart';
 
 class ResponsiveLayout extends StatelessWidget {
   final Widget mobile;
@@ -12,7 +12,8 @@ class ResponsiveLayout extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        if (constraints.maxWidth >= 600 && tablet != null) {
+        if (constraints.maxWidth > AppBreakpoints.compactMax &&
+            tablet != null) {
           return tablet!;
         }
         return mobile;

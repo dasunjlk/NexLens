@@ -1,17 +1,15 @@
-// ignore_for_file: deprecated_member_use
-
 import 'package:flutter/material.dart';
 
 class AppButton extends StatelessWidget {
   final String label;
-  final VoidCallback onPressed;
+  final VoidCallback? onPressed;
   final bool isSecondary;
   final IconData? icon;
 
   const AppButton({
     super.key,
     required this.label,
-    required this.onPressed,
+    this.onPressed,
     this.isSecondary = false,
     this.icon,
   });
@@ -19,16 +17,23 @@ class AppButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (isSecondary) {
-      return OutlinedButton.icon(
+      if (icon != null) {
+        return OutlinedButton.icon(
+          onPressed: onPressed,
+          icon: Icon(icon),
+          label: Text(label),
+        );
+      }
+      return OutlinedButton(onPressed: onPressed, child: Text(label));
+    }
+
+    if (icon != null) {
+      return ElevatedButton.icon(
         onPressed: onPressed,
-        icon: icon != null ? Icon(icon) : const SizedBox.shrink(),
+        icon: Icon(icon),
         label: Text(label),
       );
     }
-    return ElevatedButton.icon(
-      onPressed: onPressed,
-      icon: icon != null ? Icon(icon) : const SizedBox.shrink(),
-      label: Text(label),
-    );
+    return ElevatedButton(onPressed: onPressed, child: Text(label));
   }
 }

@@ -1,5 +1,3 @@
-// ignore_for_file: deprecated_member_use
-
 import 'package:flutter/material.dart';
 
 import 'app_colors.dart';
@@ -11,6 +9,8 @@ abstract class AppTheme {
       useMaterial3: true,
       colorScheme: ColorScheme.fromSeed(
         seedColor: AppColors.primary,
+        secondary: AppColors.secondary,
+        error: AppColors.error,
         brightness: Brightness.light,
         surface: AppColors.surfaceLight,
       ),
@@ -24,6 +24,8 @@ abstract class AppTheme {
       useMaterial3: true,
       colorScheme: ColorScheme.fromSeed(
         seedColor: AppColors.primary,
+        secondary: AppColors.secondary,
+        error: AppColors.error,
         brightness: Brightness.dark,
         surface: AppColors.surfaceDark,
       ),

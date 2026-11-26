@@ -57,9 +57,9 @@ it shows its embedded snapshot).
 | T015 | SP01 | Supabase setup (auth, tables, RLS, storage) | Blocked | Varminsiva | 2 | T004 | `Task/T015-supabase-setup` | Backend database |
 | T016 | SP01 | API proxy skeleton and Gemini client | Blocked | Varminsiva | 3 | T004, T014 | `Task/T016-api-proxy` | Backend API |
 | T017 | SP01 | On-device OCR baseline for the text lane | Blocked | Varminsiva | 2 | T014, T016 | `Task/T017-text-ocr` | Text pipeline |
-| T018 | SP01 | Design system and Flutter theme | Blocked | Isira | 3 | T006 | `Task/T018-design-system` | Mobile shared UI |
-| T019 | SP01 | Camera capture screen | Blocked | Isira | 2 | T018 | `Task/T019-capture-screen` | Mobile capture |
-| T020 | SP01 | Result layouts (mock data) and auth screens | Blocked | Isira | 2 | T018 | `Task/T020-result-auth-ui` | Mobile UI |
+| T018 | SP01 | Design system and Flutter theme | Done | Isira | 3 | T006 | `Task/T018-design-system` | Mobile shared UI |
+| T019 | SP01 | Camera capture screen | Ready | Isira | 2 | T018 | `Task/T019-capture-screen` | Mobile capture |
+| T020 | SP01 | Result layouts (mock data) and auth screens | Ready | Isira | 2 | T018 | `Task/T020-result-auth-ui` | Mobile UI |
 | T021 | SP01 | Chat shell with mock responses | Blocked | Isira | 2 | T018, T020 | `Task/T021-chat-shell` | Mobile UI |
 | T022 | SP02 | Deterministic pre-filter router strategy | Blocked | Dasun | 2 | T007, T011, T017 | `Task/T022-router-prefilter` | Router |
 | T023 | SP02 | Vision-model classifier router strategy | Blocked | Dasun | 3 | T007, T016 | `Task/T023-router-vlm` | Router |
