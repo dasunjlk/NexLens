@@ -153,6 +153,6 @@ jobs:
       - name: Lint (ruff)
         run: ruff check .
       - name: Type check (mypy)
-        run: mypy labelling tests
+        run: mypy labelling evaluation tests
       - name: Tests with coverage (pytest)
-        run: pytest --cov=labelling --cov-report=term-missing --cov-fail-under=80
+        run: pytest --cov=labelling --cov=evaluation --cov-report=term-missing --cov-fail-under=80
