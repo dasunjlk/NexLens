@@ -33,7 +33,7 @@ Effective once T006 (scaffold) and T002 (CI) land [Sprint Plan §3; HLD §8.4]:
 | Purpose | Command |
 |---|---|
 | Format | `dart format .` [HLD §8.4] |
-| Static analysis | `flutter analyze` [HLD §8.4] |
+| Static analysis | `flutter analyze --no-fatal-infos` [HLD §8.4] |
 | Unit/widget tests | `flutter test` [HLD §5.7] |
 | Integration tests | `flutter test integration_test` [HLD §5.7] |
 | Backend tests | `pytest` [HLD §5.7] |

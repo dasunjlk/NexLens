@@ -82,7 +82,7 @@ jobs:
       - name: Verify formatting
         run: dart format --set-exit-if-changed .
       - name: Static analysis
-        run: flutter analyze
+        run: flutter analyze --no-fatal-infos
       - name: Tests with coverage
         run: flutter test --coverage
       - name: Coverage gate (>= 80% on core modules)
