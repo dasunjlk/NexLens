@@ -3,6 +3,25 @@
 App releases are tagged `v<sprint>` at sprint end [Sprint Plan §1]; release notes per release are
 also delivered with the APK [SRS §2.6 Release notes].
 
+## [Unreleased] — SP01 (T009, branch `22-t009-evaluation-harness-accuracy-confusion-matrix-latency`)
+
+### Added
+- Offline evaluation harness (`ml/evaluation/`) comparing `vision_classifier`,
+  `deterministic_prefilter`, and `manual_baseline` against `DatasetManifest` [SRS FR-113–118]:
+  - Pydantic v2 evaluation contracts and pluggable `EvalStrategy` / `FixtureStrategy`
+    (`ml/evaluation/schemas.py`, `ml/evaluation/strategy.py`).
+  - Pure-Python exact-match accuracy, macro/micro F1, per-domain precision/recall/F1, 6×6
+    confusion matrix, ECE calibration, fallback/handwritten-negative slice metrics, p50/p95
+    latency, and mean/total cost (`ml/evaluation/metrics.py`).
+  - Confidence threshold sweep and prompt-vs-auto crossover analysis (`ml/evaluation/thresholds.py`),
+    multi-strategy Markdown/JSON comparator (`ml/evaluation/comparator.py`), and CLI runner
+    (`ml/evaluation/runner.py`).
+  - Unit test suite (`ml/tests/test_eval_*.py`) and `T009_Study_Note.md`.
+
+### Changed
+- Updated `.github/workflows/ci.yml` `ml` job to typecheck and enforce ≥80% coverage on both
+  `labelling` and `evaluation`.
+
 ## [Unreleased] — SP01 (T008, branch `21-t008-label-schema-and-labelling-tool-setup`)
 
 ### Added

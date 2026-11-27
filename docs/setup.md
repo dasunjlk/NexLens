@@ -37,7 +37,7 @@ Effective once T006 (scaffold) and T002 (CI) land [Sprint Plan §3; HLD §8.4]:
 | Unit/widget tests | `flutter test` [HLD §5.7] |
 | Integration tests | `flutter test integration_test` [HLD §5.7] |
 | Backend tests | `pytest` [HLD §5.7] |
-| ML tests & lint | `cd ml && ruff check . && black --check . && mypy labelling tests && pytest` [T008] |
+| ML tests & lint | `cd ml && ruff check . && black --check . && mypy labelling evaluation tests && pytest` [T008/T009] |
 | Run app (debug) | `cd app && flutter run` [HLD §8.1] |
 | Build release APK | `cd app && flutter build apk --release` [HLD §8.2] |
 | Run proxy locally | TBD (owner: Backend Lead) — FastAPI in `backend/` [HLD §8.1] |
