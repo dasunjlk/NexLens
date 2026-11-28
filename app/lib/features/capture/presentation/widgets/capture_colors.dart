@@ -2,8 +2,9 @@ import 'package:flutter/material.dart';
 
 /// Shared dark capture chrome tokens (WCAG AA friendly on black surfaces).
 abstract class CaptureColors {
-  static const Color scaffold = Color(0xFF000000);
-  static const Color preview = Color(0xFF121212);
+  static const Color cameraBackground = Color(0xFF121212);
+  static const Color scaffold = cameraBackground;
+  static const Color preview = cameraBackground;
   static const Color surface = Color(0xFF1C1B1F);
   static const Color surfaceElevated = Color(0xFF2B2930);
   static const Color onSurface = Color(0xFFFFFFFF);

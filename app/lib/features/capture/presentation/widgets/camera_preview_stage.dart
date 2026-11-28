@@ -17,7 +17,7 @@ class CameraPreviewStage extends StatelessWidget {
     return Stack(
       fit: StackFit.expand,
       children: [
-        const ColoredBox(color: CaptureColors.preview),
+        const ColoredBox(color: CaptureColors.cameraBackground),
         const ViewfinderOverlay(),
         ...overlays,
       ],

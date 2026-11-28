@@ -46,18 +46,14 @@ class ModeSelector extends StatelessWidget {
                 vertical: large
                     ? AppSpacing.sm + 2
                     : compact
-                    ? AppSpacing.xs
+                    ? AppSpacing.sm - 1
                     : AppSpacing.sm,
               ),
               child: Text(
                 mode.label,
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontSize: large
-                      ? 13
-                      : compact
-                      ? 11
-                      : 12,
+                  fontSize: large ? 13 : 12,
                   fontWeight: FontWeight.w700,
                   color: selected
                       ? CaptureColors.pillSelectedLabel

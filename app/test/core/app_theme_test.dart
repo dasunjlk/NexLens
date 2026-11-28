@@ -34,30 +34,14 @@ void main() {
     expect(AppBreakpoints.isExpandedWidth(840), isTrue);
   });
 
-  test('resolveCaptureLayout maps acceptance viewports', () {
+  test('resolveCaptureLayout follows orientation only', () {
     expect(
-      resolveCaptureLayout(const Size(360, 800)),
-      CaptureLayoutKind.phonePortrait,
+      resolveCaptureLayout(Orientation.portrait),
+      CaptureLayoutKind.portrait,
     );
     expect(
-      resolveCaptureLayout(const Size(800, 360)),
-      CaptureLayoutKind.phoneLandscape,
-    );
-    expect(
-      resolveCaptureLayout(const Size(600, 960)),
-      CaptureLayoutKind.tabletPortrait,
-    );
-    expect(
-      resolveCaptureLayout(const Size(960, 600)),
-      CaptureLayoutKind.tabletLandscape,
-    );
-    expect(
-      resolveCaptureLayout(const Size(820, 1180)),
-      CaptureLayoutKind.tabletPortrait,
-    );
-    expect(
-      resolveCaptureLayout(const Size(1180, 820)),
-      CaptureLayoutKind.tabletLandscape,
+      resolveCaptureLayout(Orientation.landscape),
+      CaptureLayoutKind.landscape,
     );
   });
 

@@ -7,7 +7,7 @@ import 'package:flutter/material.dart';
 /// - medium: 600 ≤ width < 840
 /// - expanded: width ≥ 840
 ///
-/// Orientation is used only to arrange chrome, not to invent device types.
+/// Capture layout follows orientation; width classes only guide sizing.
 abstract class AppBreakpoints {
   static const double compactMax = 600.0;
   static const double mediumMax = 840.0;
@@ -46,29 +46,10 @@ abstract class AppBreakpoints {
 
 enum WindowWidthClass { compact, medium, expanded }
 
-/// Capture-specific layout resolved from viewport width + orientation.
-enum CaptureLayoutKind {
-  phonePortrait,
-  phoneLandscape,
-  tabletPortrait,
-  tabletLandscape,
-}
+/// Capture layout resolved from orientation only.
+enum CaptureLayoutKind { portrait, landscape }
 
-CaptureLayoutKind resolveCaptureLayout(Size size, {Orientation? orientation}) {
-  final widthClass = AppBreakpoints.widthClassOf(size.width);
-  final isLandscape = orientation == null
-      ? size.width > size.height
-      : orientation == Orientation.landscape;
-
-  if (!isLandscape) {
-    return widthClass == WindowWidthClass.compact
-        ? CaptureLayoutKind.phonePortrait
-        : CaptureLayoutKind.tabletPortrait;
-  }
-
-  // Landscape: keep phone-style side controls for compact/medium widths
-  // (e.g. 800×360); use the wider tablet panel for expanded widths.
-  return widthClass == WindowWidthClass.expanded
-      ? CaptureLayoutKind.tabletLandscape
-      : CaptureLayoutKind.phoneLandscape;
-}
+CaptureLayoutKind resolveCaptureLayout(Orientation orientation) =>
+    orientation == Orientation.portrait
+    ? CaptureLayoutKind.portrait
+    : CaptureLayoutKind.landscape;

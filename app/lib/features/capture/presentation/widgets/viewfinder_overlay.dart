@@ -17,6 +17,7 @@ class ViewfinderOverlay extends StatelessWidget {
 
           return Center(
             child: CustomPaint(
+              key: const Key('viewfinder-reticle'),
               size: Size(side, side),
               painter: CornerBracketPainter(),
             ),
