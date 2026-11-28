@@ -21,7 +21,41 @@ void main() {
     expect(theme.colorScheme.error, AppColors.error);
   });
 
-  testWidgets('AppBreakpoints detects phone vs tablet viewports', (
+  test('AppBreakpoints width classes follow Material 3 bands', () {
+    expect(AppBreakpoints.widthClassOf(599), WindowWidthClass.compact);
+    expect(AppBreakpoints.widthClassOf(600), WindowWidthClass.medium);
+    expect(AppBreakpoints.widthClassOf(839), WindowWidthClass.medium);
+    expect(AppBreakpoints.widthClassOf(840), WindowWidthClass.expanded);
+  });
+
+  test('resolveCaptureLayout maps acceptance viewports', () {
+    expect(
+      resolveCaptureLayout(const Size(360, 800)),
+      CaptureLayoutKind.phonePortrait,
+    );
+    expect(
+      resolveCaptureLayout(const Size(800, 360)),
+      CaptureLayoutKind.phoneLandscape,
+    );
+    expect(
+      resolveCaptureLayout(const Size(600, 960)),
+      CaptureLayoutKind.tabletPortrait,
+    );
+    expect(
+      resolveCaptureLayout(const Size(960, 600)),
+      CaptureLayoutKind.tabletLandscape,
+    );
+    expect(
+      resolveCaptureLayout(const Size(820, 1180)),
+      CaptureLayoutKind.tabletPortrait,
+    );
+    expect(
+      resolveCaptureLayout(const Size(1180, 820)),
+      CaptureLayoutKind.tabletLandscape,
+    );
+  });
+
+  testWidgets('AppBreakpoints detects compact vs tablet viewports', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(599, 800);
@@ -34,6 +68,7 @@ void main() {
           builder: (context) {
             expect(AppBreakpoints.isPhone(context), isTrue);
             expect(AppBreakpoints.isTablet(context), isFalse);
+            expect(AppBreakpoints.isCompact(context), isTrue);
             return const SizedBox.shrink();
           },
         ),
@@ -41,7 +76,7 @@ void main() {
     );
   });
 
-  testWidgets('AppBreakpoints detects tablet viewport', (tester) async {
+  testWidgets('AppBreakpoints detects medium viewport', (tester) async {
     tester.view.physicalSize = const Size(600, 800);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
@@ -52,32 +87,11 @@ void main() {
           builder: (context) {
             expect(AppBreakpoints.isPhone(context), isFalse);
             expect(AppBreakpoints.isTablet(context), isTrue);
+            expect(AppBreakpoints.isMedium(context), isTrue);
             return const SizedBox.shrink();
           },
         ),
       ),
     );
   });
-
-  testWidgets(
-    'AppBreakpoints keeps phone form factor in landscape widths over 600',
-    (tester) async {
-      tester.view.physicalSize = const Size(800, 400);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(tester.view.resetPhysicalSize);
-
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Builder(
-            builder: (context) {
-              expect(AppBreakpoints.isPhone(context), isTrue);
-              expect(AppBreakpoints.isLandscape(context), isTrue);
-              expect(AppBreakpoints.isTablet(context), isFalse);
-              return const SizedBox.shrink();
-            },
-          ),
-        ),
-      );
-    },
-  );
 }

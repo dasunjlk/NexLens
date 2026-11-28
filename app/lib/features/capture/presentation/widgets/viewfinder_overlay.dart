@@ -2,13 +2,9 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-/// Corner-bracket framing guide sized from available space.
+/// Corner-bracket reticle: clamp(min(w,h) * 0.4, 120, 280), centered.
 class ViewfinderOverlay extends StatelessWidget {
-  /// Vertical alignment of the brackets within the preview (-1 top … 1 bottom).
-  /// Use a slight negative value when controls sit along the bottom edge.
-  final double alignmentY;
-
-  const ViewfinderOverlay({super.key, this.alignmentY = 0});
+  const ViewfinderOverlay({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -16,11 +12,10 @@ class ViewfinderOverlay extends StatelessWidget {
       child: LayoutBuilder(
         builder: (context, constraints) {
           final side =
-              (math.min(constraints.maxWidth, constraints.maxHeight) * 0.55)
-                  .clamp(140.0, 320.0);
+              (math.min(constraints.maxWidth, constraints.maxHeight) * 0.4)
+                  .clamp(120.0, 280.0);
 
-          return Align(
-            alignment: Alignment(0, alignmentY),
+          return Center(
             child: CustomPaint(
               size: Size(side, side),
               painter: CornerBracketPainter(),

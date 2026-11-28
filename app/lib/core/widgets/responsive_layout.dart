@@ -2,13 +2,11 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_breakpoints.dart';
 
-/// Picks a compact or expanded child from available constraints via
-/// [LayoutBuilder].
+/// Picks a compact or expanded child from available width via [LayoutBuilder].
 ///
-/// Form factor uses the constraint shortest side (see [AppBreakpoints]) so
-/// phone landscape does not jump to the tablet shell. When [tablet] is null
-/// on an expanded viewport, the [mobile] child is centered and capped at
-/// [maxTabletWidth].
+/// Uses Material 3 width classes: compact (≤599) vs medium/expanded (>599).
+/// When [tablet] is null on a non-compact viewport, the [mobile] child is
+/// centered and capped at [maxTabletWidth].
 class ResponsiveLayout extends StatelessWidget {
   final Widget mobile;
   final Widget? tablet;
@@ -25,8 +23,7 @@ class ResponsiveLayout extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final size = Size(constraints.maxWidth, constraints.maxHeight);
-        if (AppBreakpoints.isExpandedSize(size)) {
+        if (!AppBreakpoints.isCompactWidth(constraints.maxWidth)) {
           if (tablet != null) {
             return tablet!;
           }

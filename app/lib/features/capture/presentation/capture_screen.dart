@@ -1,18 +1,16 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/app_breakpoints.dart';
-import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
-import '../../../core/widgets/responsive_layout.dart';
 import '../providers/capture_provider.dart';
-import 'widgets/capture_action_bar.dart';
-import 'widgets/capture_bottom_nav.dart';
-import 'widgets/capture_header.dart';
-import 'widgets/capture_mode_pills.dart';
-import 'widgets/viewfinder_overlay.dart';
+import 'widgets/app_navigation.dart';
+import 'widgets/camera_preview_stage.dart';
+import 'widgets/camera_top_bar.dart';
+import 'widgets/capture_colors.dart';
+import 'widgets/flash_button.dart';
+import 'widgets/mode_selector.dart';
+import 'widgets/shutter_controls.dart';
 
 class CaptureScreen extends ConsumerWidget {
   const CaptureScreen({super.key});
@@ -23,488 +21,349 @@ class CaptureScreen extends ConsumerWidget {
     final captureNotifier = ref.read(captureProvider.notifier);
 
     return Scaffold(
-      backgroundColor: Colors.black,
-      body: ResponsiveLayout(
-        mobile: OrientationBuilder(
-          builder: (context, orientation) {
-            if (orientation == Orientation.landscape) {
-              return _PhoneLandscapeCapture(
-                captureState: captureState,
-                captureNotifier: captureNotifier,
-              );
-            }
-            return _PhonePortraitCapture(
-              captureState: captureState,
-              captureNotifier: captureNotifier,
-            );
-          },
-        ),
-        tablet: OrientationBuilder(
-          builder: (context, orientation) {
-            if (orientation == Orientation.landscape) {
-              return _TabletLandscapeCapture(
-                captureState: captureState,
-                captureNotifier: captureNotifier,
-              );
-            }
-            return _TabletPortraitCapture(
-              captureState: captureState,
-              captureNotifier: captureNotifier,
-            );
-          },
-        ),
+      backgroundColor: CaptureColors.scaffold,
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          final size = Size(constraints.maxWidth, constraints.maxHeight);
+          final layout = resolveCaptureLayout(size);
+
+          return SafeArea(
+            child: switch (layout) {
+              CaptureLayoutKind.phonePortrait => _PhonePortraitLayout(
+                state: captureState,
+                notifier: captureNotifier,
+              ),
+              CaptureLayoutKind.phoneLandscape => _PhoneLandscapeLayout(
+                state: captureState,
+                notifier: captureNotifier,
+              ),
+              CaptureLayoutKind.tabletPortrait => _TabletPortraitLayout(
+                state: captureState,
+                notifier: captureNotifier,
+              ),
+              CaptureLayoutKind.tabletLandscape => _TabletLandscapeLayout(
+                state: captureState,
+                notifier: captureNotifier,
+              ),
+            },
+          );
+        },
       ),
     );
   }
 }
 
-class _PhonePortraitCapture extends StatelessWidget {
-  final CaptureState captureState;
-  final CaptureNotifier captureNotifier;
+// ---------------------------------------------------------------------------
+// Phone portrait — compact width, portrait
+// ---------------------------------------------------------------------------
 
-  const _PhonePortraitCapture({
-    required this.captureState,
-    required this.captureNotifier,
-  });
+class _PhonePortraitLayout extends StatelessWidget {
+  final CaptureState state;
+  final CaptureNotifier notifier;
+
+  const _PhonePortraitLayout({required this.state, required this.notifier});
 
   @override
   Widget build(BuildContext context) {
     return Column(
       children: [
-        CaptureHeader(
-          onFlashToggle: captureNotifier.toggleFlash,
-          isFlashOn: captureState.isFlashOn,
-        ),
         Expanded(
-          child: _PreviewStage(
-            captureState: captureState,
-            captureNotifier: captureNotifier,
-            bracketAlignmentY: -0.15,
-            overlayControlsAtBottom: true,
+          child: CameraPreviewStage(
+            overlays: [
+              Positioned(
+                top: 0,
+                left: 0,
+                right: 0,
+                child: CameraTopBar(
+                  isFlashOn: state.isFlashOn,
+                  onFlashToggle: notifier.toggleFlash,
+                ),
+              ),
+              Positioned(
+                left: AppSpacing.md,
+                right: AppSpacing.md,
+                bottom: AppSpacing.md,
+                child: _BottomControlCluster(
+                  state: state,
+                  notifier: notifier,
+                  large: false,
+                ),
+              ),
+            ],
           ),
         ),
-        CaptureBottomNav(selectedIndex: 0, onTabSelected: (_) {}),
+        AppNavigation.bottom(selectedIndex: 0, onTabSelected: (_) {}),
       ],
     );
   }
 }
 
-class _PhoneLandscapeCapture extends StatelessWidget {
-  final CaptureState captureState;
-  final CaptureNotifier captureNotifier;
+// ---------------------------------------------------------------------------
+// Phone landscape — compact/medium width, landscape
+// Rail | Preview | Control column (flash, modes, shutter)
+// ---------------------------------------------------------------------------
 
-  const _PhoneLandscapeCapture({
-    required this.captureState,
-    required this.captureNotifier,
-  });
+class _PhoneLandscapeLayout extends StatelessWidget {
+  final CaptureState state;
+  final CaptureNotifier notifier;
 
-  @override
-  Widget build(BuildContext context) {
-    return SafeArea(
-      child: Row(
-        children: [
-          Expanded(
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                _PreviewStage(
-                  captureState: captureState,
-                  captureNotifier: captureNotifier,
-                  bracketAlignmentY: 0,
-                  overlayControlsAtBottom: false,
-                  showModePills: true,
-                ),
-                Positioned(
-                  top: AppSpacing.sm,
-                  left: AppSpacing.md,
-                  right: AppSpacing.md,
-                  child: _CompactLandscapeHeader(
-                    isFlashOn: captureState.isFlashOn,
-                    onFlashToggle: captureNotifier.toggleFlash,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          SizedBox(
-            width: 112,
-            child: ColoredBox(
-              color: Colors.black,
-              child: Column(
-                children: [
-                  Expanded(
-                    child: CaptureActionBar(
-                      direction: Axis.vertical,
-                      isCapturing: captureState.isCapturing,
-                      onGalleryTap: () => _showGallerySnack(context),
-                      onShutterTap: () =>
-                          _capturePhoto(context, captureNotifier),
-                      onSwitchCameraTap: captureNotifier.switchCamera,
-                    ),
-                  ),
-                  _CompactSideNav(selectedIndex: 0, onTabSelected: (_) {}),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _TabletPortraitCapture extends StatelessWidget {
-  final CaptureState captureState;
-  final CaptureNotifier captureNotifier;
-
-  const _TabletPortraitCapture({
-    required this.captureState,
-    required this.captureNotifier,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return SafeArea(
-      child: Row(
-        children: [
-          const _CaptureNavigationRail(selectedIndex: 0),
-          const VerticalDivider(thickness: 1, width: 1, color: Colors.black12),
-          Expanded(
-            child: Column(
-              children: [
-                CaptureHeader(
-                  onFlashToggle: captureNotifier.toggleFlash,
-                  isFlashOn: captureState.isFlashOn,
-                ),
-                Expanded(
-                  child: LayoutBuilder(
-                    builder: (context, constraints) {
-                      final width = math.min(
-                        constraints.maxWidth,
-                        AppBreakpoints.contentMaxWidth,
-                      );
-                      return Center(
-                        child: SizedBox(
-                          width: width,
-                          height: constraints.maxHeight,
-                          child: _PreviewStage(
-                            captureState: captureState,
-                            captureNotifier: captureNotifier,
-                            bracketAlignmentY: -0.1,
-                            overlayControlsAtBottom: true,
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _TabletLandscapeCapture extends StatelessWidget {
-  final CaptureState captureState;
-  final CaptureNotifier captureNotifier;
-
-  const _TabletLandscapeCapture({
-    required this.captureState,
-    required this.captureNotifier,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return SafeArea(
-      child: Row(
-        children: [
-          const _CaptureNavigationRail(selectedIndex: 0),
-          const VerticalDivider(thickness: 1, width: 1, color: Colors.black12),
-          Expanded(
-            child: _PreviewStage(
-              captureState: captureState,
-              captureNotifier: captureNotifier,
-              bracketAlignmentY: 0,
-              overlayControlsAtBottom: false,
-              showModePills: false,
-            ),
-          ),
-          SizedBox(
-            width: 300,
-            child: ColoredBox(
-              color: Colors.black87,
-              child: Padding(
-                padding: const EdgeInsets.all(AppSpacing.lg),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            'NexLens',
-                            style: Theme.of(context).textTheme.headlineMedium
-                                ?.copyWith(
-                                  fontWeight: FontWeight.bold,
-                                  color: Colors.white,
-                                ),
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                        IconButton(
-                          onPressed: captureNotifier.toggleFlash,
-                          style: IconButton.styleFrom(
-                            backgroundColor: AppColors.secondary.withValues(
-                              alpha: 0.8,
-                            ),
-                            foregroundColor: Colors.white,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(
-                                AppRadii.medium,
-                              ),
-                            ),
-                          ),
-                          icon: Icon(
-                            captureState.isFlashOn
-                                ? Icons.flash_on
-                                : Icons.flash_off,
-                            size: 20,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const Spacer(),
-                    CaptureModePills(
-                      activeMode: captureState.activeMode,
-                      onModeSelected: captureNotifier.setMode,
-                    ),
-                    const SizedBox(height: AppSpacing.xl),
-                    CaptureActionBar(
-                      direction: Axis.vertical,
-                      isCapturing: captureState.isCapturing,
-                      onGalleryTap: () => _showGallerySnack(context),
-                      onShutterTap: () =>
-                          _capturePhoto(context, captureNotifier),
-                      onSwitchCameraTap: captureNotifier.switchCamera,
-                    ),
-                    const Spacer(),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Camera preview shell + optional overlaid mode pills / action bar.
-///
-/// The dark [Container] is the placeholder for a future real camera preview;
-/// keep this region flexible so aspect ratio is preserved by the parent.
-class _PreviewStage extends StatelessWidget {
-  final CaptureState captureState;
-  final CaptureNotifier captureNotifier;
-  final double bracketAlignmentY;
-  final bool overlayControlsAtBottom;
-  final bool showModePills;
-
-  const _PreviewStage({
-    required this.captureState,
-    required this.captureNotifier,
-    required this.bracketAlignmentY,
-    required this.overlayControlsAtBottom,
-    this.showModePills = true,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        ColoredBox(color: Colors.grey.shade900),
-        ViewfinderOverlay(alignmentY: bracketAlignmentY),
-        if (overlayControlsAtBottom)
-          Positioned(
-            bottom: AppSpacing.md,
-            left: 0,
-            right: 0,
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 600),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (showModePills) ...[
-                      CaptureModePills(
-                        activeMode: captureState.activeMode,
-                        onModeSelected: captureNotifier.setMode,
-                      ),
-                      const SizedBox(height: AppSpacing.lg),
-                    ],
-                    CaptureActionBar(
-                      isCapturing: captureState.isCapturing,
-                      onGalleryTap: () => _showGallerySnack(context),
-                      onShutterTap: () =>
-                          _capturePhoto(context, captureNotifier),
-                      onSwitchCameraTap: captureNotifier.switchCamera,
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          )
-        else if (showModePills)
-          Positioned(
-            bottom: AppSpacing.md,
-            left: 0,
-            right: 0,
-            child: Center(
-              child: CaptureModePills(
-                activeMode: captureState.activeMode,
-                onModeSelected: captureNotifier.setMode,
-              ),
-            ),
-          ),
-      ],
-    );
-  }
-}
-
-class _CompactLandscapeHeader extends StatelessWidget {
-  final bool isFlashOn;
-  final VoidCallback onFlashToggle;
-
-  const _CompactLandscapeHeader({
-    required this.isFlashOn,
-    required this.onFlashToggle,
-  });
+  const _PhoneLandscapeLayout({required this.state, required this.notifier});
 
   @override
   Widget build(BuildContext context) {
     return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(
-          'NexLens',
-          style: Theme.of(context).textTheme.titleLarge
-              ?.copyWith(fontWeight: FontWeight.bold, color: Colors.white),
+        AppNavigation.rail(
+          selectedIndex: 0,
+          onTabSelected: (_) {},
+          compact: true,
+          railMinWidth: 56,
         ),
-        IconButton(
-          onPressed: onFlashToggle,
-          style: IconButton.styleFrom(
-            backgroundColor: AppColors.secondary.withValues(alpha: 0.8),
-            foregroundColor: Colors.white,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(AppRadii.medium),
-            ),
+        Expanded(
+          child: CameraPreviewStage(
+            overlays: [
+              Positioned(
+                top: AppSpacing.sm,
+                left: AppSpacing.md,
+                child: Text(
+                  'NexLens',
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    color: CaptureColors.onSurface,
+                    shadows: const [
+                      Shadow(color: Colors.black54, blurRadius: 8),
+                    ],
+                  ),
+                ),
+              ),
+            ],
           ),
-          icon: Icon(isFlashOn ? Icons.flash_on : Icons.flash_off, size: 20),
+        ),
+        _SideControlColumn(
+          width: 112,
+          state: state,
+          notifier: notifier,
+          compact: true,
+          showFlash: true,
+          modeDirection: Axis.vertical,
         ),
       ],
     );
   }
 }
 
-class _CompactSideNav extends StatelessWidget {
-  final int selectedIndex;
-  final ValueChanged<int> onTabSelected;
+// ---------------------------------------------------------------------------
+// Tablet portrait — medium/expanded width, portrait
+// ---------------------------------------------------------------------------
 
-  const _CompactSideNav({
-    required this.selectedIndex,
-    required this.onTabSelected,
-  });
+class _TabletPortraitLayout extends StatelessWidget {
+  final CaptureState state;
+  final CaptureNotifier notifier;
 
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          _SideNavIcon(
-            icon: Icons.camera_alt,
-            selected: selectedIndex == 0,
-            onTap: () => onTabSelected(0),
-          ),
-          _SideNavIcon(
-            icon: Icons.history_outlined,
-            selected: selectedIndex == 1,
-            onTap: () => onTabSelected(1),
-          ),
-          _SideNavIcon(
-            icon: Icons.settings_outlined,
-            selected: selectedIndex == 2,
-            onTap: () => onTabSelected(2),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _SideNavIcon extends StatelessWidget {
-  final IconData icon;
-  final bool selected;
-  final VoidCallback onTap;
-
-  const _SideNavIcon({
-    required this.icon,
-    required this.selected,
-    required this.onTap,
-  });
+  const _TabletPortraitLayout({required this.state, required this.notifier});
 
   @override
   Widget build(BuildContext context) {
-    return IconButton(
-      onPressed: onTap,
-      icon: Icon(
-        icon,
-        color: selected ? AppColors.primary : Colors.white70,
-        size: 22,
-      ),
-    );
-  }
-}
-
-class _CaptureNavigationRail extends StatelessWidget {
-  final int selectedIndex;
-
-  const _CaptureNavigationRail({required this.selectedIndex});
-
-  @override
-  Widget build(BuildContext context) {
-    return NavigationRail(
-      selectedIndex: selectedIndex,
-      onDestinationSelected: (_) {},
-      labelType: NavigationRailLabelType.all,
-      backgroundColor: Colors.white,
-      selectedIconTheme: const IconThemeData(color: AppColors.primary),
-      selectedLabelTextStyle: const TextStyle(
-        color: AppColors.primary,
-        fontWeight: FontWeight.bold,
-      ),
-      destinations: const [
-        NavigationRailDestination(
-          icon: Icon(Icons.camera_alt_outlined),
-          selectedIcon: Icon(Icons.camera_alt),
-          label: Text('Camera'),
+    return Row(
+      children: [
+        AppNavigation.rail(
+          selectedIndex: 0,
+          onTabSelected: (_) {},
+          railMinWidth: 80,
         ),
-        NavigationRailDestination(
-          icon: Icon(Icons.history_outlined),
-          selectedIcon: Icon(Icons.history),
-          label: Text('History'),
-        ),
-        NavigationRailDestination(
-          icon: Icon(Icons.settings_outlined),
-          selectedIcon: Icon(Icons.settings),
-          label: Text('Settings'),
+        Expanded(
+          child: CameraPreviewStage(
+            overlays: [
+              Positioned(
+                top: 0,
+                left: 0,
+                right: 0,
+                child: CameraTopBar(
+                  isFlashOn: state.isFlashOn,
+                  onFlashToggle: notifier.toggleFlash,
+                ),
+              ),
+              Positioned(
+                left: AppSpacing.lg,
+                right: AppSpacing.lg,
+                bottom: AppSpacing.lg,
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 560),
+                    child: _BottomControlCluster(
+                      state: state,
+                      notifier: notifier,
+                      large: true,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ],
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Tablet landscape — expanded width, landscape
+// Rail | Preview + overlay top bar | Control panel (modes + shutter only)
+// ---------------------------------------------------------------------------
+
+class _TabletLandscapeLayout extends StatelessWidget {
+  final CaptureState state;
+  final CaptureNotifier notifier;
+
+  const _TabletLandscapeLayout({required this.state, required this.notifier});
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        AppNavigation.rail(
+          selectedIndex: 0,
+          onTabSelected: (_) {},
+          railMinWidth: 80,
+        ),
+        Expanded(
+          child: CameraPreviewStage(
+            overlays: [
+              Positioned(
+                top: 0,
+                left: 0,
+                right: 0,
+                child: CameraTopBar(
+                  isFlashOn: state.isFlashOn,
+                  onFlashToggle: notifier.toggleFlash,
+                ),
+              ),
+            ],
+          ),
+        ),
+        _SideControlColumn(
+          width: 160,
+          state: state,
+          notifier: notifier,
+          compact: false,
+          large: true,
+          showFlash: false,
+          modeDirection: Axis.vertical,
+        ),
+      ],
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Shared clusters
+// ---------------------------------------------------------------------------
+
+class _BottomControlCluster extends StatelessWidget {
+  final CaptureState state;
+  final CaptureNotifier notifier;
+  final bool large;
+
+  const _BottomControlCluster({
+    required this.state,
+    required this.notifier,
+    required this.large,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        ModeSelector(
+          activeMode: state.activeMode,
+          onModeSelected: notifier.setMode,
+          large: large,
+        ),
+        SizedBox(height: large ? AppSpacing.lg : AppSpacing.md),
+        ShutterControls(
+          large: large,
+          isCapturing: state.isCapturing,
+          onGalleryTap: () => _showGallerySnack(context),
+          onShutterTap: () => _capturePhoto(context, notifier),
+          onSwitchCameraTap: notifier.switchCamera,
+        ),
+      ],
+    );
+  }
+}
+
+/// Dedicated camera-control column — never mixed with navigation.
+class _SideControlColumn extends StatelessWidget {
+  final double width;
+  final CaptureState state;
+  final CaptureNotifier notifier;
+  final bool compact;
+  final bool large;
+  final bool showFlash;
+  final Axis modeDirection;
+
+  const _SideControlColumn({
+    required this.width,
+    required this.state,
+    required this.notifier,
+    required this.compact,
+    required this.showFlash,
+    required this.modeDirection,
+    this.large = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: width,
+      child: ColoredBox(
+        color: CaptureColors.surface,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.sm,
+            vertical: AppSpacing.sm,
+          ),
+          child: Column(
+            children: [
+              if (showFlash) ...[
+                FlashButton(
+                  isFlashOn: state.isFlashOn,
+                  onToggle: notifier.toggleFlash,
+                  size: compact ? 40 : 44,
+                ),
+                const SizedBox(height: AppSpacing.sm),
+              ],
+              Flexible(
+                flex: 2,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: ModeSelector(
+                    activeMode: state.activeMode,
+                    onModeSelected: notifier.setMode,
+                    direction: modeDirection,
+                    large: large,
+                  ),
+                ),
+              ),
+              Expanded(
+                flex: 3,
+                child: Center(
+                  child: ShutterControls(
+                    direction: Axis.vertical,
+                    compact: compact,
+                    large: large && !compact,
+                    isCapturing: state.isCapturing,
+                    onGalleryTap: () => _showGallerySnack(context),
+                    onShutterTap: () => _capturePhoto(context, notifier),
+                    onSwitchCameraTap: notifier.switchCamera,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
@@ -516,9 +375,9 @@ void _showGallerySnack(BuildContext context) {
 
 Future<void> _capturePhoto(
   BuildContext context,
-  CaptureNotifier captureNotifier,
+  CaptureNotifier notifier,
 ) async {
-  final path = await captureNotifier.takePicture();
+  final path = await notifier.takePicture();
   if (context.mounted) {
     ScaffoldMessenger.of(context)
         .showSnackBar(SnackBar(content: Text('Photo captured: $path')));
