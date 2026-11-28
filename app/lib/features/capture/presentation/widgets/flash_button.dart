@@ -16,22 +16,31 @@ class FlashButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bg = isFlashOn ? CaptureColors.flashOn : CaptureColors.flashOffBg;
+    final bg = isFlashOn
+        ? CaptureColors.flashOn
+        : CaptureColors.surfaceElevated;
     final fg = isFlashOn ? Colors.black87 : CaptureColors.onSurface;
 
-    return Material(
-      color: bg,
-      borderRadius: BorderRadius.circular(12),
-      child: InkWell(
-        onTap: onToggle,
-        borderRadius: BorderRadius.circular(12),
-        child: SizedBox(
-          width: size,
-          height: size,
-          child: Icon(
-            isFlashOn ? Icons.flash_on : Icons.flash_off,
-            color: fg,
-            size: size * 0.5,
+    return Semantics(
+      button: true,
+      label: isFlashOn ? 'Turn flash off' : 'Turn flash on',
+      child: Tooltip(
+        message: isFlashOn ? 'Flash on' : 'Flash off',
+        child: Material(
+          color: bg,
+          borderRadius: BorderRadius.circular(12),
+          child: InkWell(
+            onTap: onToggle,
+            borderRadius: BorderRadius.circular(12),
+            child: SizedBox(
+              width: size,
+              height: size,
+              child: Icon(
+                isFlashOn ? Icons.flash_on : Icons.flash_off,
+                color: fg,
+                size: size * 0.5,
+              ),
+            ),
           ),
         ),
       ),

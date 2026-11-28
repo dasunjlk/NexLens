@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/app_breakpoints.dart';
@@ -20,34 +21,62 @@ class CaptureScreen extends ConsumerWidget {
     final captureState = ref.watch(captureProvider);
     final captureNotifier = ref.read(captureProvider.notifier);
 
-    return Scaffold(
-      backgroundColor: CaptureColors.scaffold,
-      body: LayoutBuilder(
-        builder: (context, constraints) {
-          final size = Size(constraints.maxWidth, constraints.maxHeight);
-          final layout = resolveCaptureLayout(size);
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: const SystemUiOverlayStyle(
+        statusBarColor: CaptureColors.preview,
+        statusBarIconBrightness: Brightness.light,
+        systemNavigationBarColor: CaptureColors.surface,
+        systemNavigationBarDividerColor: CaptureColors.surface,
+        systemNavigationBarIconBrightness: Brightness.light,
+      ),
+      child: Scaffold(
+        backgroundColor: CaptureColors.preview,
+        body: LayoutBuilder(
+          builder: (context, constraints) {
+            final windowSize = MediaQuery.sizeOf(context);
+            final availableSize = Size(
+              constraints.maxWidth.isFinite
+                  ? constraints.maxWidth
+                  : windowSize.width,
+              constraints.maxHeight.isFinite
+                  ? constraints.maxHeight
+                  : windowSize.height,
+            );
 
-          return SafeArea(
-            child: switch (layout) {
-              CaptureLayoutKind.phonePortrait => _PhonePortraitLayout(
-                state: captureState,
-                notifier: captureNotifier,
-              ),
-              CaptureLayoutKind.phoneLandscape => _PhoneLandscapeLayout(
-                state: captureState,
-                notifier: captureNotifier,
-              ),
-              CaptureLayoutKind.tabletPortrait => _TabletPortraitLayout(
-                state: captureState,
-                notifier: captureNotifier,
-              ),
-              CaptureLayoutKind.tabletLandscape => _TabletLandscapeLayout(
-                state: captureState,
-                notifier: captureNotifier,
-              ),
-            },
-          );
-        },
+            return OrientationBuilder(
+              builder: (context, orientation) {
+                final layout = resolveCaptureLayout(
+                  availableSize,
+                  orientation: orientation,
+                );
+
+                return SafeArea(
+                  child: switch (layout) {
+                    CaptureLayoutKind.phonePortrait => _PhonePortraitLayout(
+                      state: captureState,
+                      notifier: captureNotifier,
+                    ),
+                    CaptureLayoutKind.phoneLandscape => _PhoneLandscapeLayout(
+                      state: captureState,
+                      notifier: captureNotifier,
+                      availableWidth: availableSize.width,
+                    ),
+                    CaptureLayoutKind.tabletPortrait => _TabletPortraitLayout(
+                      state: captureState,
+                      notifier: captureNotifier,
+                    ),
+                    CaptureLayoutKind.tabletLandscape => _TabletLandscapeLayout(
+                      state: captureState,
+                      notifier: captureNotifier,
+                      availableWidth: availableSize.width,
+                      availableHeight: availableSize.height,
+                    ),
+                  },
+                );
+              },
+            );
+          },
+        ),
       ),
     );
   }
@@ -92,7 +121,7 @@ class _PhonePortraitLayout extends StatelessWidget {
             ],
           ),
         ),
-        AppNavigation.bottom(selectedIndex: 0, onTabSelected: (_) {}),
+        CaptureBottomNav(selectedIndex: 0, onTabSelected: (_) {}),
       ],
     );
   }
@@ -106,11 +135,18 @@ class _PhonePortraitLayout extends StatelessWidget {
 class _PhoneLandscapeLayout extends StatelessWidget {
   final CaptureState state;
   final CaptureNotifier notifier;
+  final double availableWidth;
 
-  const _PhoneLandscapeLayout({required this.state, required this.notifier});
+  const _PhoneLandscapeLayout({
+    required this.state,
+    required this.notifier,
+    required this.availableWidth,
+  });
 
   @override
   Widget build(BuildContext context) {
+    final controlWidth = (availableWidth * 0.14).clamp(96.0, 116.0).toDouble();
+
     return Row(
       children: [
         AppNavigation.rail(
@@ -119,28 +155,20 @@ class _PhoneLandscapeLayout extends StatelessWidget {
           compact: true,
           railMinWidth: 56,
         ),
-        Expanded(
+        const Expanded(
           child: CameraPreviewStage(
             overlays: [
               Positioned(
-                top: AppSpacing.sm,
-                left: AppSpacing.md,
-                child: Text(
-                  'NexLens',
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: CaptureColors.onSurface,
-                    shadows: const [
-                      Shadow(color: Colors.black54, blurRadius: 8),
-                    ],
-                  ),
-                ),
+                top: 0,
+                left: 0,
+                right: 0,
+                child: CameraTopBar(showFlash: false),
               ),
             ],
           ),
         ),
         _SideControlColumn(
-          width: 112,
+          width: controlWidth,
           state: state,
           notifier: notifier,
           compact: true,
@@ -214,17 +242,29 @@ class _TabletPortraitLayout extends StatelessWidget {
 class _TabletLandscapeLayout extends StatelessWidget {
   final CaptureState state;
   final CaptureNotifier notifier;
+  final double availableWidth;
+  final double availableHeight;
 
-  const _TabletLandscapeLayout({required this.state, required this.notifier});
+  const _TabletLandscapeLayout({
+    required this.state,
+    required this.notifier,
+    required this.availableWidth,
+    required this.availableHeight,
+  });
 
   @override
   Widget build(BuildContext context) {
+    final controlWidth = ((availableWidth - 80) * 0.18)
+        .clamp(140.0, 180.0)
+        .toDouble();
+
     return Row(
       children: [
         AppNavigation.rail(
           selectedIndex: 0,
           onTabSelected: (_) {},
           railMinWidth: 80,
+          compact: availableHeight < 360,
         ),
         Expanded(
           child: CameraPreviewStage(
@@ -242,7 +282,7 @@ class _TabletLandscapeLayout extends StatelessWidget {
           ),
         ),
         _SideControlColumn(
-          width: 160,
+          width: controlWidth,
           state: state,
           notifier: notifier,
           compact: false,
@@ -334,8 +374,8 @@ class _SideControlColumn extends StatelessWidget {
                 ),
                 const SizedBox(height: AppSpacing.sm),
               ],
-              Flexible(
-                flex: 2,
+              Expanded(
+                flex: 4,
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
                   child: ModeSelector(
@@ -343,21 +383,21 @@ class _SideControlColumn extends StatelessWidget {
                     onModeSelected: notifier.setMode,
                     direction: modeDirection,
                     large: large,
+                    compact: compact,
                   ),
                 ),
               ),
+              const SizedBox(height: AppSpacing.sm),
               Expanded(
-                flex: 3,
-                child: Center(
-                  child: ShutterControls(
-                    direction: Axis.vertical,
-                    compact: compact,
-                    large: large && !compact,
-                    isCapturing: state.isCapturing,
-                    onGalleryTap: () => _showGallerySnack(context),
-                    onShutterTap: () => _capturePhoto(context, notifier),
-                    onSwitchCameraTap: notifier.switchCamera,
-                  ),
+                flex: 6,
+                child: ShutterControls(
+                  direction: Axis.vertical,
+                  compact: compact,
+                  large: large && !compact,
+                  isCapturing: state.isCapturing,
+                  onGalleryTap: () => _showGallerySnack(context),
+                  onShutterTap: () => _capturePhoto(context, notifier),
+                  onSwitchCameraTap: notifier.switchCamera,
                 ),
               ),
             ],

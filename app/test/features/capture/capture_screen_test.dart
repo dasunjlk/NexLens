@@ -26,6 +26,9 @@ void main() {
     ('tablet landscape expanded', const Size(960, 600)),
     ('tablet portrait', const Size(820, 1180)),
     ('tablet landscape wide', const Size(1180, 820)),
+    ('short split-screen phone', const Size(320, 240)),
+    ('short split-screen medium', const Size(600, 320)),
+    ('short split-screen expanded', const Size(840, 300)),
   ];
 
   for (final entry in acceptanceSizes) {

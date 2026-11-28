@@ -10,6 +10,7 @@ class ModeSelector extends StatelessWidget {
   final ValueChanged<CaptureMode> onModeSelected;
   final Axis direction;
   final bool large;
+  final bool compact;
 
   const ModeSelector({
     super.key,
@@ -17,6 +18,7 @@ class ModeSelector extends StatelessWidget {
     required this.onModeSelected,
     this.direction = Axis.horizontal,
     this.large = false,
+    this.compact = false,
   });
 
   @override
@@ -25,8 +27,8 @@ class ModeSelector extends StatelessWidget {
       final selected = mode == activeMode;
       return Padding(
         padding: EdgeInsets.symmetric(
-          horizontal: direction == Axis.horizontal ? 2 : 0,
-          vertical: direction == Axis.vertical ? 2 : 0,
+          horizontal: direction == Axis.horizontal ? (compact ? 1 : 2) : 0,
+          vertical: direction == Axis.vertical ? (compact ? 1 : 2) : 0,
         ),
         child: Material(
           color: selected ? CaptureColors.pillSelected : Colors.transparent,
@@ -36,14 +38,26 @@ class ModeSelector extends StatelessWidget {
             borderRadius: BorderRadius.circular(AppRadii.medium),
             child: Padding(
               padding: EdgeInsets.symmetric(
-                horizontal: large ? AppSpacing.md : AppSpacing.sm + 4,
-                vertical: large ? AppSpacing.sm + 2 : AppSpacing.sm,
+                horizontal: large
+                    ? AppSpacing.md
+                    : compact
+                    ? AppSpacing.sm
+                    : AppSpacing.sm + 4,
+                vertical: large
+                    ? AppSpacing.sm + 2
+                    : compact
+                    ? AppSpacing.xs
+                    : AppSpacing.sm,
               ),
               child: Text(
                 mode.label,
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontSize: large ? 13 : 12,
+                  fontSize: large
+                      ? 13
+                      : compact
+                      ? 11
+                      : 12,
                   fontWeight: FontWeight.w700,
                   color: selected
                       ? CaptureColors.pillSelectedLabel

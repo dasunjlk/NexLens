@@ -4,7 +4,7 @@ import '../theme/app_breakpoints.dart';
 
 /// Picks a compact or expanded child from available width via [LayoutBuilder].
 ///
-/// Uses Material 3 width classes: compact (≤599) vs medium/expanded (>599).
+/// Uses Material 3 width classes: compact (<600) vs medium/expanded (≥600).
 /// When [tablet] is null on a non-compact viewport, the [mobile] child is
 /// centered and capped at [maxTabletWidth].
 class ResponsiveLayout extends StatelessWidget {

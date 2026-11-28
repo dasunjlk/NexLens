@@ -23,9 +23,15 @@ void main() {
 
   test('AppBreakpoints width classes follow Material 3 bands', () {
     expect(AppBreakpoints.widthClassOf(599), WindowWidthClass.compact);
+    expect(AppBreakpoints.widthClassOf(599.5), WindowWidthClass.compact);
     expect(AppBreakpoints.widthClassOf(600), WindowWidthClass.medium);
     expect(AppBreakpoints.widthClassOf(839), WindowWidthClass.medium);
+    expect(AppBreakpoints.widthClassOf(839.5), WindowWidthClass.medium);
     expect(AppBreakpoints.widthClassOf(840), WindowWidthClass.expanded);
+    expect(AppBreakpoints.isCompactWidth(599.5), isTrue);
+    expect(AppBreakpoints.isCompactWidth(600), isFalse);
+    expect(AppBreakpoints.isExpandedWidth(839.5), isFalse);
+    expect(AppBreakpoints.isExpandedWidth(840), isTrue);
   });
 
   test('resolveCaptureLayout maps acceptance viewports', () {

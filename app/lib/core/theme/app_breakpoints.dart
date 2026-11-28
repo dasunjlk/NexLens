@@ -9,13 +9,13 @@ import 'package:flutter/material.dart';
 ///
 /// Orientation is used only to arrange chrome, not to invent device types.
 abstract class AppBreakpoints {
-  static const double compactMax = 599.0;
-  static const double mediumMax = 839.0;
+  static const double compactMax = 600.0;
+  static const double mediumMax = 840.0;
   static const double contentMaxWidth = 840.0;
 
   static WindowWidthClass widthClassOf(double width) {
-    if (width <= compactMax) return WindowWidthClass.compact;
-    if (width <= mediumMax) return WindowWidthClass.medium;
+    if (width < compactMax) return WindowWidthClass.compact;
+    if (width < mediumMax) return WindowWidthClass.medium;
     return WindowWidthClass.expanded;
   }
 
@@ -36,9 +36,9 @@ abstract class AppBreakpoints {
 
   static bool isTablet(BuildContext context) => !isCompact(context);
 
-  static bool isCompactWidth(double width) => width <= compactMax;
+  static bool isCompactWidth(double width) => width < compactMax;
 
-  static bool isExpandedWidth(double width) => width > mediumMax;
+  static bool isExpandedWidth(double width) => width >= mediumMax;
 
   static bool isLandscape(BuildContext context) =>
       MediaQuery.orientationOf(context) == Orientation.landscape;
@@ -54,9 +54,11 @@ enum CaptureLayoutKind {
   tabletLandscape,
 }
 
-CaptureLayoutKind resolveCaptureLayout(Size size) {
+CaptureLayoutKind resolveCaptureLayout(Size size, {Orientation? orientation}) {
   final widthClass = AppBreakpoints.widthClassOf(size.width);
-  final isLandscape = size.width > size.height;
+  final isLandscape = orientation == null
+      ? size.width > size.height
+      : orientation == Orientation.landscape;
 
   if (!isLandscape) {
     return widthClass == WindowWidthClass.compact

@@ -13,5 +13,4 @@ abstract class CaptureColors {
   static const Color pillSelectedLabel = Color(0xFF1C1B1F);
   static const Color accent = Color(0xFFD0BCFF);
   static const Color flashOn = Color(0xFFFFC107);
-  static const Color flashOffBg = Color(0x66FFFFFF);
 }
