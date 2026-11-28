@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../capture/presentation/capture_screen.dart';
 
@@ -21,7 +20,7 @@ class _SplashScreenState extends State<SplashScreen>
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(seconds: 2),
+      duration: const Duration(milliseconds: 2500),
     );
 
     _animation = Tween<double>(
@@ -29,15 +28,23 @@ class _SplashScreenState extends State<SplashScreen>
       end: 1.0,
     ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
 
-    _controller.forward();
-
     _controller.addStatusListener((status) {
       if (status == AnimationStatus.completed && mounted) {
         Navigator.of(context).pushReplacement(
-          MaterialPageRoute(builder: (_) => const CaptureScreen()),
+          PageRouteBuilder(
+            pageBuilder: (context, animation, secondaryAnimation) =>
+                const CaptureScreen(),
+            transitionsBuilder:
+                (context, animation, secondaryAnimation, child) {
+                  return FadeTransition(opacity: animation, child: child);
+                },
+            transitionDuration: const Duration(milliseconds: 500),
+          ),
         );
       }
     });
+
+    _controller.forward();
   }
 
   @override
@@ -56,22 +63,23 @@ class _SplashScreenState extends State<SplashScreen>
           children: [
             Text(
               'NexLens',
-              style: Theme.of(context).textTheme.displayLarge?.copyWith(
-                fontWeight: FontWeight.bold,
-                color: AppColors.primary,
-              ),
+              style: Theme.of(context).textTheme.displayLarge
+                  ?.copyWith(fontWeight: FontWeight.bold, color: Colors.black),
             ),
             const SizedBox(height: AppSpacing.xl * 2),
             SizedBox(
-              width: 200,
+              width: 220,
               child: AnimatedBuilder(
                 animation: _animation,
                 builder: (context, child) {
-                  return LinearProgressIndicator(
-                    value: _animation.value,
-                    color: const Color(0xFF16A34A),
-                    backgroundColor: const Color(0xFFE2E8F0),
-                    minHeight: 6,
+                  return ClipRRect(
+                    borderRadius: BorderRadius.circular(3),
+                    child: LinearProgressIndicator(
+                      value: _animation.value,
+                      color: const Color(0xFF16A34A),
+                      backgroundColor: const Color(0xFFE2E8F0),
+                      minHeight: 6,
+                    ),
                   );
                 },
               ),

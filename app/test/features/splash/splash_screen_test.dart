@@ -14,7 +14,7 @@ void main() {
       expect(find.text('NexLens'), findsOneWidget);
       expect(find.byType(LinearProgressIndicator), findsOneWidget);
 
-      await tester.pump(const Duration(seconds: 2));
+      await tester.pump(const Duration(milliseconds: 2500));
       await tester.pumpAndSettle();
     },
   );

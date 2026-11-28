@@ -7,7 +7,7 @@ void main() {
     await tester.pumpWidget(const ProviderScope(child: NexLensApp()));
     expect(find.text('NexLens'), findsOneWidget);
 
-    await tester.pump(const Duration(seconds: 2));
+    await tester.pump(const Duration(milliseconds: 2500));
     await tester.pumpAndSettle();
   });
 }
