@@ -1,16 +1,32 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
+/// Corner-bracket framing guide sized from available space.
 class ViewfinderOverlay extends StatelessWidget {
-  const ViewfinderOverlay({super.key});
+  /// Vertical alignment of the brackets within the preview (-1 top … 1 bottom).
+  /// Use a slight negative value when controls sit along the bottom edge.
+  final double alignmentY;
+
+  const ViewfinderOverlay({super.key, this.alignmentY = 0});
 
   @override
   Widget build(BuildContext context) {
     return IgnorePointer(
-      child: Center(
-        child: CustomPaint(
-          size: const Size(260, 260),
-          painter: CornerBracketPainter(),
-        ),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final side =
+              (math.min(constraints.maxWidth, constraints.maxHeight) * 0.55)
+                  .clamp(140.0, 320.0);
+
+          return Align(
+            alignment: Alignment(0, alignmentY),
+            child: CustomPaint(
+              size: Size(side, side),
+              painter: CornerBracketPainter(),
+            ),
+          );
+        },
       ),
     );
   }
@@ -25,49 +41,34 @@ class CornerBracketPainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round;
 
-    const cornerLength = 40.0;
-    const radius = 16.0;
+    final cornerLength = (size.shortestSide * 0.15).clamp(24.0, 40.0);
+    final radius = (size.shortestSide * 0.06).clamp(10.0, 16.0);
 
-    final pathTL = Path()
+    final cornerPath = Path()
       ..moveTo(0, cornerLength)
       ..lineTo(0, radius)
-      ..arcToPoint(
-        const Offset(radius, 0),
-        radius: const Radius.circular(radius),
-      )
+      ..arcToPoint(Offset(radius, 0), radius: Radius.circular(radius))
       ..lineTo(cornerLength, 0);
 
-    final pathTR = Path()
-      ..moveTo(size.width - cornerLength, 0)
-      ..lineTo(size.width - radius, 0)
-      ..arcToPoint(
-        Offset(size.width, radius),
-        radius: const Radius.circular(radius),
-      )
-      ..lineTo(size.width, cornerLength);
+    canvas.drawPath(cornerPath, paint);
 
-    final pathBL = Path()
-      ..moveTo(0, size.height - cornerLength)
-      ..lineTo(0, size.height - radius)
-      ..arcToPoint(
-        Offset(radius, size.height),
-        radius: const Radius.circular(radius),
-      )
-      ..lineTo(cornerLength, size.height);
+    canvas.save();
+    canvas.translate(size.width, 0);
+    canvas.scale(-1, 1);
+    canvas.drawPath(cornerPath, paint);
+    canvas.restore();
 
-    final pathBR = Path()
-      ..moveTo(size.width - cornerLength, size.height)
-      ..lineTo(size.width - radius, size.height)
-      ..arcToPoint(
-        Offset(size.width, size.height - radius),
-        radius: const Radius.circular(radius),
-      )
-      ..lineTo(size.width, size.height - cornerLength);
+    canvas.save();
+    canvas.translate(0, size.height);
+    canvas.scale(1, -1);
+    canvas.drawPath(cornerPath, paint);
+    canvas.restore();
 
-    canvas.drawPath(pathTL, paint);
-    canvas.drawPath(pathTR, paint);
-    canvas.drawPath(pathBL, paint);
-    canvas.drawPath(pathBR, paint);
+    canvas.save();
+    canvas.translate(size.width, size.height);
+    canvas.scale(-1, -1);
+    canvas.drawPath(cornerPath, paint);
+    canvas.restore();
   }
 
   @override

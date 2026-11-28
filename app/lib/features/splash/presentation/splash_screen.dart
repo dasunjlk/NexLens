@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_spacing.dart';
@@ -57,34 +59,60 @@ class _SplashScreenState extends State<SplashScreen>
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(
-              'NexLens',
-              style: Theme.of(context).textTheme.displayLarge
-                  ?.copyWith(fontWeight: FontWeight.bold, color: Colors.black),
-            ),
-            const SizedBox(height: AppSpacing.xl * 2),
-            SizedBox(
-              width: 220,
-              child: AnimatedBuilder(
-                animation: _animation,
-                builder: (context, child) {
-                  return ClipRRect(
-                    borderRadius: BorderRadius.circular(3),
-                    child: LinearProgressIndicator(
-                      value: _animation.value,
-                      color: const Color(0xFF16A34A),
-                      backgroundColor: const Color(0xFFE2E8F0),
-                      minHeight: 6,
+      body: SafeArea(
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final shortest = math.min(
+              constraints.maxWidth,
+              constraints.maxHeight,
+            );
+            final progressWidth = (shortest * 0.55).clamp(160.0, 280.0);
+            final gap = (constraints.maxHeight * 0.12).clamp(
+              AppSpacing.xl.toDouble(),
+              AppSpacing.xl * 6,
+            );
+            final titleSize = (shortest * 0.09).clamp(28.0, 40.0);
+
+            return Center(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: math.min(constraints.maxWidth, 480),
+                ),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      'NexLens',
+                      textAlign: TextAlign.center,
+                      style: Theme.of(context).textTheme.displayLarge?.copyWith(
+                        fontWeight: FontWeight.bold,
+                        color: Colors.black,
+                        fontSize: titleSize,
+                      ),
                     ),
-                  );
-                },
+                    SizedBox(height: gap),
+                    SizedBox(
+                      width: progressWidth,
+                      child: AnimatedBuilder(
+                        animation: _animation,
+                        builder: (context, child) {
+                          return ClipRRect(
+                            borderRadius: BorderRadius.circular(3),
+                            child: LinearProgressIndicator(
+                              value: _animation.value,
+                              color: const Color(0xFF000000),
+                              backgroundColor: const Color(0xFFE2E8F0),
+                              minHeight: 6,
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
-          ],
+            );
+          },
         ),
       ),
     );

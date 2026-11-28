@@ -58,4 +58,26 @@ void main() {
       ),
     );
   });
+
+  testWidgets(
+    'AppBreakpoints keeps phone form factor in landscape widths over 600',
+    (tester) async {
+      tester.view.physicalSize = const Size(800, 400);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Builder(
+            builder: (context) {
+              expect(AppBreakpoints.isPhone(context), isTrue);
+              expect(AppBreakpoints.isLandscape(context), isTrue);
+              expect(AppBreakpoints.isTablet(context), isFalse);
+              return const SizedBox.shrink();
+            },
+          ),
+        ),
+      );
+    },
+  );
 }

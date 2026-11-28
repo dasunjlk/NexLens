@@ -21,33 +21,36 @@ class CaptureModePills extends StatelessWidget {
         color: Colors.black45,
         borderRadius: BorderRadius.circular(AppRadii.large),
       ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: CaptureMode.values.map((mode) {
-          final isSelected = mode == activeMode;
-          return GestureDetector(
-            onTap: () => onModeSelected(mode),
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 200),
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.md,
-                vertical: AppSpacing.sm,
-              ),
-              decoration: BoxDecoration(
-                color: isSelected ? Colors.white : Colors.transparent,
-                borderRadius: BorderRadius.circular(AppRadii.medium),
-              ),
-              child: Text(
-                mode.label,
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.bold,
-                  color: isSelected ? Colors.black87 : Colors.white70,
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: CaptureMode.values.map((mode) {
+            final isSelected = mode == activeMode;
+            return GestureDetector(
+              onTap: () => onModeSelected(mode),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 200),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.md,
+                  vertical: AppSpacing.sm,
+                ),
+                decoration: BoxDecoration(
+                  color: isSelected ? Colors.white : Colors.transparent,
+                  borderRadius: BorderRadius.circular(AppRadii.medium),
+                ),
+                child: Text(
+                  mode.label,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                    color: isSelected ? Colors.black87 : Colors.white70,
+                  ),
                 ),
               ),
-            ),
-          );
-        }).toList(),
+            );
+          }).toList(),
+        ),
       ),
     );
   }
