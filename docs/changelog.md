@@ -140,3 +140,11 @@ also delivered with the APK [SRS §2.6 Release notes].
 - Design system and Flutter theme (T018): implemented Material 3 ThemeData (light and dark mode) with domain color tokens, typography scale, spacing tokens, responsive breakpoints for Phone (<600dp) and Tablet (>=600dp) viewports, core reusable widgets (`AppButton`, `AppCard`, `DomainChip`, `AppTextField`, `LoadingIndicator`, `ResponsiveLayout`), and comprehensive widget tests.
 - Camera capture screen (T019): implemented camera capture screen rough UI with corner bracket framing box, mode selector pills (`Single`, `Multi`, `Video`, `Scan`), gallery button, shutter ring, switch camera control, and widget tests.
 - Responsive UI foundation: extended `AppBreakpoints` / `ResponsiveLayout` for width-first compact vs expanded layouts; adapted Splash and Capture for phone/tablet × portrait/landscape; documented conventions in `docs/screens/responsive-ui.md`.
+
+## [Unreleased] — SP01 (T011, branch `Task/T011-barcode-decode`)
+
+### Added
+- Google ML Kit barcode scanning integration for on-device barcode decoding.
+- Barcode decoder wrapper converting ML Kit barcode results into application-level `BarcodeResult`.
+- Checksum validation support for EAN-13, UPC-A, ISBN-13, and ISBN-10 barcodes.
+- Unit tests covering barcode checksum validation logic.
