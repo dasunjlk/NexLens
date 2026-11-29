@@ -53,7 +53,7 @@ it shows its embedded snapshot).
 | T011 | SP01 | Barcode decoding and checksum validation | Review | Pawani | 3 | T006 | `Task/T011-barcode-decode` | Product data |
 | T012 | SP01 | Open Food Facts and Open Library clients with fixtures | Blocked | Pawani | 3 | T003 | `Task/T012-product-clients` | Product data |
 | T013 | SP01 | Encrypted local database schema | Blocked | Pawani | 3 | T006 | `Task/T013-local-db` | Mobile local data |
-| T014 | SP01 | Pipeline interface and registry | Blocked | Varminsiva | 2 | T005, T007 (SS) | `Task/T014-pipeline-interface` | API contracts |
+| T014 | SP01 | Pipeline interface and registry | Review | Varminsiva | 2 | T005, T007 (SS) | `Task/T014-pipeline-interface` | API contracts |
 | T015 | SP01 | Supabase setup (auth, tables, RLS, storage) | Blocked | Varminsiva | 2 | T004 | `Task/T015-supabase-setup` | Backend database |
 | T016 | SP01 | API proxy skeleton and Gemini client | Blocked | Varminsiva | 3 | T004, T014 | `Task/T016-api-proxy` | Backend API |
 | T017 | SP01 | On-device OCR baseline for the text lane | Blocked | Varminsiva | 2 | T014, T016 | `Task/T017-text-ocr` | Text pipeline |
