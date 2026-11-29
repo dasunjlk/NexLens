@@ -1,10 +1,6 @@
 import 'contracts.dart';
 
-enum PipelineHealth {
-  healthy,
-  degraded,
-  unavailable,
-}
+enum PipelineHealth { healthy, degraded, unavailable }
 
 class PipelineMetadata {
   PipelineMetadata({

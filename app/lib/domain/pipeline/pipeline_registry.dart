@@ -35,7 +35,9 @@ class PipelineRegistry {
       throw StateError('Unknown pipeline: $pipelineId');
     }
     if (matches.length > 1) {
-      throw StateError('Pipeline name is ambiguous across domains: $pipelineId');
+      throw StateError(
+        'Pipeline name is ambiguous across domains: $pipelineId',
+      );
     }
     return matches.single;
   }
@@ -74,9 +76,10 @@ class PipelineRegistry {
       throw StateError('Pipeline $name is unavailable$detail');
     }
     final result = await pipeline.recognize(input);
-    if (result.domain != null && result.domain != domain) {
+    final resultDomain = result.domain;
+    if (resultDomain != null && resultDomain != domain) {
       throw StateError(
-        'Pipeline $name returned ${result.domain!.wireValue} '
+        'Pipeline $name returned ${resultDomain.wireValue} '
         'for requested domain ${domain.wireValue}',
       );
     }

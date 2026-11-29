@@ -24,7 +24,9 @@ class ImageCrop {
     required this.reference,
     this.label,
     List<double>? boundingBox,
-  }) : boundingBox = boundingBox == null ? null : List.unmodifiable(boundingBox) {
+  }) : boundingBox = boundingBox == null
+           ? null
+           : List.unmodifiable(boundingBox) {
     if (reference.trim().isEmpty) {
       throw ArgumentError.value(reference, 'reference', 'Must not be empty');
     }
@@ -57,9 +59,13 @@ class ContextEnvelope {
     Map<String, Object?> metadata = const {},
   })  : crops = List.unmodifiable(crops),
         metadata = Map.unmodifiable(metadata) {
-    if (qualityScore != null &&
-        (!qualityScore!.isFinite || qualityScore! < 0 || qualityScore! > 1)) {
-      throw ArgumentError.value(qualityScore, 'qualityScore', 'Must be in [0, 1]');
+    final score = qualityScore;
+    if (score != null && (!score.isFinite || score < 0 || score > 1)) {
+      throw ArgumentError.value(
+        score,
+        'qualityScore',
+        'Must be in [0, 1]',
+      );
     }
   }
 
@@ -79,15 +85,27 @@ class ContextEnvelope {
         'metadata': metadata,
       };
 
-  factory ContextEnvelope.fromJson(Map<String, Object?> json) => ContextEnvelope(
-        sceneImageReference:
-            _optionalString(json['scene_image_reference'], 'scene_image_reference'),
+  factory ContextEnvelope.fromJson(Map<String, Object?> json) =>
+      ContextEnvelope(
+        sceneImageReference: _optionalString(
+          json['scene_image_reference'],
+          'scene_image_reference',
+        ),
         crops: _objectList(json['crops'], 'crops')
             .map(ImageCrop.fromJson)
             .toList(),
-        textContext: _optionalString(json['text_context'], 'text_context'),
-        audioContext: _optionalString(json['audio_context'], 'audio_context'),
-        qualityScore: _optionalNumber(json['quality_score'], 'quality_score'),
+        textContext: _optionalString(
+          json['text_context'],
+          'text_context',
+        ),
+        audioContext: _optionalString(
+          json['audio_context'],
+          'audio_context',
+        ),
+        qualityScore: _optionalNumber(
+          json['quality_score'],
+          'quality_score',
+        ),
         metadata: json['metadata'] == null
             ? const {}
             : _objectMap(json['metadata'], 'metadata'),
@@ -101,12 +119,14 @@ class PipelineInput {
     ContextEnvelope? context,
   })  : crops = List.unmodifiable(crops),
         context = context ?? ContextEnvelope() {
+    final sceneImageReference = this.context.sceneImageReference;
     if ((imageReference == null || imageReference.trim().isEmpty) &&
         this.crops.isEmpty &&
-        (this.context.sceneImageReference == null ||
-            this.context.sceneImageReference!.trim().isEmpty) &&
+        (sceneImageReference == null || sceneImageReference.trim().isEmpty) &&
         this.context.crops.isEmpty) {
-      throw ArgumentError('Pipeline input must include an image or at least one crop');
+      throw ArgumentError(
+        'Pipeline input must include an image or at least one crop',
+      );
     }
   }
 
@@ -121,7 +141,10 @@ class PipelineInput {
       };
 
   factory PipelineInput.fromJson(Map<String, Object?> json) => PipelineInput(
-        imageReference: _optionalString(json['image_reference'], 'image_reference'),
+        imageReference: _optionalString(
+          json['image_reference'],
+          'image_reference',
+        ),
         crops: _objectList(json['crops'], 'crops')
             .map(ImageCrop.fromJson)
             .toList(),
@@ -159,10 +182,22 @@ class SourceAttribution {
 
   factory SourceAttribution.fromJson(Map<String, Object?> json) =>
       SourceAttribution(
-        sourceName: _requiredString(json['source_name'], 'source_name'),
-        sourceType: _requiredString(json['source_type'], 'source_type'),
-        reference: _optionalString(json['reference'], 'reference'),
-        licence: _optionalString(json['licence'], 'licence'),
+        sourceName: _requiredString(
+          json['source_name'],
+          'source_name',
+        ),
+        sourceType: _requiredString(
+          json['source_type'],
+          'source_type',
+        ),
+        reference: _optionalString(
+          json['reference'],
+          'reference',
+        ),
+        licence: _optionalString(
+          json['licence'],
+          'licence',
+        ),
       );
 }
 
@@ -189,9 +224,16 @@ class UnifiedResult {
     if (!confidence.isFinite || confidence < 0 || confidence > 1) {
       throw ArgumentError.value(confidence, 'confidence', 'Must be in [0, 1]');
     }
-    if (uncertainty != null &&
-        (!uncertainty!.isFinite || uncertainty! < 0 || uncertainty! > 1)) {
-      throw ArgumentError.value(uncertainty, 'uncertainty', 'Must be in [0, 1]');
+    final uncertaintyValue = uncertainty;
+    if (uncertaintyValue != null &&
+        (!uncertaintyValue.isFinite ||
+            uncertaintyValue < 0 ||
+            uncertaintyValue > 1)) {
+      throw ArgumentError.value(
+        uncertaintyValue,
+        'uncertainty',
+        'Must be in [0, 1]',
+      );
     }
     if (unresolved) {
       if (domain != null) {
@@ -263,7 +305,9 @@ class UnifiedResult {
 }
 
 List<Map<String, Object?>> _immutableMaps(List<Map<String, Object?>> values) =>
-    List.unmodifiable(values.map((value) => Map<String, Object?>.unmodifiable(value)));
+    List.unmodifiable(
+      values.map((value) => Map<String, Object?>.unmodifiable(value)),
+    );
 
 Map<String, Object?> _objectMap(Object? value, String field) {
   if (value is! Map) {
@@ -318,8 +362,9 @@ String _requiredString(Object? value, String field) {
   return value;
 }
 
-String? _optionalString(Object? value, String field) =>
-    value == null ? null : _requiredString(value, field);
+String? _optionalString(Object? value, String field) => value == null
+    ? null
+    : _requiredString(value, field);
 
 double _requiredNumber(Object? value, String field) {
   if (value is! num) {
@@ -328,5 +373,6 @@ double _requiredNumber(Object? value, String field) {
   return value.toDouble();
 }
 
-double? _optionalNumber(Object? value, String field) =>
-    value == null ? null : _requiredNumber(value, field);
+double? _optionalNumber(Object? value, String field) => value == null
+    ? null
+    : _requiredNumber(value, field);
