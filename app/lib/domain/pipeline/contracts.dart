@@ -1,4 +1,4 @@
-﻿enum RecognitionDomain {
+enum RecognitionDomain {
   text('text'),
   packagedProduct('packaged_product'),
   preparedFood('prepared_food'),
