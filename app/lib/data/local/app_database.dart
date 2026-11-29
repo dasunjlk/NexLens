@@ -1,4 +1,6 @@
+import 'dart:convert';
 import 'dart:io';
+import 'dart:math';
 
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
@@ -9,6 +11,12 @@ import 'package:path_provider/path_provider.dart';
 import 'tables.dart';
 
 part 'app_database.g.dart';
+
+String _generateSecure256BitKey() {
+  final random = Random.secure();
+  final values = List<int>.generate(32, (i) => random.nextInt(256));
+  return base64Url.encode(values);
+}
 
 @DriftDatabase(
   tables: [
@@ -30,17 +38,18 @@ class AppDatabase extends _$AppDatabase {
   static Future<AppDatabase> create({
     FlutterSecureStorage storage = const FlutterSecureStorage(),
     String dbName = 'nexlens_encrypted.sqlite',
+    Directory? dbFolder,
   }) async {
-    // 1. Retrieve or generate master AES-256 key from Android KeyStore
+    // 1. Retrieve or generate cryptographically secure 256-bit key from Android KeyStore
     String? encryptionKey = await storage.read(key: 'db_encryption_key');
     if (encryptionKey == null) {
-      encryptionKey = DateTime.now().microsecondsSinceEpoch.toString();
+      encryptionKey = _generateSecure256BitKey();
       await storage.write(key: 'db_encryption_key', value: encryptionKey);
     }
 
-    // 2. Open encrypted SQLite file with SQLCipher
-    final dbFolder = await getApplicationDocumentsDirectory();
-    final file = File(p.join(dbFolder.path, dbName));
+    // 2. Open encrypted SQLite database with SQLCipher (256-bit AES)
+    final folder = dbFolder ?? await getApplicationDocumentsDirectory();
+    final file = File(p.join(folder.path, dbName));
 
     final executor = NativeDatabase.createInBackground(
       file,
