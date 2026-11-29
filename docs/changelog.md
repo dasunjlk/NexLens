@@ -149,3 +149,10 @@ also delivered with the APK [SRS §2.6 Release notes].
 - Barcode decoder wrapper converting ML Kit barcode results into application-level `BarcodeResult`.
 - Checksum validation support for EAN-13, UPC-A, ISBN-13, and ISBN-10 barcodes.
 - Unit tests covering barcode checksum validation logic.
+
+## [Unreleased] — SP01 (T014, branch `Task/T014-pipeline-interface`)
+
+### Added
+- Finalized v1 pipeline contracts (`PipelineInput`, `ContextEnvelope`, `UnifiedResult`, `SourceAttribution`) and domain/name `PipelineRegistry` with capability and health metadata in `backend/app/schemas/contracts.py` and `backend/app/services/pipeline.py` [SRS IR-39].
+- Matching Dart client-side pipeline contracts, `Pipeline` interface, and `PipelineRegistry` in `app/lib/domain/pipeline/`.
+- Parity and registry unit test suites in `backend/tests/test_pipeline_registry.py` and `app/test/domain/pipeline/pipeline_registry_test.dart`, plus study note in `docs/learning/T014_Study_Note.md`.
