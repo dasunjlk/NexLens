@@ -105,7 +105,7 @@ class PipelineInput {
   }) : crops = List.unmodifiable(crops),
        context = context ?? ContextEnvelope() {
     final sceneImageReference = this.context.sceneImageReference;
-    if ((imageReference == null || imageReference.trim().isEmpty) &&
+    if ((imageReference?.trim().isEmpty ?? true) &&
         this.crops.isEmpty &&
         (sceneImageReference == null || sceneImageReference.trim().isEmpty) &&
         this.context.crops.isEmpty) {
