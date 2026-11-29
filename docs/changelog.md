@@ -155,3 +155,13 @@ also delivered with the APK [SRS §2.6 Release notes].
 - Finalized v1 pipeline contracts (`PipelineInput`, `ContextEnvelope`, `UnifiedResult`, `SourceAttribution`) and domain/name `PipelineRegistry` with capability and health metadata in `backend/app/schemas/contracts.py` and `backend/app/services/pipeline.py` [SRS IR-39].
 - Matching Dart client-side pipeline contracts, `Pipeline` interface, and `PipelineRegistry` in `app/lib/domain/pipeline/`.
 - Parity and registry unit test suites in `backend/tests/test_pipeline_registry.py` and `app/test/domain/pipeline/pipeline_registry_test.dart`, plus study note in `docs/learning/T014_Study_Note.md`.
+
+## [Unreleased] — SP01 (T016, branch `Task/T016-api-proxy`)
+
+### Added
+- Environment-backed `ProxySettings`, strict proxy request/response contracts, authenticated
+  health and Gemini endpoints, per-user sliding-window rate limiting, and a stateless async
+  Gemini client with bounded transient retries and response-schema validation [HLD §6.4, §7.3,
+  §7.6; SRS IR-34, IR-47].
+- Offline unit and endpoint tests for settings, Supabase bearer verification, rate limiting,
+  Gemini request/response handling, retries, and error responses.
