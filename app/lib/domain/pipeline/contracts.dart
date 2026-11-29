@@ -176,12 +176,12 @@ class UnifiedResult {
     required this.confidence,
     this.dataSource,
     this.tierUsed,
-    List> candidates = const [],
-    List> overlays = const [],
+    List<Map<String, Object?>> candidates = const [],
+    List<Map<String, Object?>> overlays = const [],
     this.unresolved = false,
     this.uncertainty,
     List<String> warnings = const [],
-    List> actions = const [],
+    List<Map<String, Object?>> actions = const [],
   }) : payload = Map.unmodifiable(payload),
        candidates = _immutableMaps(candidates),
        overlays = _immutableMaps(overlays),
@@ -222,12 +222,12 @@ class UnifiedResult {
   final double confidence;
   final SourceAttribution? dataSource;
   final String? tierUsed;
-  final List> candidates;
-  final List> overlays;
+  final List<Map<String, Object?>> candidates;
+  final List<Map<String, Object?>> overlays;
   final bool unresolved;
   final double? uncertainty;
   final List<String> warnings;
-  final List> actions;
+  final List<Map<String, Object?>> actions;
 
   Map<String, Object?> toJson() => {
     'domain': domain?.wireValue,
@@ -270,7 +270,7 @@ class UnifiedResult {
   }
 }
 
-List> _immutableMaps(List> values) =>
+List<Map<String, Object?>> _immutableMaps(List<Map<String, Object?>> values) =>
     List.unmodifiable(
       values.map((value) => Map<String, Object?>.unmodifiable(value)),
     );
@@ -289,7 +289,7 @@ Map<String, Object?> _objectMap(Object? value, String field) {
   return result;
 }
 
-List> _objectList(Object? value, String field) {
+List<Map<String, Object?>> _objectList(Object? value, String field) {
   if (value == null) {
     return const [];
   }
