@@ -58,7 +58,7 @@ interfaces: [I7]
 ## 6. Decision
 - **Chosen approach:** Keep Google ML Kit for barcode decoding and keep checksum validation as a separate Dart validator.
 - **Reason:** This separates native decoding from domain validation and preserves future integration flexibility while avoiding camera, UI, and API logic in T011. [Inferred]
-- **Android compatibility:** The ML Kit package declares Android API 21 minimum, and the app uses `flutter.minSdkVersion`; no manual Gradle `minSdk` change was required. [Test]
+- **Android compatibility:** - The current app Android configuration was compatible with the ML Kit package; no manual Gradle minSdk change was required during setup. [Test]
 
 ## 7. Implementation Notes
 - Dependencies:
@@ -66,8 +66,8 @@ interfaces: [I7]
   - `google_mlkit_commons` is a transitive dependency resolved by the package and was not added directly. [Doc]
 - Key code paths:
   - `app/lib/features/product/barcode/models/barcode_results.dart`: Result model.
-  - `app/lib/features/product/barcode/models/validators/checksum_validator.dart`: EAN-13/UPC-A/ISBN validators.
-  - `app/lib/features/product/barcode/models/services/barcode_decoder_service.dart`: ML Kit scanner wrapper.
+  - `app/lib/features/product/barcode/validators/checksum_validator.dart`: EAN-13/UPC-A/ISBN validators.
+  - `app/lib/features/product/barcode/services/barcode_decoder_service.dart`: ML Kit scanner wrapper.
   - `app/test/barcode/checksum_validator_test.dart`: EAN-13 unit tests.
 - `BarcodeDecoderService.dispose()` closes the ML Kit scanner and must be awaited by future callers. [Implementation]
 
@@ -76,16 +76,18 @@ interfaces: [I7]
 - Format detection alone does not prove the barcode is associated with a real product or publication. API lookup remains a separate concern. [Inferred]
 - The generic validator returns `false` for lengths and character patterns it does not support. [Implementation]
 - ISBN-13 is checked as an EAN-13 value after verifying the `978` or `979` prefix. [Implementation]
-- Real-device and Flutter test execution could not be completed in the current shell because Flutter is unavailable on `PATH`. [Test]
+- Real-device verification was not performed locally. Flutter tests were executed successfully after Flutter SDK setup. [Test]
 
 ## 9. Verification and Evidence
 - Dart formatting passed for the barcode source and test files. [Test]
 - `dart analyze lib/features/product/barcode test/barcode/checksum_validator_test.dart` returned no issues. [Test]
 - A direct Dart smoke check confirmed `4006381333931` is valid and `4006381333932` is invalid. [Test]
-- The existing Flutter test is intended to run with:
-  - `flutter pub get`
-  - `flutter test test/barcode/checksum_validator_test.dart`
-- Flutter package resolution could not be run locally because the Flutter SDK was unavailable in the shell. [Test]
+- Ran `flutter pub get` successfully.
+- Ran `flutter test`.
+- Result: All tests passed (17 tests passed). [Test]
+- Flutter package resolution completed successfully using `flutter pub get`. [Test]
+- Ran `flutter analyze`.
+- No errors were introduced by T011 changes. Existing deprecated Flutter Material warnings are unrelated to this task. [Test]
 
 ## 10. Interface and Doc Impact
 | Item | Changed? | Who must agree / what was updated |
