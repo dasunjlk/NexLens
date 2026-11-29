@@ -23,7 +23,7 @@ class ImageCrop(BaseModel):
 class ContextEnvelope(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    scene_image_reference: str | None = None
+    scene_image_reference: str | None = Field(default=None, min_length=1)
     crops: list[ImageCrop] = Field(default_factory=list)
     text_context: str | None = None
     audio_context: str | None = None
@@ -34,9 +34,22 @@ class ContextEnvelope(BaseModel):
 class PipelineInput(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    image_reference: str | None = None
+    image_reference: str | None = Field(default=None, min_length=1)
     crops: list[ImageCrop] = Field(default_factory=list)
     context: ContextEnvelope = Field(default_factory=ContextEnvelope)
+
+    @model_validator(mode="after")
+    def require_image_or_crop(self) -> "PipelineInput":
+        if not (
+            self.image_reference
+            or self.crops
+            or self.context.scene_image_reference
+            or self.context.crops
+        ):
+            raise ValueError(
+                "pipeline input must include an image or at least one crop"
+            )
+        return self
 
 
 class SourceAttribution(BaseModel):
@@ -57,9 +70,13 @@ class UnifiedResult(BaseModel):
     payload: dict[str, Any] = Field(default_factory=dict)
     confidence: float = Field(ge=0.0, le=1.0)
     data_source: SourceAttribution | None = None
+    tier_used: str | None = None
+    candidates: list[dict[str, Any]] = Field(default_factory=list)
+    overlays: list[dict[str, Any]] = Field(default_factory=list)
     unresolved: bool = False
     uncertainty: float | None = Field(default=None, ge=0.0, le=1.0)
     warnings: list[str] = Field(default_factory=list)
+    actions: list[dict[str, Any]] = Field(default_factory=list)
 
     @model_validator(mode="after")
     def validate_unresolved_state(self) -> "UnifiedResult":
@@ -69,6 +86,8 @@ class UnifiedResult(BaseModel):
             return self
         if self.domain is None:
             raise ValueError("resolved results must specify a domain")
+        if self.data_source is None:
+            raise ValueError("resolved results must include a data source")
         return self
 
 
