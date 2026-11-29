@@ -1,4 +1,4 @@
-import 'package:flutter_test/flutter_test.dart';
+﻿import 'package:flutter_test/flutter_test.dart';
 import 'package:nexlens/domain/pipeline/contracts.dart';
 import 'package:nexlens/domain/pipeline/pipeline.dart';
 import 'package:nexlens/domain/pipeline/pipeline_registry.dart';
@@ -28,14 +28,14 @@ class _FixturePipeline implements CommonPipeline {
 
   @override
   Future<UnifiedResult> recognize(PipelineInput input) async => UnifiedResult(
-        domain: returnDomain ?? domain,
-        label: 'fixture result',
-        confidence: 1,
-        dataSource: SourceAttribution(
-          sourceName: 'Recorded fixture',
-          sourceType: 'fixture',
-        ),
-      );
+    domain: returnDomain ?? domain,
+    label: 'fixture result',
+    confidence: 1,
+    dataSource: SourceAttribution(
+      sourceName: 'Recorded fixture',
+      sourceType: 'fixture',
+    ),
+  );
 }
 
 void main() {
@@ -122,18 +122,13 @@ void main() {
   test('pipeline input must contain an image or crop', () {
     expect(() => PipelineInput(), throwsArgumentError);
     expect(
-      () => PipelineInput(
-        crops: [ImageCrop(reference: 'crop.jpg')],
-      ),
+      () => PipelineInput(crops: [ImageCrop(reference: 'crop.jpg')]),
       returnsNormally,
     );
   });
 
   test('resolved results require a domain and source attribution', () {
-    expect(
-      () => UnifiedResult(confidence: 0.5),
-      throwsArgumentError,
-    );
+    expect(() => UnifiedResult(confidence: 0.5), throwsArgumentError);
     expect(
       () => UnifiedResult(domain: RecognitionDomain.text, confidence: 0.5),
       throwsArgumentError,
@@ -141,18 +136,9 @@ void main() {
   });
 
   test('contracts reject malformed inputs and out-of-range quality', () {
-    expect(
-      () => RecognitionDomain.fromJson('unknown'),
-      throwsFormatException,
-    );
-    expect(
-      () => ImageCrop(reference: ' '),
-      throwsArgumentError,
-    );
-    expect(
-      () => ImageCrop.fromJson({'reference': 1}),
-      throwsFormatException,
-    );
+    expect(() => RecognitionDomain.fromJson('unknown'), throwsFormatException);
+    expect(() => ImageCrop(reference: ' '), throwsArgumentError);
+    expect(() => ImageCrop.fromJson({'reference': 1}), throwsFormatException);
     expect(
       ImageCrop.fromJson({
         'reference': 'crop.jpg',
@@ -160,10 +146,7 @@ void main() {
       }).boundingBox,
       [0.1, 0.2, 0.8, 0.9],
     );
-    expect(
-      () => ContextEnvelope(qualityScore: 1.1),
-      throwsArgumentError,
-    );
+    expect(() => ContextEnvelope(qualityScore: 1.1), throwsArgumentError);
     expect(
       () => ContextEnvelope.fromJson({'crops': 'not-a-list'}),
       throwsFormatException,
@@ -209,10 +192,7 @@ void main() {
     expect(
       () => PipelineMetadata(
         pipelineId: 'fixture',
-        supportedDomains: [
-          RecognitionDomain.text,
-          RecognitionDomain.text,
-        ],
+        supportedDomains: [RecognitionDomain.text, RecognitionDomain.text],
         version: '1.0',
       ),
       throwsArgumentError,
@@ -265,10 +245,7 @@ void main() {
       () => UnifiedResult.fromJson({
         'domain': 'text',
         'confidence': 0.9,
-        'data_source': {
-          'source_name': 'Fixture',
-          'source_type': 'fixture',
-        },
+        'data_source': {'source_name': 'Fixture', 'source_type': 'fixture'},
         'warnings': [1],
       }),
       throwsFormatException,
@@ -294,10 +271,7 @@ void main() {
       expect(registry.get('fixture'), pipeline);
       expect(registry.getForDomain(RecognitionDomain.text), [pipeline]);
       expect(registry.listPipelines(), hasLength(1));
-      expect(
-        () => registry.register(_FixturePipeline()),
-        throwsStateError,
-      );
+      expect(() => registry.register(_FixturePipeline()), throwsStateError);
       expect(
         () => registry.getByDomain(RecognitionDomain.equation, 'fixture'),
         throwsStateError,
@@ -309,8 +283,9 @@ void main() {
   test('same name can be registered independently for another domain', () {
     final registry = PipelineRegistry();
     final textPipeline = _FixturePipeline();
-    final equationPipeline =
-        _FixturePipeline(domain: RecognitionDomain.equation);
+    final equationPipeline = _FixturePipeline(
+      domain: RecognitionDomain.equation,
+    );
     registry.register(textPipeline);
     registry.register(equationPipeline);
 

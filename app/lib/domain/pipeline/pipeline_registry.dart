@@ -1,4 +1,4 @@
-import 'contracts.dart';
+﻿import 'contracts.dart';
 import 'pipeline.dart';
 
 class PipelineRegistry {
@@ -71,8 +71,9 @@ class PipelineRegistry {
     final pipeline = getByDomain(domain, name);
     final metadata = pipeline.metadata;
     if (metadata.healthStatus == PipelineHealth.unavailable) {
-      final detail =
-          metadata.healthMessage == null ? '' : ': ${metadata.healthMessage}';
+      final detail = metadata.healthMessage == null
+          ? ''
+          : ': ${metadata.healthMessage}';
       throw StateError('Pipeline $name is unavailable$detail');
     }
     final result = await pipeline.recognize(input);

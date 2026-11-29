@@ -1,4 +1,4 @@
-import 'contracts.dart';
+﻿import 'contracts.dart';
 
 enum PipelineHealth { healthy, degraded, unavailable }
 
@@ -10,8 +10,8 @@ class PipelineMetadata {
     List<String> capabilities = const [],
     this.healthStatus = PipelineHealth.healthy,
     this.healthMessage,
-  })  : supportedDomains = List.unmodifiable(supportedDomains),
-        capabilities = List.unmodifiable(capabilities) {
+  }) : supportedDomains = List.unmodifiable(supportedDomains),
+       capabilities = List.unmodifiable(capabilities) {
     if (pipelineId.trim().isEmpty || version.trim().isEmpty) {
       throw ArgumentError('Pipeline name and version must not be empty');
     }
