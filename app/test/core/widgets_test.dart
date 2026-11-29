@@ -265,4 +265,22 @@ void main() {
     expect(find.text('Tablet View'), findsOneWidget);
     expect(find.text('Mobile View'), findsNothing);
   });
+
+  testWidgets(
+    'ResponsiveLayout caps mobile child when tablet builder is omitted',
+    (tester) async {
+      tester.view.physicalSize = const Size(1000, 800);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: Scaffold(body: ResponsiveLayout(mobile: Text('Mobile View'))),
+        ),
+      );
+
+      expect(find.text('Mobile View'), findsOneWidget);
+      expect(find.byType(ConstrainedBox), findsWidgets);
+    },
+  );
 }
