@@ -4,12 +4,7 @@ class FoodProduct {
   final String? imageUrl;
   final String? ingredients;
 
-  const FoodProduct({
-    this.name,
-    this.brand,
-    this.imageUrl,
-    this.ingredients,
-  });
+  const FoodProduct({this.name, this.brand, this.imageUrl, this.ingredients});
 
   factory FoodProduct.fromJson(Map<String, dynamic> json) {
     final product = json['product'] as Map<String, dynamic>? ?? {};
