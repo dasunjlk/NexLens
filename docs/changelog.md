@@ -1,29 +1,26 @@
 # Changelog
 
-App releases are tagged `v<sprint>` at sprint end [Sprint Plan Â§1]; release notes per release are
-also delivered with the APK [SRS Â§2.6 Release notes].
+App releases are tagged `v<sprint>` at sprint end [Sprint Plan §1]; release notes per release are
+also delivered with the APK [SRS §2.6 Release notes].
 
-## [Unreleased] — SP01 (T015, branch `Task/T015-supabase-setup`)
+## [Unreleased] — SP01 (T015, branch Task/T015-supabase-setup)
 
 ### Added
-- Supabase local CLI configuration (`supabase/config.toml`) and initial SQL migration
-  (`supabase/migrations/202611290001_initial_auth_rls_storage.sql`) implementing Auth user
-  profile sync triggers, `public.profiles`, `public.consent_records`, and
-  `public.training_contributions` with forced Row-Level Security (RLS) and cascade deletion
-  on account removal [HLD §4.5, §7.2-7.5; SRS DR-07/08, NFR-26, NFR-75, FR-106..112].
-- Private `training-images` Supabase storage bucket with per-user folder isolation policies
-  (`<user_id>/...`) and MIME/size constraints (JPEG/PNG/WebP, 10 MiB max).
-- Non-secret environment template (`.env.example`), validated Supabase settings loader
-  (`backend/app/config/supabase.py`), Pydantic v2 table contracts
-  (`backend/app/schemas/supabase.py`), and unit test suite (`backend/tests/test_supabase_setup.py`).
-## [Unreleased] â€” SP01 (T009, branch `22-t009-evaluation-harness-accuracy-confusion-matrix-latency`)
+- Supabase Auth profile synchronization and RLS-protected profiles, consent records, and
+  consent-gated training contribution metadata [HLD §4.5, §7.2-7.5; SRS DR-07/08, FR-106..112].
+- Private `training-images` bucket with per-user folder isolation and JPEG/PNG/WebP, 10 MiB
+  upload constraints.
+- Backend Supabase environment settings, Pydantic contracts for profiles, consent, and
+  contributions, plus migration/configuration tests.
+
+## [Unreleased] — SP01 (T009, branch `22-t009-evaluation-harness-accuracy-confusion-matrix-latency`)
 
 ### Added
 - Offline evaluation harness (`ml/evaluation/`) comparing `vision_classifier`,
-  `deterministic_prefilter`, and `manual_baseline` against `DatasetManifest` [SRS FR-113â€“118]:
+  `deterministic_prefilter`, and `manual_baseline` against `DatasetManifest` [SRS FR-113–118]:
   - Pydantic v2 evaluation contracts and pluggable `EvalStrategy` / `FixtureStrategy`
     (`ml/evaluation/schemas.py`, `ml/evaluation/strategy.py`).
-  - Pure-Python exact-match accuracy, macro/micro F1, per-domain precision/recall/F1, 6Ã—6
+  - Pure-Python exact-match accuracy, macro/micro F1, per-domain precision/recall/F1, 6×6
     confusion matrix, ECE calibration, fallback/handwritten-negative slice metrics, p50/p95
     latency, and mean/total cost (`ml/evaluation/metrics.py`).
   - Confidence threshold sweep and prompt-vs-auto crossover analysis (`ml/evaluation/thresholds.py`),
@@ -32,23 +29,10 @@ also delivered with the APK [SRS Â§2.6 Release notes].
   - Unit test suite (`ml/tests/test_eval_*.py`) and `T009_Study_Note.md`.
 
 ### Changed
-- Updated `.github/workflows/ci.yml` `ml` job to typecheck and enforce â‰¥80% coverage on both
+- Updated `.github/workflows/ci.yml` `ml` job to typecheck and enforce ≥80% coverage on both
   `labelling` and `evaluation`.
 
-## [Unreleased] — SP01 (T015, branch `Task/T015-supabase-setup`)
-
-### Added
-- Supabase local CLI configuration (`supabase/config.toml`) and initial SQL migration
-  (`supabase/migrations/202611290001_initial_auth_rls_storage.sql`) implementing Auth user
-  profile sync triggers, `public.profiles`, `public.consent_records`, and
-  `public.training_contributions` with forced Row-Level Security (RLS) and cascade deletion
-  on account removal [HLD §4.5, §7.2-7.5; SRS DR-07/08, NFR-26, NFR-75, FR-106..112].
-- Private `training-images` Supabase storage bucket with per-user folder isolation policies
-  (`<user_id>/...`) and MIME/size constraints (JPEG/PNG/WebP, 10 MiB max).
-- Non-secret environment template (`.env.example`), validated Supabase settings loader
-  (`backend/app/config/supabase.py`), Pydantic v2 table contracts
-  (`backend/app/schemas/supabase.py`), and unit test suite (`backend/tests/test_supabase_setup.py`).
-## [Unreleased] â€” SP01 (T008, branch `21-t008-label-schema-and-labelling-tool-setup`)
+## [Unreleased] — SP01 (T008, branch `21-t008-label-schema-and-labelling-tool-setup`)
 
 ### Added
 - Canonical dataset label schema (`ml/labelling/schema.py`) aligned with `RecognitionDomain` and
@@ -56,16 +40,16 @@ also delivered with the APK [SRS Â§2.6 Release notes].
 - Local Label Studio configuration (`ml/labelling/label_studio_config.xml`), Docker Compose setup
   (`ml/labelling/docker-compose.yml`), and annotation guide (`ml/labelling/README.md`).
 - Label Studio JSON export converter (`ml/labelling/converter.py`) and inter-annotator agreement
-  calculator (`ml/labelling/agreement.py`: exact-match rate, per-domain Cohen's Îº, multi-label
-  Krippendorff's Î± with Jaccard distance).
+  calculator (`ml/labelling/agreement.py`: exact-match rate, per-domain Cohen's κ, multi-label
+  Krippendorff's α with Jaccard distance).
 - Unit test suite (`ml/tests/`) and `ml` CI job in `.github/workflows/ci.yml`.
 
 ### Changed
 - Agreed and completed all 6 labelling protocol decisions (tie-break rules, quality criteria,
-  general-fallback/handwriting handling, Krippendorff's Î± â‰¥ 0.75 gate, Label Studio export format,
+  general-fallback/handwriting handling, Krippendorff's α ≥ 0.75 gate, Label Studio export format,
   provenance/consent fields) in `docs/specifications/labelling-protocol.md` (Feasibility Gate 3).
 
-## [0.1.0] â€” 2026-11-21 (documentation scaffold, branch `docs/setup-project-docs`)
+## [0.1.0] — 2026-11-21 (documentation scaffold, branch `docs/setup-project-docs`)
 
 ### Added
 - Repository scaffold per project-structure.md: `app/`, `backend/`, `ml/`, `scripts/`, `.github/`
@@ -74,23 +58,23 @@ also delivered with the APK [SRS Â§2.6 Release notes].
 - Root guides: `AGENTS.md` (copied from the team's Agent.md), `CLAUDE.md` (one line), `README.md`,
   `CONTRIBUTING.md`.
 - Documentation set: `docs/` index, product, design, ml, api, security, testing (traceability),
-  decisions (ADR-01â€¦12), risks (R1â€¦17), task board, changelog, setup, glossary, git-workflow.
+  decisions (ADR-01…12), risks (R1…17), task board, changelog, setup, glossary, git-workflow.
 - Specifications imported to `docs/specifications/`: SRS v1.0, HLD v1.0, AI/ML Design v1.0 (PDF),
   plus labelling-protocol and interface-contracts stubs.
 - Project management: sprint plan v1.1 moved to `docs/project-management/` (image links adjusted to
-  the new location), sprint files `sprint-00â€¦07`, backlog format, retro and meeting templates.
-- Sprint task-dependency diagrams SP00â€“SP07 in `docs/diagrams/` (SVG, per the diagram-design skill)
+  the new location), sprint files `sprint-00…07`, backlog format, retro and meeting templates.
+- Sprint task-dependency diagrams SP00–SP07 in `docs/diagrams/` (SVG, per the diagram-design skill)
   plus PNG copies at 2x resolution (rasterized via headless Edge; SVGs remain the editable source).
 
 ### Changed
 - Documentation header convention (team decision, 2026-11-21): documents open directly with their
-  title â€” no YAML frontmatter and no metadata tables in any document. Ownership, status and version
+  title — no YAML frontmatter and no metadata tables in any document. Ownership, status and version
   are tracked centrally in docs/README.md instead.
 
 ### Changed
 - Sprint calendar revised to 14-day sprints (SP00 ends 23 Nov 2026; SP06 feature freeze moved to
   15 Feb 2027; the separate buffer row is merged into SP07, which now runs to the 28 Feb 2027
-  completion target) â€” updated in the sprint plan and sprint files.
+  completion target) — updated in the sprint plan and sprint files.
 - docs/task.md restructured to the full task-plan board: Status (Blocked / Ready / Review / Done),
   Sprint, Days and Primary-area columns per NexLens_Task_Plan.md.
 
@@ -102,7 +86,7 @@ also delivered with the APK [SRS Â§2.6 Release notes].
 ### Added
 - `.gitignore`: secrets and env files (`.env*` except the `.env.example` template, keystores),
   Flutter/Dart and Android/iOS build artefacts, Python backend caches, ML datasets and model
-  weights (manifests stay, per project-structure.md Â§3), coverage output and editor/OS junk.
+  weights (manifests stay, per project-structure.md §3), coverage output and editor/OS junk.
 
 ### Added
 - Interactive task map `docs/task.html`: renders the task board as sprint columns with dependency
@@ -112,9 +96,9 @@ also delivered with the APK [SRS Â§2.6 Release notes].
 ### Changed
 - Task map (task.html) progress rendering: `Done` tasks show a green check and their outgoing
   dependency edges turn green; same-sprint dependency edges whose source is not complete turn red
-  while that sprint is Active only â€” finished and upcoming sprints keep plain edges; the active sprint column is subtly highlighted with an
+  while that sprint is Active only — finished and upcoming sprints keep plain edges; the active sprint column is subtly highlighted with an
   Active / Completed / Upcoming badge computed from the fixed sprint dates.
-- Board vocabulary gains `In Progress` (orange dot) between Ready and Review â€” a member may hold
+- Board vocabulary gains `In Progress` (orange dot) between Ready and Review — a member may hold
   several ready tasks but executes one at a time; task.html filter and dot updated accordingly
   (Ready dot is now yellow).
 
@@ -136,11 +120,11 @@ also delivered with the APK [SRS Â§2.6 Release notes].
 
 ### Changed
 - Member placeholders replaced with real names across the board, sprint plan, sprint files, task
-  map and the overall-diagram legend: A â†’ Dasun, B â†’ Pawani, C â†’ Varminsiva, D â†’ Isira.
+  map and the overall-diagram legend: A → Dasun, B → Pawani, C → Varminsiva, D → Isira.
 
 ### Added
 - CI pipeline (T002): `.github/workflows/ci.yml` runs on every PR into develop/main and on pushes
-  to protected branches â€” secret scan (gitleaks), dependency review, and path-gated Flutter
+  to protected branches — secret scan (gitleaks), dependency review, and path-gated Flutter
   (format, analyze, tests, coverage gate >= 80%) and backend (black, ruff, mypy, pytest) jobs that
   self-activate as app/backend code lands (T006/T016).
 
@@ -149,14 +133,14 @@ also delivered with the APK [SRS Â§2.6 Release notes].
   snapshot date 2026-11-23.
 
 ### Changed
-- Task IDs renumbered sequentially without gaps (T001â€“T095) per the updated task plan and sprint
-  plan; the removed-gap IDs shifted down (T004â†’T003, T005â†’T004, T006â†’T005, T007â†’T006,
-  T009â†’T007 â€¦ T104â†’T095). Updated: docs/task.md, sprint plan, sprint files, docs/task.html
+- Task IDs renumbered sequentially without gaps (T001–T095) per the updated task plan and sprint
+  plan; the removed-gap IDs shifted down (T004→T003, T005→T004, T006→T005, T007→T006,
+  T009→T007 … T104→T095). Updated: docs/task.md, sprint plan, sprint files, docs/task.html
   (fallback + What-to-do keys), CI workflow comments, cross-references in product/design/ml/api/
   security/setup docs, and all dependency diagrams (SVG + PNG regenerated).
 
 ### Unreleased (code)
-- Application, backend and ML code: Flutter scaffold implemented in T006, backend proxy in T016 (SP01) [Sprint Plan Â§3].
+- Application, backend and ML code: Flutter scaffold implemented in T006, backend proxy in T016 (SP01) [Sprint Plan §3].
 - Product API smoke check (T003): implemented opt-in live reachability checks and mocked offline test suites for Open Food Facts and Open Library, verifying response parsing and rate-limit header extraction.
 - Product API licensing terms (T003): documented fair-use rate limits and licensing terms (ODbL, DBCL, CC BY-SA) in `docs/references/product-api-terms.md`, with operational smoke report recorded in `docs/operations/product-api-smoke-2026-11-23.json`.
 - Platform API smoke tests (T004): implemented environment-driven smoke checks for Pl@ntNet, Gemini, Supabase, and backend hosting in `scripts/platform_api_smoke.py`, with offline mock test suite in `backend/tests/test_platform_api_smoke.py` and diagnostic operations report recorded in `docs/operations/platform-api-smoke-2026-11-24.json`.
@@ -165,22 +149,9 @@ also delivered with the APK [SRS Â§2.6 Release notes].
 - Setup guide (T006): documented Flutter SDK 3.47.x (Dart `>=3.13.0 <4.0.0`) requirements and app build/run/test commands in `docs/setup.md`.
 - Design system and Flutter theme (T018): implemented Material 3 ThemeData (light and dark mode) with domain color tokens, typography scale, spacing tokens, responsive breakpoints for Phone (<600dp) and Tablet (>=600dp) viewports, core reusable widgets (`AppButton`, `AppCard`, `DomainChip`, `AppTextField`, `LoadingIndicator`, `ResponsiveLayout`), and comprehensive widget tests.
 - Camera capture screen (T019): implemented camera capture screen rough UI with corner bracket framing box, mode selector pills (`Single`, `Multi`, `Video`, `Scan`), gallery button, shutter ring, switch camera control, and widget tests.
-- Responsive UI foundation: extended `AppBreakpoints` / `ResponsiveLayout` for width-first compact vs expanded layouts; adapted Splash and Capture for phone/tablet Ã— portrait/landscape; documented conventions in `docs/screens/responsive-ui.md`.
+- Responsive UI foundation: extended `AppBreakpoints` / `ResponsiveLayout` for width-first compact vs expanded layouts; adapted Splash and Capture for phone/tablet × portrait/landscape; documented conventions in `docs/screens/responsive-ui.md`.
 
-## [Unreleased] — SP01 (T015, branch `Task/T015-supabase-setup`)
-
-### Added
-- Supabase local CLI configuration (`supabase/config.toml`) and initial SQL migration
-  (`supabase/migrations/202611290001_initial_auth_rls_storage.sql`) implementing Auth user
-  profile sync triggers, `public.profiles`, `public.consent_records`, and
-  `public.training_contributions` with forced Row-Level Security (RLS) and cascade deletion
-  on account removal [HLD §4.5, §7.2-7.5; SRS DR-07/08, NFR-26, NFR-75, FR-106..112].
-- Private `training-images` Supabase storage bucket with per-user folder isolation policies
-  (`<user_id>/...`) and MIME/size constraints (JPEG/PNG/WebP, 10 MiB max).
-- Non-secret environment template (`.env.example`), validated Supabase settings loader
-  (`backend/app/config/supabase.py`), Pydantic v2 table contracts
-  (`backend/app/schemas/supabase.py`), and unit test suite (`backend/tests/test_supabase_setup.py`).
-## [Unreleased] â€” SP01 (T011, branch `Task/T011-barcode-decode`)
+## [Unreleased] — SP01 (T011, branch `Task/T011-barcode-decode`)
 
 ### Added
 - Google ML Kit barcode scanning integration for on-device barcode decoding.

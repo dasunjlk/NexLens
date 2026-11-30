@@ -10,10 +10,8 @@ import pytest
 from pydantic import ValidationError
 
 from app.config.supabase import load_supabase_settings
-from app.schemas.supabase import (
-    ConsentRecord,
-    TrainingContributionCreate,
-)
+from app.schemas.contracts import RecognitionDomain
+from app.schemas.supabase import ConsentRecord, TrainingContributionCreate
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 MIGRATION_PATH = (
@@ -45,6 +43,10 @@ def test_migration_enforces_rls_and_private_storage() -> None:
     assert sql.count("references auth.users (id) on delete cascade") >= 3
 
     # Consent-gated training insert & private bucket isolation
+    assert (
+        "domain in ('text', 'packaged_product', 'prepared_food', "
+        "'flora_fauna', 'equation')"
+    ) in sql
     assert "c.consent_scope = 'training_contribution'" in sql
     assert "c.granted = true" in sql
     assert "'training-images'" in sql
@@ -135,4 +137,46 @@ def test_consent_and_training_contribution_contracts() -> None:
             sha256_digest="a" * 64,
             mime_type="image/jpeg",
             byte_size=2048,
+        )
+
+
+@pytest.mark.parametrize(
+    "domain",
+    [
+        RecognitionDomain.PACKAGED_PRODUCT.value,
+        RecognitionDomain.PREPARED_FOOD.value,
+    ],
+)
+def test_training_contribution_accepts_recognition_domain_values(domain: str) -> None:
+    uid = uuid4()
+    contribution = TrainingContributionCreate.model_validate(
+        {
+            "user_id": uid,
+            "consent_id": uuid4(),
+            "domain": domain,
+            "storage_path": f"{uid}/sample.jpg",
+            "sha256_digest": "a" * 64,
+            "mime_type": "image/jpeg",
+            "byte_size": 2048,
+        }
+    )
+
+    assert contribution.domain == domain
+
+
+@pytest.mark.parametrize("domain", ["product", "food"])
+def test_training_contribution_rejects_legacy_domain_values(domain: str) -> None:
+    uid = uuid4()
+
+    with pytest.raises(ValidationError):
+        TrainingContributionCreate.model_validate(
+            {
+                "user_id": uid,
+                "consent_id": uuid4(),
+                "domain": domain,
+                "storage_path": f"{uid}/sample.jpg",
+                "sha256_digest": "a" * 64,
+                "mime_type": "image/jpeg",
+                "byte_size": 2048,
+            }
         )

@@ -9,7 +9,9 @@ from uuid import UUID
 from pydantic import BaseModel, Field, model_validator
 
 ConsentScope = Literal["training_contribution", "privacy_notice"]
-TrainingDomain = Literal["text", "product", "food", "flora_fauna", "equation"]
+TrainingDomain = Literal[
+    "text", "packaged_product", "prepared_food", "flora_fauna", "equation"
+]
 AllowedImageMime = Literal["image/jpeg", "image/png", "image/webp"]
 
 MAX_TRAINING_IMAGE_BYTES = 10 * 1024 * 1024

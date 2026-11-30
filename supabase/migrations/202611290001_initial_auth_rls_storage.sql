@@ -151,7 +151,9 @@ create table if not exists public.training_contributions (
     id uuid primary key default gen_random_uuid(),
     user_id uuid not null references auth.users (id) on delete cascade,
     consent_id uuid not null references public.consent_records (id) on delete restrict,
-    domain text not null check (domain in ('text', 'product', 'food', 'flora_fauna', 'equation')),
+    domain text not null check (
+        domain in ('text', 'packaged_product', 'prepared_food', 'flora_fauna', 'equation')
+    ),
     storage_path text not null unique,
     sha256_digest text not null check (sha256_digest ~ '^[a-f0-9]{64}$'),
     mime_type text not null check (mime_type in ('image/jpeg', 'image/png', 'image/webp')),
