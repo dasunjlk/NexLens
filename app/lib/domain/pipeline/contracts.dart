@@ -270,6 +270,196 @@ class UnifiedResult {
   }
 }
 
+enum RouterStrategy {
+  deterministicPrefilter('deterministic_prefilter'),
+  visionClassifier('vision_classifier'),
+  modelCascade('model_cascade'),
+  manualOverride('manual_override');
+
+  const RouterStrategy(this.wireValue);
+
+  final String wireValue;
+
+  static RouterStrategy fromJson(Object? value) {
+    for (final strategy in RouterStrategy.values) {
+      if (strategy.wireValue == value) {
+        return strategy;
+      }
+    }
+    throw FormatException('Unknown router strategy: $value');
+  }
+}
+
+class RouterCandidate {
+  RouterCandidate({
+    required this.domain,
+    required this.confidence,
+    this.label,
+    this.rationale,
+  }) {
+    if (!confidence.isFinite || confidence < 0 || confidence > 1) {
+      throw ArgumentError.value(confidence, 'confidence', 'Must be in [0, 1]');
+    }
+  }
+
+  final RecognitionDomain domain;
+  final double confidence;
+  final String? label;
+  final String? rationale;
+
+  Map<String, Object?> toJson() => {
+    'domain': domain.wireValue,
+    'confidence': confidence,
+    'label': label,
+    'rationale': rationale,
+  };
+
+  factory RouterCandidate.fromJson(Map<String, Object?> json) =>
+      RouterCandidate(
+        domain: RecognitionDomain.fromJson(json['domain']),
+        confidence: _requiredNumber(json['confidence'], 'confidence'),
+        label: _optionalString(json['label'], 'label'),
+        rationale: _optionalString(json['rationale'], 'rationale'),
+      );
+}
+
+class RouterOutput {
+  RouterOutput._({
+    required this.strategy,
+    required this.candidates,
+    required this.selectedDomains,
+    required this.threshold,
+    required this.unresolved,
+    required this.generalDescriptionFallback,
+    required this.modelVersion,
+    required this.latencyMs,
+  });
+
+  factory RouterOutput({
+    RouterStrategy? strategy,
+    List<RouterCandidate> candidates = const [],
+    List<RecognitionDomain> selectedDomains = const [],
+    double threshold = 0.5,
+    bool unresolved = false,
+    bool generalDescriptionFallback = true,
+    String? modelVersion,
+    double? latencyMs,
+  }) {
+    if (!threshold.isFinite || threshold < 0 || threshold > 1) {
+      throw ArgumentError.value(threshold, 'threshold', 'Must be in [0, 1]');
+    }
+    if (latencyMs != null && (!latencyMs.isFinite || latencyMs < 0)) {
+      throw ArgumentError.value(latencyMs, 'latencyMs', 'Must be >= 0');
+    }
+
+    final seen = <RecognitionDomain>{};
+    for (final candidate in candidates) {
+      if (!seen.add(candidate.domain)) {
+        throw ArgumentError(
+          'Duplicate domain in router candidates: ${candidate.domain.wireValue}',
+        );
+      }
+    }
+
+    final sortedCandidates = List<RouterCandidate>.from(candidates)
+      ..sort((a, b) {
+        final cmp = b.confidence.compareTo(a.confidence);
+        return cmp != 0
+            ? cmp
+            : a.domain.wireValue.compareTo(b.domain.wireValue);
+      });
+
+    final isUnresolved =
+        unresolved ||
+        sortedCandidates.isEmpty ||
+        sortedCandidates.first.confidence < threshold;
+
+    final List<RecognitionDomain> resolvedDomains;
+    if (isUnresolved) {
+      resolvedDomains = const [];
+    } else {
+      final passing = sortedCandidates
+          .where((candidate) => candidate.confidence >= threshold)
+          .map((candidate) => candidate.domain)
+          .toList(growable: false);
+      if (selectedDomains.isEmpty) {
+        resolvedDomains = passing;
+      } else {
+        final passingSet = passing.toSet();
+        final deduped = <RecognitionDomain>[];
+        for (final domain in selectedDomains) {
+          if (!passingSet.contains(domain)) {
+            throw ArgumentError(
+              'Selected domain ${domain.wireValue} is below threshold $threshold',
+            );
+          }
+          if (!deduped.contains(domain)) {
+            deduped.add(domain);
+          }
+        }
+        resolvedDomains = List.unmodifiable(deduped);
+      }
+    }
+
+    return RouterOutput._(
+      strategy: strategy,
+      candidates: List.unmodifiable(sortedCandidates),
+      selectedDomains: List.unmodifiable(resolvedDomains),
+      threshold: threshold,
+      unresolved: isUnresolved,
+      generalDescriptionFallback: generalDescriptionFallback,
+      modelVersion: modelVersion,
+      latencyMs: latencyMs,
+    );
+  }
+
+  final RouterStrategy? strategy;
+  final List<RouterCandidate> candidates;
+  final List<RecognitionDomain> selectedDomains;
+  final double threshold;
+  final bool unresolved;
+  final bool generalDescriptionFallback;
+  final String? modelVersion;
+  final double? latencyMs;
+
+  Map<String, Object?> toJson() => {
+    'strategy': strategy?.wireValue,
+    'candidates': candidates.map((candidate) => candidate.toJson()).toList(),
+    'selected_domains': selectedDomains
+        .map((domain) => domain.wireValue)
+        .toList(),
+    'threshold': threshold,
+    'unresolved': unresolved,
+    'general_description_fallback': generalDescriptionFallback,
+    'model_version': modelVersion,
+    'latency_ms': latencyMs,
+  };
+
+  factory RouterOutput.fromJson(Map<String, Object?> json) {
+    final rawStrategy = json['strategy'];
+    final rawSelected = _stringList(
+      json['selected_domains'],
+      'selected_domains',
+    );
+    return RouterOutput(
+      strategy: rawStrategy == null
+          ? null
+          : RouterStrategy.fromJson(rawStrategy),
+      candidates: _objectList(
+        json['candidates'],
+        'candidates',
+      ).map(RouterCandidate.fromJson).toList(),
+      selectedDomains: rawSelected.map(RecognitionDomain.fromJson).toList(),
+      threshold: _optionalNumber(json['threshold'], 'threshold') ?? 0.5,
+      unresolved: json['unresolved'] as bool? ?? false,
+      generalDescriptionFallback:
+          json['general_description_fallback'] as bool? ?? true,
+      modelVersion: _optionalString(json['model_version'], 'model_version'),
+      latencyMs: _optionalNumber(json['latency_ms'], 'latency_ms'),
+    );
+  }
+}
+
 List<Map<String, Object?>> _immutableMaps(List<Map<String, Object?>> values) =>
     List.unmodifiable(
       values.map((value) => Map<String, Object?>.unmodifiable(value)),
