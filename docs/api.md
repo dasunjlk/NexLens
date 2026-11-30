@@ -59,6 +59,12 @@ observed response headers but does not experimentally probe or infer a service q
 
 ## 3. Data contracts
 
+Router output contract v1 (`RouterOutput`, `RouterCandidate`, `RouterStrategy` in
+`backend/app/schemas/contracts.py` and `app/lib/domain/pipeline/contracts.dart`) defines ranked
+candidate domains with calibrated confidence in `[0.0, 1.0]`, multi-label `selected_domains`
+above `threshold`, and the `unresolved` + `general_description_fallback` uncertainty path
+[SRS IR-40; HLD §3.6; T007].
+
 Unified response schema (common JSON envelope for all five domains: domain, confidence, tier_used,
 candidates, source tags, payload, overlays, warnings, actions) [HLD §4.3; SRS IR-39/40]. Cloud model
 output is validated against this schema before use; a malformed answer is discarded and treated as a

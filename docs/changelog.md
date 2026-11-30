@@ -3,6 +3,19 @@
 App releases are tagged `v<sprint>` at sprint end [Sprint Plan §1]; release notes per release are
 also delivered with the APK [SRS §2.6 Release notes].
 
+## [Unreleased] — SP01 (T007, branch `20-t007-router-output-contract-v1`)
+
+### Added
+- Finalized `RouterOutput` v1 contract (`RouterStrategy`, `RouterCandidate`, `RouterOutput` with
+  duplicate-domain rejection, `selected_domains`, `model_version`, `latency_ms`) in
+  `backend/app/schemas/contracts.py` and `app/lib/domain/pipeline/contracts.dart` [SRS IR-40].
+- Added `BaseRouterStrategy` and `RouterStrategyRegistry` in `backend/app/services/router.py`.
+- Added cross-language recorded JSON fixtures (`backend/tests/fixtures/router_output_v1.json`) and
+  contract tests in `backend/tests/test_router_contract_v1.py` and
+  `app/test/domain/pipeline/router_contract_test.dart`.
+- Documented `RouterOutput` v1 in `docs/specifications/interface-contracts.md` and `docs/api.md`,
+  and added `docs/learning/T007_Study_Note.md`.
+
 ## [Unreleased] — SP01 (T015, branch Task/T015-supabase-setup)
 
 ### Added
