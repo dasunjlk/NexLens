@@ -3,6 +3,16 @@
 App releases are tagged `v<sprint>` at sprint end [Sprint Plan §1]; release notes per release are
 also delivered with the APK [SRS §2.6 Release notes].
 
+## [Unreleased] — SP01 (T015, branch Task/T015-supabase-setup)
+
+### Added
+- Supabase Auth profile synchronization and RLS-protected profiles, consent records, and
+  consent-gated training contribution metadata [HLD §4.5, §7.2-7.5; SRS DR-07/08, FR-106..112].
+- Private `training-images` bucket with per-user folder isolation and JPEG/PNG/WebP, 10 MiB
+  upload constraints.
+- Backend Supabase environment settings, Pydantic contracts for profiles, consent, and
+  contributions, plus migration/configuration tests.
+
 ## [Unreleased] — SP01 (T009, branch `22-t009-evaluation-harness-accuracy-confusion-matrix-latency`)
 
 ### Added
