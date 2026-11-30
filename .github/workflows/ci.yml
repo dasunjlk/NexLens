@@ -86,6 +86,10 @@ jobs:
         run: flutter analyze --no-fatal-infos
       - name: Tests with coverage
         run: flutter test --coverage
+      - name: Filter generated files from coverage
+        run: |
+          awk '/^SF:/{skip = ($0 ~ /\.g\.dart$/)} !skip' coverage/lcov.info > coverage/lcov.filtered.info
+          mv coverage/lcov.filtered.info coverage/lcov.info
       - name: Coverage gate (>= 80% on core modules)
         run: |
           total=$(awk -F':' '
