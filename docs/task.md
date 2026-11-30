@@ -51,7 +51,7 @@ it shows its embedded snapshot).
 | T009 | SP01 | Evaluation harness (accuracy, confusion matrix, latency) | Review | Dasun | 3 | T008 | `Task/T009-eval-harness` | Evaluation |
 | T010 | SP01 | Dataset batch 1 (first 50 images) | Blocked | Dasun | 3 | T008 | `Task/T010-dataset-batch1` | Dataset and labelling |
 | T011 | SP01 | Barcode decoding and checksum validation | Review | Pawani | 3 | T006 | `Task/T011-barcode-decode` | Product data |
-| T012 | SP01 | Open Food Facts and Open Library clients with fixtures | Blocked | Pawani | 3 | T003 | `Task/T012-product-clients` | Product data |
+| T012 | SP01 | Open Food Facts and Open Library clients with fixtures | Review | Pawani | 3 | T003 | `Task/T012-product-clients` | Product data |
 | T013 | SP01 | Encrypted local database schema | Review | Isira | 3 | T006 | `Task/T013-local-db` | Mobile local data |
 | T014 | SP01 | Pipeline interface and registry | Review | Varminsiva | 2 | T005, T007 (SS) | `Task/T014-pipeline-interface` | API contracts |
 | T015 | SP01 | Supabase setup (auth, tables, RLS, storage) | Review | Varminsiva | 2 | T004 | `Task/T015-supabase-setup` | Backend database |
