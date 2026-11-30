@@ -86,10 +86,6 @@ jobs:
         run: flutter analyze --no-fatal-infos
       - name: Tests with coverage
         run: flutter test --coverage
-      - name: Filter generated files from coverage
-        run: |
-          sudo apt-get update && sudo apt-get install -y lcov
-          lcov --remove coverage/lcov.info 'lib/**/*.g.dart' -o coverage/lcov.info || true
       - name: Coverage gate (>= 80% on core modules)
         run: |
           total=$(awk -F':' '
