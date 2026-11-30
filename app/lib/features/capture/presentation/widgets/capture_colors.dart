@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
 /// Shared dark capture chrome tokens (WCAG AA friendly on black surfaces).
 abstract class CaptureColors {

@@ -1,7 +1,7 @@
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:nexlens/features/capture/presentation/capture_screen.dart';
 import 'package:nexlens/features/capture/presentation/widgets/app_navigation.dart';
 import 'package:nexlens/features/capture/presentation/widgets/camera_preview_stage.dart';
