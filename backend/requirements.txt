@@ -1,7 +1,9 @@
-# Placeholder - backend dependencies are pinned in task T016 (SP01).
-# Pinned HTTP client for the external-service smoke checks (T003).
-requests==2.34.2
-# Pydantic v2 schemas for contract draft (T005).
+# Backend proxy dependencies (pinned in T016, SP01).
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+httpx==0.28.1
+jsonschema>=4.22,<5.0
 pydantic>=2.0,<3.0
-
-
+pydantic-settings==2.7.1
+python-multipart==0.0.20
+requests==2.34.2

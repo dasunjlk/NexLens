@@ -17,11 +17,17 @@ capabilities, derived only from scheduled tasks and the HLD:
 | Recognize | Single endpoint wiring the router and registered pipelines | Sprint Plan T031 | TBD |
 | Multi-image reasoning | Multi-image evidence consolidation | Sprint Plan T070 | TBD |
 | Symbolic solve | SymPy step-by-step equation solving | HLD §5.5; AI/ML §5 | TBD |
-| Cloud-model passthrough | Scrubbed image/text + task prompt → structured JSON | HLD §6.4 | TBD |
+| Cloud-model passthrough | Scrubbed image/text + task prompt → structured JSON | HLD §6.4 | `POST /v1/gemini/generate` (Supabase bearer token required; structured output validated against the supplied response schema) |
 | Plant identification passthrough | Pl@ntNet species candidates | HLD §6.2 | TBD |
 
 All proxy requests must carry a valid Supabase token; per-user request limits protect the cost
 ceiling and free-tier quotas [HLD §7.3].
+
+The Gemini passthrough retries transient upstream timeouts, rate limits and server errors at most
+once by default; `GEMINI_MAX_RETRIES` bounds retries. The proxy uses configured request timeouts,
+does not log prompts, images, bearer tokens or API keys, and returns a structured proxy error
+envelope for authentication, rate-limit and upstream failures [HLD §6.4, §7.3, §7.6; SRS IR-34,
+IR-47].
 
 ## 2. External service interfaces
 
