@@ -3,6 +3,16 @@
 App releases are tagged `v<sprint>` at sprint end [Sprint Plan §1]; release notes per release are
 also delivered with the APK [SRS §2.6 Release notes].
 
+## [Unreleased] — SP01 (T015, branch Task/T015-supabase-setup)
+
+### Added
+- Supabase Auth profile synchronization and RLS-protected profiles, consent records, and
+  consent-gated training contribution metadata [HLD §4.5, §7.2-7.5; SRS DR-07/08, FR-106..112].
+- Private `training-images` bucket with per-user folder isolation and JPEG/PNG/WebP, 10 MiB
+  upload constraints.
+- Backend Supabase environment settings, Pydantic contracts for profiles, consent, and
+  contributions, plus migration/configuration tests.
+
 ## [Unreleased] — SP01 (T009, branch `22-t009-evaluation-harness-accuracy-confusion-matrix-latency`)
 
 ### Added
@@ -139,6 +149,7 @@ also delivered with the APK [SRS §2.6 Release notes].
 - Setup guide (T006): documented Flutter SDK 3.47.x (Dart `>=3.13.0 <4.0.0`) requirements and app build/run/test commands in `docs/setup.md`.
 - Design system and Flutter theme (T018): implemented Material 3 ThemeData (light and dark mode) with domain color tokens, typography scale, spacing tokens, responsive breakpoints for Phone (<600dp) and Tablet (>=600dp) viewports, core reusable widgets (`AppButton`, `AppCard`, `DomainChip`, `AppTextField`, `LoadingIndicator`, `ResponsiveLayout`), and comprehensive widget tests.
 - Camera capture screen (T019): implemented camera capture screen rough UI with corner bracket framing box, mode selector pills (`Single`, `Multi`, `Video`, `Scan`), gallery button, shutter ring, switch camera control, and widget tests.
+- Encrypted local database schema (T013): implemented SQLite + Drift ORM database schema with SQLCipher AES-256 encryption and Android KeyStore key binding, supporting Captures, RecognitionResults, ConversationMessages, ApiCaches, UserProfiles, CostLogs, and ConsentRecords tables.
 - Responsive UI foundation: extended `AppBreakpoints` / `ResponsiveLayout` for width-first compact vs expanded layouts; adapted Splash and Capture for phone/tablet × portrait/landscape; documented conventions in `docs/screens/responsive-ui.md`.
 
 ## [Unreleased] — SP01 (T011, branch `Task/T011-barcode-decode`)
