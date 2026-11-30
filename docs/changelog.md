@@ -139,6 +139,7 @@ also delivered with the APK [SRS §2.6 Release notes].
 - Setup guide (T006): documented Flutter SDK 3.47.x (Dart `>=3.13.0 <4.0.0`) requirements and app build/run/test commands in `docs/setup.md`.
 - Design system and Flutter theme (T018): implemented Material 3 ThemeData (light and dark mode) with domain color tokens, typography scale, spacing tokens, responsive breakpoints for Phone (<600dp) and Tablet (>=600dp) viewports, core reusable widgets (`AppButton`, `AppCard`, `DomainChip`, `AppTextField`, `LoadingIndicator`, `ResponsiveLayout`), and comprehensive widget tests.
 - Camera capture screen (T019): implemented camera capture screen rough UI with corner bracket framing box, mode selector pills (`Single`, `Multi`, `Video`, `Scan`), gallery button, shutter ring, switch camera control, and widget tests.
+- Encrypted local database schema (T013): implemented SQLite + Drift ORM database schema with SQLCipher AES-256 encryption and Android KeyStore key binding, supporting Captures, RecognitionResults, ConversationMessages, ApiCaches, UserProfiles, CostLogs, and ConsentRecords tables.
 - Responsive UI foundation: extended `AppBreakpoints` / `ResponsiveLayout` for width-first compact vs expanded layouts; adapted Splash and Capture for phone/tablet × portrait/landscape; documented conventions in `docs/screens/responsive-ui.md`.
 
 ## [Unreleased] — SP01 (T011, branch `Task/T011-barcode-decode`)
