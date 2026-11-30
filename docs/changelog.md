@@ -189,3 +189,11 @@ also delivered with the APK [SRS §2.6 Release notes].
   §7.6; SRS IR-34, IR-47].
 - Offline unit and endpoint tests for settings, Supabase bearer verification, rate limiting,
   Gemini request/response handling, retries, and error responses.
+
+## [Unreleased]
+
+### Added
+- Implemented Open Food Facts API client for packaged food product lookup.
+- Implemented Open Library API client for ISBN-based book lookup.
+- Added recorded API response fixtures for offline testing.
+- Added offline unit tests for product lookup clients using fake HTTP responses.
