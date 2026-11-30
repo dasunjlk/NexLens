@@ -5,10 +5,19 @@ import 'package:http/http.dart' as http;
 import '../models/food_product.dart';
 
 class OpenFoodFactsClient {
-  OpenFoodFactsClient({http.Client? client})
-    : _client = client ?? http.Client();
+  static const defaultUserAgent =
+      'NexLens/1.0 (https://github.com/dasunjlk/NexLens)';
+  static const defaultTimeout = Duration(seconds: 10);
+
+  OpenFoodFactsClient({
+    http.Client? client,
+    this.userAgent = defaultUserAgent,
+    this.timeout = defaultTimeout,
+  }) : _client = client ?? http.Client();
 
   final http.Client _client;
+  final String userAgent;
+  final Duration timeout;
 
   Future<FoodProduct?> getProductByBarcode(String barcode) async {
     final normalizedBarcode = barcode.trim();
@@ -22,10 +31,12 @@ class OpenFoodFactsClient {
     );
 
     try {
-      final response = await _client.get(
-        uri,
-        headers: const {'Accept': 'application/json'},
-      );
+      final response = await _client
+          .get(
+            uri,
+            headers: {'Accept': 'application/json', 'User-Agent': userAgent},
+          )
+          .timeout(timeout);
 
       if (response.statusCode < 200 || response.statusCode >= 300) {
         return null;

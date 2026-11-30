@@ -10,9 +10,11 @@ class FakeHttpClient extends http.BaseClient {
 
   final int statusCode;
   final String body;
+  http.BaseRequest? lastRequest;
 
   @override
   Future<http.StreamedResponse> send(http.BaseRequest request) async {
+    lastRequest = request;
     return http.StreamedResponse(
       Stream<List<int>>.value(utf8.encode(body)),
       statusCode,
@@ -26,11 +28,15 @@ void main() {
       final fixture = File(
         'test/features/product/lookup/fixtures/open_food_facts_product.json',
       ).readAsStringSync();
-      final client = OpenFoodFactsClient(
-        client: FakeHttpClient(statusCode: 200, body: fixture),
-      );
+      final fakeHttp = FakeHttpClient(statusCode: 200, body: fixture);
+      final client = OpenFoodFactsClient(client: fakeHttp);
 
       final product = await client.getProductByBarcode('1234567890123');
+
+      expect(
+        fakeHttp.lastRequest?.headers['User-Agent'],
+        OpenFoodFactsClient.defaultUserAgent,
+      );
 
       expect(product, isNotNull);
       expect(product!.name, 'Peanut Butter Crunchy');

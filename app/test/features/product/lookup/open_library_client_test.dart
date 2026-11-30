@@ -10,9 +10,11 @@ class FakeHttpClient extends http.BaseClient {
 
   final int statusCode;
   final String body;
+  http.BaseRequest? lastRequest;
 
   @override
   Future<http.StreamedResponse> send(http.BaseRequest request) async {
+    lastRequest = request;
     return http.StreamedResponse(
       Stream<List<int>>.value(utf8.encode(body)),
       statusCode,
@@ -26,11 +28,15 @@ void main() {
       final fixture = File(
         'test/features/product/lookup/fixtures/open_library_book.json',
       ).readAsStringSync();
-      final client = OpenLibraryClient(
-        client: FakeHttpClient(statusCode: 200, body: fixture),
-      );
+      final fakeHttp = FakeHttpClient(statusCode: 200, body: fixture);
+      final client = OpenLibraryClient(client: fakeHttp);
 
       final book = await client.getBookByIsbn('9780547928227');
+
+      expect(
+        fakeHttp.lastRequest?.headers['User-Agent'],
+        OpenLibraryClient.defaultUserAgent,
+      );
 
       expect(book, isNotNull);
       expect(book!.title, 'The Hobbit');
