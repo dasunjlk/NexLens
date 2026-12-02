@@ -8,6 +8,15 @@ also delivered with the APK [SRS §2.6 Release notes].
 ### Added
 - Added mock auth, validated Login/Register screens, loading/errors, routing, and focused tests [#127].
 
+## [Unreleased] — SP01 (T020.1, #126)
+
+### Added
+- Implemented 5-domain mock result layouts (`ProductResultCard`, `TextResultCard`,
+  `EquationResultCard`, `FoodResultCard`, `FloraFaunaResultCard`), `ResultTopBar`,
+  `BottomChatBar`, `ResultScreen` with responsive tablet width constraint, mock domain data
+  (`app/lib/features/result/domain/mock_result_data.dart`), and phone/tablet widget tests
+  (`app/test/features/result/result_screen_test.dart`) [#126].
+
 ## [Unreleased] — SP01 (T007, branch `20-t007-router-output-contract-v1`)
 
 ### Added
