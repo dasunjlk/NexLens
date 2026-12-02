@@ -3,6 +3,11 @@
 App releases are tagged `v<sprint>` at sprint end [Sprint Plan §1]; release notes per release are
 also delivered with the APK [SRS §2.6 Release notes].
 
+## [Unreleased] — SP01 (T020.2, #127)
+
+### Added
+- Added mock auth, validated Login/Register screens, loading/errors, routing, and focused tests [#127].
+
 ## [Unreleased] — SP01 (T020.1, #126)
 
 ### Added
