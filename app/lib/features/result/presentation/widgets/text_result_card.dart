@@ -16,6 +16,10 @@ class _TextResultCardState extends State<TextResultCard> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final surfaceColor = theme.colorScheme.surface;
+    final dividerColor = theme.colorScheme.outlineVariant;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -23,7 +27,7 @@ class _TextResultCardState extends State<TextResultCard> {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
           decoration: BoxDecoration(
-            color: Colors.grey.shade200,
+            color: theme.colorScheme.surfaceContainerHighest,
             borderRadius: BorderRadius.circular(12),
           ),
           child: Text(
@@ -31,7 +35,7 @@ class _TextResultCardState extends State<TextResultCard> {
             style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w500,
-              color: Colors.grey.shade800,
+              color: theme.colorScheme.onSurfaceVariant,
             ),
           ),
         ),
@@ -41,7 +45,7 @@ class _TextResultCardState extends State<TextResultCard> {
         Container(
           padding: const EdgeInsets.all(4),
           decoration: BoxDecoration(
-            color: Colors.grey.shade200,
+            color: theme.colorScheme.surfaceContainerHighest,
             borderRadius: BorderRadius.circular(24),
           ),
           child: Row(
@@ -49,6 +53,7 @@ class _TextResultCardState extends State<TextResultCard> {
               _buildTabPill('Transcript', 0),
               _buildTabPill('Translation', 1),
               _buildTabPill('Summary', 2),
+              _buildTabPill('Explain', 3),
             ],
           ),
         ),
@@ -64,9 +69,9 @@ class _TextResultCardState extends State<TextResultCard> {
                   vertical: 6,
                 ),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: surfaceColor,
                   borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: Colors.grey.shade300),
+                  border: Border.all(color: dividerColor),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -90,16 +95,17 @@ class _TextResultCardState extends State<TextResultCard> {
             const SizedBox(width: 8),
             OutlinedButton.icon(
               onPressed: () {},
-              icon: const Icon(Icons.copy, size: 16, color: Colors.black87),
-              label: const Text(
-                'Copy',
-                style: TextStyle(color: Colors.black87, fontSize: 13),
+              icon: Icon(
+                Icons.copy,
+                size: 16,
+                color: theme.colorScheme.onSurface,
               ),
+              label: const Text('Copy'),
               style: OutlinedButton.styleFrom(
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(20),
                 ),
-                side: BorderSide(color: Colors.grey.shade300),
+                side: BorderSide(color: dividerColor),
               ),
             ),
           ],

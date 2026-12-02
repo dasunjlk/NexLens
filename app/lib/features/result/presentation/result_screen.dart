@@ -18,8 +18,10 @@ class ResultScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
     return Scaffold(
-      backgroundColor: const Color(0xFFF7F7F8),
+      backgroundColor: theme.scaffoldBackgroundColor,
       appBar: const ResultTopBar(),
       body: Column(
         children: [

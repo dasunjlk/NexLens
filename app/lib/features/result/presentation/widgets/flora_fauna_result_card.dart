@@ -69,6 +69,9 @@ class FloraFaunaResultCard extends StatelessWidget {
         ),
         const SizedBox(height: 16),
 
+        Text(data.taxonomy, style: Theme.of(context).textTheme.bodyMedium),
+        const SizedBox(height: 12),
+
         // Species Progress Matches List
         ...data.speciesMatches.map((m) {
           final name = m['name'] as String;

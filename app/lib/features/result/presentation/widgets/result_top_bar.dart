@@ -10,15 +10,12 @@ class ResultTopBar extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return AppBar(
-      backgroundColor: Colors.white,
+      backgroundColor: theme.colorScheme.surface,
       elevation: 0,
       leading: IconButton(
-        icon: const Icon(
-          Icons.arrow_back_ios_new,
-          color: Colors.black87,
-          size: 20,
-        ),
+        icon: const Icon(Icons.arrow_back_ios_new, size: 20),
         onPressed: onBackPressed ?? () => Navigator.of(context).maybePop(),
       ),
       title: const Text(

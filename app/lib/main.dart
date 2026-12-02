@@ -30,8 +30,8 @@ class NexLensApp extends StatelessWidget {
       title: 'NexLens',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
-      darkTheme: AppTheme.darkTheme,
-      home: const ResultScreen(domain: ResultDomain.flora),
+      themeMode: ThemeMode.light,
+      home: const ResultScreen(domain: ResultDomain.food),
     );
   }
 }

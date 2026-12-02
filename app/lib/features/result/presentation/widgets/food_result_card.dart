@@ -119,6 +119,28 @@ class FoodResultCard extends StatelessWidget {
         ),
         const SizedBox(height: 20),
 
+        Text(
+          'ESTIMATED NUTRITION',
+          style: Theme.of(context).textTheme.labelSmall,
+        ),
+        const SizedBox(height: 8),
+        ...data.nutrition.entries.map(
+          (entry) => Padding(
+            padding: const EdgeInsets.only(bottom: 4),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(entry.key),
+                Text(
+                  entry.value,
+                  style: const TextStyle(fontWeight: FontWeight.w600),
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 16),
+
         // Recipe Expansion Box
         Container(
           padding: const EdgeInsets.all(16),

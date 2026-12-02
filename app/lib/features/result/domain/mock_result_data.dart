@@ -93,12 +93,17 @@ class MockFoodData {
   final String domainLabel;
   final List<String> alternatives;
   final List<String> estimatedIngredients;
+  final Map<String, String> nutrition;
 
   const MockFoodData({
     required this.title,
     required this.domainLabel,
     required this.alternatives,
     required this.estimatedIngredients,
+    this.nutrition = const {
+      'Calories': 'Approx. 620 kcal',
+      'Protein': 'Approx. 31 g',
+    },
   });
 
   static const sample = MockFoodData(
@@ -114,12 +119,14 @@ class MockFloraData {
   final String provider;
   final List<Map<String, dynamic>> speciesMatches;
   final String careNote;
+  final String taxonomy;
 
   const MockFloraData({
     required this.domainLabel,
     required this.provider,
     required this.speciesMatches,
     required this.careNote,
+    this.taxonomy = 'Family: Araceae · Genus: Monstera',
   });
 
   static const sample = MockFloraData(

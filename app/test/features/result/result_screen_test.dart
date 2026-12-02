@@ -25,6 +25,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('Transcript'), findsOneWidget);
+    expect(find.text('Explain'), findsOneWidget);
 
     // Equation Domain
     await tester.pumpWidget(
@@ -39,6 +40,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('Likely: Chicken kottu'), findsOneWidget);
+    expect(find.text('ESTIMATED NUTRITION'), findsOneWidget);
 
     // Flora Domain
     await tester.pumpWidget(
@@ -46,6 +48,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('Top matches shown.'), findsOneWidget);
+    expect(find.text('Family: Araceae · Genus: Monstera'), findsOneWidget);
   });
 
   testWidgets('ResultScreen renders cleanly on tablet viewport', (

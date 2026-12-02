@@ -7,9 +7,10 @@ class BottomChatBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      color: Colors.white,
+      color: theme.colorScheme.surface,
       child: SafeArea(
         top: false,
         child: Center(
@@ -41,10 +42,8 @@ class BottomChatBar extends StatelessWidget {
                   child: Container(
                     width: 44,
                     height: 44,
-                    decoration: const BoxDecoration(
-                      color: Color(
-                        0xFF5B4DFB,
-                      ), // Purple primary accent from Figma
+                    decoration: BoxDecoration(
+                      color: theme.colorScheme.primary,
                       shape: BoxShape.circle,
                     ),
                     child: const Icon(

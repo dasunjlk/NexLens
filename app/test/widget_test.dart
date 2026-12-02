@@ -14,7 +14,11 @@ void main() {
 
     await tester.pumpWidget(const ProviderScope(child: NexLensApp()));
     expect(find.text('Result'), findsOneWidget);
-    expect(find.text('Top matches shown.'), findsOneWidget);
+    expect(find.text('Likely: Chicken kottu'), findsOneWidget);
+    expect(
+      tester.widget<MaterialApp>(find.byType(MaterialApp)).themeMode,
+      ThemeMode.light,
+    );
 
     await tester.pump(const Duration(milliseconds: 2500));
     await tester.pumpAndSettle();

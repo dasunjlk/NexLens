@@ -66,6 +66,11 @@ class ProductResultCard extends StatelessWidget {
           '${data.provider} · ${data.age}',
           style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
         ),
+        const SizedBox(height: 4),
+        Text(
+          '${data.brand} · ${data.barcode}',
+          style: Theme.of(context).textTheme.bodyMedium,
+        ),
         const SizedBox(height: 20),
 
         // Nutrition Metrics (2x2 Grid on Mobile, 4-in-1 Row on Tablet)

@@ -9,6 +9,10 @@ class EquationResultCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final outlineColor = colorScheme.outlineVariant;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -16,7 +20,7 @@ class EquationResultCard extends StatelessWidget {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
           decoration: BoxDecoration(
-            color: Colors.grey.shade200,
+            color: colorScheme.surfaceContainerHighest,
             borderRadius: BorderRadius.circular(12),
           ),
           child: Text(
@@ -24,7 +28,7 @@ class EquationResultCard extends StatelessWidget {
             style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w500,
-              color: Colors.grey.shade800,
+              color: colorScheme.onSurfaceVariant,
             ),
           ),
         ),
@@ -35,20 +39,23 @@ class EquationResultCard extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
           width: double.infinity,
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: colorScheme.surface,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: Colors.grey.shade200),
+            border: Border.all(color: outlineColor),
           ),
           child: Column(
             children: [
               Text(
                 'We read',
-                style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+                style: TextStyle(
+                  fontSize: 12,
+                  color: colorScheme.onSurfaceVariant,
+                ),
               ),
               const SizedBox(height: 12),
               Text(
                 data.expression,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 28,
                   fontWeight: FontWeight.bold,
                   fontFamily: 'serif',
@@ -57,20 +64,20 @@ class EquationResultCard extends StatelessWidget {
               const SizedBox(height: 12),
               OutlinedButton.icon(
                 onPressed: () {},
-                icon: const Icon(
+                icon: Icon(
                   Icons.edit_outlined,
                   size: 16,
-                  color: Colors.black87,
+                  color: colorScheme.onSurface,
                 ),
-                label: const Text(
+                label: Text(
                   'Edit',
-                  style: TextStyle(color: Colors.black87, fontSize: 13),
+                  style: TextStyle(color: colorScheme.onSurface, fontSize: 13),
                 ),
                 style: OutlinedButton.styleFrom(
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(20),
                   ),
-                  side: BorderSide(color: Colors.grey.shade300),
+                  side: BorderSide(color: outlineColor),
                 ),
               ),
             ],
@@ -85,16 +92,16 @@ class EquationResultCard extends StatelessWidget {
           child: ElevatedButton(
             onPressed: () {},
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF5B4DFB), // Purple primary accent
+              backgroundColor: colorScheme.primary, // Purple primary accent
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
               ),
               elevation: 0,
             ),
-            child: const Text(
+            child: Text(
               'Looks right — Solve',
               style: TextStyle(
-                color: Colors.white,
+                color: colorScheme.onPrimary,
                 fontSize: 15,
                 fontWeight: FontWeight.bold,
               ),
@@ -104,12 +111,12 @@ class EquationResultCard extends StatelessWidget {
         const SizedBox(height: 24),
 
         // Solution Steps List
-        const Text(
+        Text(
           'Solution',
           style: TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.bold,
-            color: Colors.black87,
+            color: colorScheme.onSurface,
           ),
         ),
         const SizedBox(height: 12),
@@ -118,28 +125,25 @@ class EquationResultCard extends StatelessWidget {
             margin: const EdgeInsets.only(bottom: 8),
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: colorScheme.surface,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: Colors.grey.shade200),
+              border: Border.all(color: outlineColor),
             ),
             child: Row(
               children: [
                 Expanded(
                   child: Text(
                     s['step'] ?? '',
-                    style: const TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w500,
-                    ),
+                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
                   ),
                 ),
                 const SizedBox(width: 8),
                 Text(
                   s['math'] ?? '',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF5B4DFB),
+                    color: colorScheme.primary,
                   ),
                 ),
                 const SizedBox(width: 4),
@@ -154,26 +158,26 @@ class EquationResultCard extends StatelessWidget {
         Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: const Color(0xFFF3F0FF), // Soft purple answer box
+            color: colorScheme.primaryContainer, // Soft purple answer box
             borderRadius: BorderRadius.circular(12),
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
+              Text(
                 'Answer',
                 style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.bold,
-                  color: Colors.black87,
+                  color: colorScheme.onPrimaryContainer,
                 ),
               ),
               Text(
                 data.answer,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 24,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFF5B4DFB),
+                  color: colorScheme.onPrimaryContainer,
                 ),
               ),
             ],
