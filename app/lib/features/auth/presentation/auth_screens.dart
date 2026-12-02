@@ -6,7 +6,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_text_field.dart';
-import '../../capture/presentation/capture_screen.dart';
 import '../providers/auth_provider.dart';
 
 class LoginScreen extends AuthScreen {
