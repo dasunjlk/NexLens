@@ -60,10 +60,7 @@ class AuthController extends Notifier<AuthState> {
       await action();
       state = const AuthState(status: AuthStatus.authenticated);
     } on AuthException catch (error) {
-      state = AuthState(
-        status: AuthStatus.error,
-        errorMessage: error.message,
-      );
+      state = AuthState(status: AuthStatus.error, errorMessage: error.message);
     }
   }
 }

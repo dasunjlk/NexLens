@@ -94,9 +94,8 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                     tooltip: _obscurePassword
                         ? 'Show password'
                         : 'Hide password',
-                    onPressed: () => setState(
-                      () => _obscurePassword = !_obscurePassword,
-                    ),
+                    onPressed: () =>
+                        setState(() => _obscurePassword = !_obscurePassword),
                     icon: Icon(
                       _obscurePassword
                           ? Icons.visibility_outlined
@@ -122,15 +121,11 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                       : () {
                           ref.read(authProvider.notifier).clearErrors();
                           Navigator.of(context).pushReplacementNamed(
-                            widget.registering
-                                ? '/login'
-                                : '/register',
+                            widget.registering ? '/login' : '/register',
                           );
                         },
                   child: Text(
-                    widget.registering
-                        ? 'Sign in instead'
-                        : 'Create account',
+                    widget.registering ? 'Sign in instead' : 'Create account',
                   ),
                 ),
               ],
