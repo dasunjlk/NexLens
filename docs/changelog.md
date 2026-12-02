@@ -3,6 +3,15 @@
 App releases are tagged `v<sprint>` at sprint end [Sprint Plan §1]; release notes per release are
 also delivered with the APK [SRS §2.6 Release notes].
 
+## [Unreleased] — SP01 (T020.1, #126)
+
+### Added
+- Implemented 5-domain mock result layouts (`ProductResultCard`, `TextResultCard`,
+  `EquationResultCard`, `FoodResultCard`, `FloraFaunaResultCard`), `ResultTopBar`,
+  `BottomChatBar`, `ResultScreen` with responsive tablet width constraint, mock domain data
+  (`app/lib/features/result/domain/mock_result_data.dart`), and phone/tablet widget tests
+  (`app/test/features/result/result_screen_test.dart`) [#126].
+
 ## [Unreleased] — SP01 (T007, branch `20-t007-router-output-contract-v1`)
 
 ### Added
