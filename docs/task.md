@@ -56,7 +56,7 @@ it shows its embedded snapshot).
 | T014 | SP01 | Pipeline interface and registry | Review | Varminsiva | 2 | T005, T007 (SS) | `Task/T014-pipeline-interface` | API contracts |
 | T015 | SP01 | Supabase setup (auth, tables, RLS, storage) | Review | Varminsiva | 2 | T004 | `Task/T015-supabase-setup` | Backend database |
 | T016 | SP01 | API proxy skeleton and Gemini client | Review | Varminsiva | 3 | T004, T014 | `Task/T016-api-proxy` | Backend API |
-| T017 | SP01 | On-device OCR baseline for the text lane | Blocked | Varminsiva | 2 | T014, T016 | `Task/T017-text-ocr` | Text pipeline |
+| T017 | SP01 | On-device OCR baseline for the text lane | Review | Pawani | 2 | T014, T016 | `Task/T017-text-ocr` | Text pipeline |
 | T018 | SP01 | Design system and Flutter theme | Done | Isira | 3 | T006 | `Task/T018-design-system` | Mobile shared UI |
 | T019 | SP01 | Camera capture screen | Review | Isira | 2 | T018 | `Task/T019-capture-screen` | Mobile capture |
 | T020 | SP01 | Result layouts (mock data) and auth screens | Ready | Isira | 2 | T018 | `Task/T020-result-auth-ui` | Mobile UI |

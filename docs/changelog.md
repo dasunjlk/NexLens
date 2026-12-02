@@ -197,3 +197,11 @@ also delivered with the APK [SRS §2.6 Release notes].
 - Implemented Open Library API client for ISBN-based book lookup.
 - Added recorded API response fixtures for offline testing.
 - Added offline unit tests for product lookup clients using fake HTTP responses.
+
+## T017 - On-device OCR baseline for the text lane
+
+### Added
+- Added Google ML Kit based on-device OCR service for extracting printed text from images.
+- Added OCR result model to store extracted text, blocks, and lines.
+- Added offline unit tests for OCR recognition flow, empty results, invalid image handling, and OCR failures.
+
