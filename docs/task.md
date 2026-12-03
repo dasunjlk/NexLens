@@ -59,7 +59,7 @@ it shows its embedded snapshot).
 | T017 | SP01 | On-device OCR baseline for the text lane | Review | Pawani | 2 | T014, T016 | `Task/T017-text-ocr` | Text pipeline |
 | T018 | SP01 | Design system and Flutter theme | Done | Isira | 3 | T006 | `Task/T018-design-system` | Mobile shared UI |
 | T019 | SP01 | Camera capture screen | Review | Isira | 2 | T018 | `Task/T019-capture-screen` | Mobile capture |
-| T020 | SP01 | Result layouts (mock data) and auth screens | Ready | Isira | 2 | T018 | `Task/T020-result-auth-ui` | Mobile UI |
+| T020 | SP01 | Result layouts (mock data) and auth screens | Review | Isira | 2 | T018 | `Task/T020-result-auth-ui` | Mobile UI |
 | T021 | SP01 | Chat shell with mock responses | Blocked | Isira | 2 | T018, T020 | `Task/T021-chat-shell` | Mobile UI |
 | T022 | SP02 | Deterministic pre-filter router strategy | Blocked | Dasun | 2 | T007, T011, T017 | `Task/T022-router-prefilter` | Router |
 | T023 | SP02 | Vision-model classifier router strategy | Blocked | Dasun | 3 | T007, T016 | `Task/T023-router-vlm` | Router |
@@ -135,3 +135,5 @@ it shows its embedded snapshot).
 | T093 | SP07 | Deployment verification (redeploy, backup and restore) | Blocked | Varminsiva | 2 | T082 | `Task/T093-deployment-verification` | CI and infrastructure |
 | T094 | SP07 | Application UI bug fixes | Blocked | Isira | 3 | T078 | `Task/T094-ui-fixes` | Mobile UI |
 | T095 | SP07 | Onboarding and in-app help | Blocked | Isira | 2 | T085 | `Task/T095-in-app-help` | Mobile UI |
+
+### T020.2 status: Review — Login and register auth screens [#127] (`Task/T020-auth-screens`)
