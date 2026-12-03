@@ -20,7 +20,7 @@ void main() {
     await imageDirectory.delete(recursive: true);
   });
 
-  test('recognizes full text, blocks, and lines from the image path', () async {
+  test('recognizes text, blocks, lines, region boxes, and languages', () async {
     final recognizer = FakeTextRecognizer(
       RecognizedText(
         text: 'NexLens\nOCR',
@@ -28,8 +28,8 @@ void main() {
           TextBlock(
             text: 'NexLens OCR',
             lines: [_line('NexLens'), _line('OCR')],
-            boundingBox: Rect.zero,
-            recognizedLanguages: const [],
+            boundingBox: const Rect.fromLTWH(10, 20, 120, 40),
+            recognizedLanguages: const ['en', 'en'],
             cornerPoints: const [],
           ),
         ],
@@ -43,6 +43,8 @@ void main() {
     expect(result.text, 'NexLens\nOCR');
     expect(result.blocks, ['NexLens OCR']);
     expect(result.lines, ['NexLens', 'OCR']);
+    expect(result.regionBoxes, [const Rect.fromLTWH(10, 20, 120, 40)]);
+    expect(result.detectedLanguages, ['en']);
 
     await service.dispose();
     expect(recognizer.closeCount, 1);
@@ -59,6 +61,8 @@ void main() {
     expect(result.text, isEmpty);
     expect(result.blocks, isEmpty);
     expect(result.lines, isEmpty);
+    expect(result.regionBoxes, isEmpty);
+    expect(result.detectedLanguages, isEmpty);
   });
 
   test('rejects a missing image path before calling ML Kit', () async {

@@ -24,17 +24,33 @@ class OnDeviceOCRService {
         return OCRResult.empty();
       }
 
-      final blocks = recognizedText.blocks
+      final nonEmptyBlocks = recognizedText.blocks
+          .where((block) => block.text.trim().isNotEmpty)
+          .toList(growable: false);
+      final blocks = nonEmptyBlocks
           .map((block) => block.text)
-          .where((text) => text.trim().isNotEmpty)
+          .toList(growable: false);
+      final regionBoxes = nonEmptyBlocks
+          .map((block) => block.boundingBox)
           .toList(growable: false);
       final lines = recognizedText.blocks
           .expand((block) => block.lines)
           .map((line) => line.text)
           .where((text) => text.trim().isNotEmpty)
           .toList(growable: false);
+      final detectedLanguages = <String>{
+        for (final block in nonEmptyBlocks)
+          for (final lang in block.recognizedLanguages)
+            if (lang.trim().isNotEmpty) lang.trim(),
+      }.toList(growable: false);
 
-      return OCRResult(text: recognizedText.text, blocks: blocks, lines: lines);
+      return OCRResult(
+        text: recognizedText.text,
+        blocks: blocks,
+        lines: lines,
+        regionBoxes: regionBoxes,
+        detectedLanguages: detectedLanguages,
+      );
     } catch (error, stackTrace) {
       Error.throwWithStackTrace(OnDeviceOCRException(error), stackTrace);
     }
