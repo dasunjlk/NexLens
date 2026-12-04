@@ -32,6 +32,8 @@ final mockChatRepositoryProvider = Provider<MockChatRepository>(
 );
 
 class ChatNotifier extends Notifier<ChatState> {
+  int _nextId = 100;
+
   @override
   ChatState build() {
     final repo = ref.read(mockChatRepositoryProvider);
@@ -44,10 +46,10 @@ class ChatNotifier extends Notifier<ChatState> {
 
   Future<void> sendMessage(String text) async {
     final query = text.trim();
-    if (query.isEmpty) return;
+    if (query.isEmpty || state.isLoading) return;
 
     final userMsg = ChatMessage(
-      id: DateTime.now().millisecondsSinceEpoch.toString(),
+      id: 'user_${_nextId++}',
       text: query,
       isUser: true,
       timestamp: DateTime.now(),
@@ -60,6 +62,7 @@ class ChatNotifier extends Notifier<ChatState> {
 
     final repo = ref.read(mockChatRepositoryProvider);
     final botMsg = await repo.getResponse(query);
+    if (!ref.mounted) return;
 
     state = state.copyWith(
       messages: [...state.messages, botMsg],

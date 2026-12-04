@@ -1,42 +1,51 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/app_spacing.dart';
+
 class SuggestedQuestionPills extends StatelessWidget {
   final List<String> questions;
   final ValueChanged<String> onSelectQuestion;
+  final bool enabled;
 
   const SuggestedQuestionPills({
     super.key,
     required this.questions,
     required this.onSelectQuestion,
+    this.enabled = true,
   });
 
   @override
   Widget build(BuildContext context) {
     if (questions.isEmpty) return const SizedBox.shrink();
 
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: AppSpacing.sm,
+      ),
       child: Wrap(
-        spacing: 8,
+        spacing: AppSpacing.sm,
         children: questions
             .map(
               (q) => OutlinedButton(
-                onPressed: () => onSelectQuestion(q),
+                onPressed: enabled ? () => onSelectQuestion(q) : null,
                 style: OutlinedButton.styleFrom(
-                  backgroundColor: Colors.white,
+                  backgroundColor: colorScheme.surface,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(20),
                   ),
-                  side: BorderSide(color: Colors.grey.shade300),
+                  side: BorderSide(color: colorScheme.outlineVariant),
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 8,
+                    horizontal: AppSpacing.md,
+                    vertical: AppSpacing.sm,
                   ),
                 ),
                 child: Text(
                   q,
-                  style: const TextStyle(
-                    color: Colors.black87,
+                  style: theme.textTheme.bodyMedium?.copyWith(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
                   ),

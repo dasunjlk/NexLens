@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/app_spacing.dart';
 import '../../domain/chat_message.dart';
 
 class ChatBubble extends StatelessWidget {
@@ -9,23 +10,32 @@ class ChatBubble extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
     if (message.isUser) {
-      // User Message Bubble (Purple, Right-aligned)
       return Align(
         alignment: Alignment.centerRight,
         child: Container(
-          margin: const EdgeInsets.only(left: 48, right: 16, top: 8, bottom: 8),
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          margin: const EdgeInsets.only(
+            left: 48,
+            right: AppSpacing.md,
+            top: AppSpacing.sm,
+            bottom: AppSpacing.sm,
+          ),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.md,
+            vertical: 12,
+          ),
           decoration: BoxDecoration(
-            color: const Color(0xFF5B4DFB), // Purple user bubble
-            borderRadius: BorderRadius.circular(16)
+            color: colorScheme.primary,
+            borderRadius: BorderRadius.circular(AppRadii.large)
                 .copyWith(bottomRight: Radius.zero),
           ),
           child: Text(
             message.text,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 14,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: colorScheme.onPrimary,
               fontWeight: FontWeight.w500,
             ),
           ),
@@ -33,43 +43,45 @@ class ChatBubble extends StatelessWidget {
       );
     }
 
-    // Assistant Response Card Bubble (White, Left-aligned)
     return Align(
       alignment: Alignment.centerLeft,
       child: Container(
-        margin: const EdgeInsets.only(left: 16, right: 48, top: 8, bottom: 8),
+        margin: const EdgeInsets.only(
+          left: AppSpacing.md,
+          right: 48,
+          top: AppSpacing.sm,
+          bottom: AppSpacing.sm,
+        ),
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(16)
+          color: colorScheme.surface,
+          borderRadius: BorderRadius.circular(AppRadii.large)
               .copyWith(topLeft: Radius.zero),
-          border: Border.all(color: Colors.grey.shade200),
+          border: Border.all(color: colorScheme.outlineVariant),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
               message.text,
-              style: const TextStyle(
-                color: Colors.black87,
-                fontSize: 14,
-                height: 1.4,
-              ),
+              style: theme.textTheme.bodyMedium?.copyWith(height: 1.4),
             ),
             if (message.sourceAttribution != null) ...[
-              const SizedBox(height: 8),
+              const SizedBox(height: AppSpacing.sm),
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
                     message.sourceAttribution!,
-                    style: TextStyle(fontSize: 11, color: Colors.grey.shade600),
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: colorScheme.onSurfaceVariant,
+                    ),
                   ),
-                  const SizedBox(width: 4),
+                  const SizedBox(width: AppSpacing.xs),
                   Icon(
                     Icons.volume_up_outlined,
                     size: 14,
-                    color: Colors.grey.shade600,
+                    color: colorScheme.onSurfaceVariant,
                   ),
                 ],
               ),

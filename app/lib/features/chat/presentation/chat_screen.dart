@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/responsive_layout.dart';
 import '../providers/chat_provider.dart';
 import 'widgets/chat_bubble.dart';
@@ -27,30 +28,35 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     super.dispose();
   }
 
+  void _scrollToBottom() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_scrollController.hasClients) return;
+      _scrollController.animateTo(
+        _scrollController.position.maxScrollExtent,
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeOut,
+      );
+    });
+  }
+
   void _handleSend([String? query]) {
+    if (ref.read(chatProvider).isLoading) return;
+
     final text = query ?? _inputController.text;
     if (text.trim().isEmpty) return;
 
     ref.read(chatProvider.notifier).sendMessage(text);
     _inputController.clear();
-
-    Future.delayed(const Duration(milliseconds: 100), () {
-      if (_scrollController.hasClients) {
-        _scrollController.animateTo(
-          _scrollController.position.maxScrollExtent,
-          duration: const Duration(milliseconds: 300),
-          curve: Curves.easeOut,
-        );
-      }
-    });
+    _scrollToBottom();
   }
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     final chatState = ref.watch(chatProvider);
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF7F7F8),
+      backgroundColor: theme.scaffoldBackgroundColor,
       appBar: const ChatTopBar(),
       body: Column(
         children: [
@@ -62,13 +68,13 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
             child: ResponsiveLayout(
               mobile: ListView.builder(
                 controller: _scrollController,
-                padding: const EdgeInsets.only(top: 8, bottom: 8),
+                padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
                 itemCount:
                     chatState.messages.length + (chatState.isLoading ? 1 : 0),
                 itemBuilder: (context, index) {
                   if (index == chatState.messages.length) {
                     return const Padding(
-                      padding: EdgeInsets.all(16.0),
+                      padding: EdgeInsets.all(AppSpacing.md),
                       child: Center(
                         child: SizedBox(
                           width: 20,
@@ -89,10 +95,15 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           SuggestedQuestionPills(
             questions: chatState.suggestedQuestions,
             onSelectQuestion: (q) => _handleSend(q),
+            enabled: !chatState.isLoading,
           ),
 
           // Bottom Chat Input Bar
-          ChatInputBar(controller: _inputController, onSend: _handleSend),
+          ChatInputBar(
+            controller: _inputController,
+            onSend: _handleSend,
+            enabled: !chatState.isLoading,
+          ),
         ],
       ),
     );

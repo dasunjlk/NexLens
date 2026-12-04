@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/app_spacing.dart';
+
 class ChatTopBar extends StatelessWidget implements PreferredSizeWidget {
   final VoidCallback? onBackPressed;
   final VoidCallback? onMicPressed;
@@ -11,28 +13,30 @@ class ChatTopBar extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
     return AppBar(
-      backgroundColor: const Color(0xFFF7F7F8),
+      backgroundColor: theme.scaffoldBackgroundColor,
       elevation: 0,
       leading: Padding(
-        padding: const EdgeInsets.all(8.0),
+        padding: const EdgeInsets.all(AppSpacing.sm),
         child: CircleAvatar(
-          backgroundColor: Colors.grey.shade200,
+          backgroundColor: colorScheme.surfaceContainerHighest,
           child: IconButton(
-            icon: const Icon(
+            tooltip: 'Back',
+            icon: Icon(
               Icons.arrow_back_ios_new,
-              color: Colors.black87,
+              color: colorScheme.onSurface,
               size: 18,
             ),
             onPressed: onBackPressed ?? () => Navigator.of(context).maybePop(),
           ),
         ),
       ),
-      title: const Text(
+      title: Text(
         'Chat',
-        style: TextStyle(
-          color: Colors.black,
-          fontSize: 20,
+        style: theme.textTheme.titleLarge?.copyWith(
           fontWeight: FontWeight.bold,
         ),
       ),
@@ -41,11 +45,14 @@ class ChatTopBar extends StatelessWidget implements PreferredSizeWidget {
         Padding(
           padding: const EdgeInsets.only(right: 12),
           child: CircleAvatar(
-            backgroundColor: Colors.grey.shade200,
+            backgroundColor: colorScheme.surfaceContainerHighest,
             child: IconButton(
-              icon: const Icon(
+              tooltip: 'Voice input',
+              icon: Icon(
                 Icons.mic_none_rounded,
-                color: Colors.black87,
+                color: onMicPressed != null
+                    ? colorScheme.onSurface
+                    : colorScheme.onSurfaceVariant,
                 size: 20,
               ),
               onPressed: onMicPressed,
