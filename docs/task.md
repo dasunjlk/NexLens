@@ -60,7 +60,7 @@ it shows its embedded snapshot).
 | T018 | SP01 | Design system and Flutter theme | Done | Isira | 3 | T006 | `Task/T018-design-system` | Mobile shared UI |
 | T019 | SP01 | Camera capture screen | Review | Isira | 2 | T018 | `Task/T019-capture-screen` | Mobile capture |
 | T020 | SP01 | Result layouts (mock data) and auth screens | Review | Isira | 2 | T018 | `Task/T020-result-auth-ui` | Mobile UI |
-| T021 | SP01 | Chat shell with mock responses | Blocked | Isira | 2 | T018, T020 | `Task/T021-chat-shell` | Mobile UI |
+| T021 | SP01 | Chat shell with mock responses | Review | Isira | 2 | T018, T020 | `Task/T021-chat-shell` | Mobile UI |
 | T022 | SP02 | Deterministic pre-filter router strategy | Blocked | Dasun | 2 | T007, T011, T017 | `Task/T022-router-prefilter` | Router |
 | T023 | SP02 | Vision-model classifier router strategy | Blocked | Dasun | 3 | T007, T016 | `Task/T023-router-vlm` | Router |
 | T024 | SP02 | Confidence threshold and ask-user fallback policy | Blocked | Dasun | 2 | T022, T023, T009 | `Task/T024-uncertainty-policy` | Router |

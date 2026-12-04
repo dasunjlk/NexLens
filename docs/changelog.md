@@ -3,6 +3,11 @@
 App releases are tagged `v<sprint>` at sprint end [Sprint Plan §1]; release notes per release are
 also delivered with the APK [SRS §2.6 Release notes].
 
+## [Unreleased] — SP01 (T021, #34)
+
+### Added
+- Chat shell with mock responses (T021): implemented grounded conversation interface shell in `app/lib/features/chat/` with Figma-faithful user/assistant speech bubbles, result context header card, suggested question pills (`Allergens?`, `Compare`), Riverpod state management (`chatProvider`), and widget tests.
+
 ## [Unreleased] — SP01 (T020.2, #127)
 
 ### Added
