@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../domain/mock_result_data.dart';
 
@@ -55,7 +55,7 @@ class EquationResultCard extends StatelessWidget {
               const SizedBox(height: 12),
               Text(
                 data.expression,
-                style: TextStyle(
+                style: const TextStyle(
                   fontSize: 28,
                   fontWeight: FontWeight.bold,
                   fontFamily: 'serif',
@@ -134,7 +134,10 @@ class EquationResultCard extends StatelessWidget {
                 Expanded(
                   child: Text(
                     s['step'] ?? '',
-                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
                 ),
                 const SizedBox(width: 8),

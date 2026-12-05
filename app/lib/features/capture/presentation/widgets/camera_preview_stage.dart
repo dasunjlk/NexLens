@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'capture_colors.dart';
 import 'viewfinder_overlay.dart';

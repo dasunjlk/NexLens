@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Corner-bracket reticle: clamp(min(w,h) * 0.4, 120, 280), centered.
 class ViewfinderOverlay extends StatelessWidget {
