@@ -7,19 +7,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:nexlens/data/local/app_database.dart';
 
 void main() {
-  late AppDatabase db;
-
-  setUp(() {
-    db = AppDatabase(NativeDatabase.memory());
-  });
-
-  tearDown(() async {
-    await db.close();
-  });
-
   test(
     'AppDatabase inserts and retrieves CRUD records across all 7 tables',
     () async {
+      final db = AppDatabase(NativeDatabase.memory());
+      addTearDown(db.close);
+
       // 1. UserProfiles
       await db
           .into(db.userProfiles)
