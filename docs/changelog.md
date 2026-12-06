@@ -3,6 +3,18 @@
 App releases are tagged `v<sprint>` at sprint end [Sprint Plan §1]; release notes per release are
 also delivered with the APK [SRS §2.6 Release notes].
 
+## [Unreleased] — SP01 (T010, branch `23-t010-dataset-batch-1-first-50-images`)
+
+### Added
+- Batch 1 image preparation and Label Studio task export script (`ml/scripts/prepare_batch1.py`)
+  with EXIF/GPS stripping, orientation correction, deterministic shuffling, and provenance
+  validation, plus unit tests (`ml/tests/test_prepare_batch1.py`).
+- Batch 1 provenance table (`ml/datasets/batch1_provenance.csv`), Label Studio import tasks
+  (`ml/datasets/batch1_tasks.json`), Annotator 1 export (`ml/datasets/batch1_annotator1.json`),
+  and validated evaluation manifest (`ml/datasets/eval_manifest.json`, 50 records).
+- Added `pillow` and `types-Pillow` to `ml/requirements.txt` for image processing and CI type
+  checking.
+
 ## [Unreleased] — SP01 (T008, branch `21-t008-label-schema-and-labelling-tool-setup`)
 
 ### Added
