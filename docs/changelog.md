@@ -221,7 +221,7 @@ also delivered with the APK [SRS §2.6 Release notes].
 - Offline unit and endpoint tests for settings, Supabase bearer verification, rate limiting,
   Gemini request/response handling, retries, and error responses.
 
-## [Unreleased]
+## [Unreleased] — SP01 (T012, branch `25-t012-open-food-facts-and-open-library-clients-with-fixtures`)
 
 ### Added
 - Implemented Open Food Facts API client for packaged food product lookup.
@@ -229,7 +229,7 @@ also delivered with the APK [SRS §2.6 Release notes].
 - Added recorded API response fixtures for offline testing.
 - Added offline unit tests for product lookup clients using fake HTTP responses.
 
-## T017 - On-device OCR baseline for the text lane
+## [Unreleased] — SP01 (T017, branch `30-t017-on-device-ocr-baseline-for-the-text-lane`)
 
 ### Added
 - Added Google ML Kit based on-device OCR service for extracting printed text from images.
