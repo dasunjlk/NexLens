@@ -1,0 +1,552 @@
+[
+  {
+    "data": {
+      "image_id": "b1_0001",
+      "image_path": "ml/datasets/raw/batch1/b1_0001.jpg",
+      "image_url": "/data/local-files/?d=raw/batch1/b1_0001.jpg",
+      "image_source": "public_dataset",
+      "source_detail": "public web image",
+      "licence": "Public-Web-Reference",
+      "consent_verified": true
+    }
+  },
+  {
+    "data": {
+      "image_id": "b1_0002",
+      "image_path": "ml/datasets/raw/batch1/b1_0002.jpg",
+      "image_url": "/data/local-files/?d=raw/batch1/b1_0002.jpg",
+      "image_source": "public_dataset",
+      "source_detail": "public web image",
+      "licence": "Public-Web-Reference",
+      "consent_verified": true
+    }
+  },
+  {
+    "data": {
+      "image_id": "b1_0003",
+      "image_path": "ml/datasets/raw/batch1/b1_0003.jpg",
+      "image_url": "/data/local-files/?d=raw/batch1/b1_0003.jpg",
+      "image_source": "public_dataset",
+      "source_detail": "Food-101 evaluation",
+      "licence": "Food-101 (Research)",
+      "consent_verified": true
+    }
+  },
+  {
+    "data": {
+      "image_id": "b1_0004",
+      "image_path": "ml/datasets/raw/batch1/b1_0004.jpg",
+      "image_url": "/data/local-files/?d=raw/batch1/b1_0004.jpg",
+      "image_source": "public_dataset",
+      "source_detail": "im2latex-100k",
+      "licence": "MIT",
+      "consent_verified": true
+    }
+  },
+  {
+    "data": {
+      "image_id": "b1_0005",
+      "image_path": "ml/datasets/raw/batch1/b1_0005.jpg",
+      "image_url": "/data/local-files/?d=raw/batch1/b1_0005.jpg",
+      "image_source": "public_dataset",
+      "source_detail": "public web image",
+      "licence": "Public-Web-Reference",
+      "consent_verified": true
+    }
+  },
+  {
+    "data": {
+      "image_id": "b1_0006",
+      "image_path": "ml/datasets/raw/batch1/b1_0006.jpg",
+      "image_url": "/data/local-files/?d=raw/batch1/b1_0006.jpg",
+      "image_source": "team_capture",
+      "source_detail": "team phone capture",
+      "licence": "Team-Internal",
+      "consent_verified": true
+    }
+  },
+  {
+    "data": {
+      "image_id": "b1_0007",
+      "image_path": "ml/datasets/raw/batch1/b1_0007.jpg",
+      "image_url": "/data/local-files/?d=raw/batch1/b1_0007.jpg",
+      "image_source": "public_dataset",
+      "source_detail": "PlantNet-300K",
+      "licence": "CC-BY-4.0",
+      "consent_verified": true
+    }
+  },
+  {
+    "data": {
+      "image_id": "b1_0008",
+      "image_path": "ml/datasets/raw/batch1/b1_0008.jpg",
+      "image_url": "/data/local-files/?d=raw/batch1/b1_0008.jpg",
+      "image_source": "team_capture",
+      "source_detail": "team phone capture",
+      "licence": "Team-Internal",
+      "consent_verified": true
+    }
+  },
+  {
+    "data": {
+      "image_id": "b1_0009",
+      "image_path": "ml/datasets/raw/batch1/b1_0009.jpg",
+      "image_url": "/data/local-files/?d=raw/batch1/b1_0009.jpg",
+      "image_source": "public_dataset",
+      "source_detail": "PlantNet-300K",
+      "licence": "CC-BY-4.0",
+      "consent_verified": true
+    }
+  },
+  {
+    "data": {
+      "image_id": "b1_0010",
+      "image_path": "ml/datasets/raw/batch1/b1_0010.jpg",
+      "image_url": "/data/local-files/?d=raw/batch1/b1_0010.jpg",
+      "image_source": "public_dataset",
+      "source_detail": "im2latex-100k",
+      "licence": "MIT",
+      "consent_verified": true
+    }
+  },
+  {
+    "data": {
+      "image_id": "b1_0011",
+      "image_path": "ml/datasets/raw/batch1/b1_0011.jpg",
+      "image_url": "/data/local-files/?d=raw/batch1/b1_0011.jpg",
+      "image_source": "public_dataset",
+      "source_detail": "PlantNet-300K",
+      "licence": "CC-BY-4.0",
+      "consent_verified": true
+    }
+  },
+  {
+    "data": {
+      "image_id": "b1_0012",
+      "image_path": "ml/datasets/raw/batch1/b1_0012.jpg",
+      "image_url": "/data/local-files/?d=raw/batch1/b1_0012.jpg",
+      "image_source": "public_dataset",
+      "source_detail": "public web image",
+      "licence": "Public-Web-Reference",
+      "consent_verified": true
+    }
+  },
+  {
+    "data": {
+      "image_id": "b1_0013",
+      "image_path": "ml/datasets/raw/batch1/b1_0013.jpg",
+      "image_url": "/data/local-files/?d=raw/batch1/b1_0013.jpg",
+      "image_source": "public_dataset",
+      "source_detail": "im2latex-100k",
+      "licence": "MIT",
+      "consent_verified": true
+    }
+  },
+  {
+    "data": {
+      "image_id": "b1_0014",
+      "image_path": "ml/datasets/raw/batch1/b1_0014.jpg",
+      "image_url": "/data/local-files/?d=raw/batch1/b1_0014.jpg",
+      "image_source": "public_dataset",
+      "source_detail": "public web image",
+      "licence": "Public-Web-Reference",
+      "consent_verified": true
+    }
+  },
+  {
+    "data": {
+      "image_id": "b1_0015",
+      "image_path": "ml/datasets/raw/batch1/b1_0015.jpg",
+      "image_url": "/data/local-files/?d=raw/batch1/b1_0015.jpg",
+      "image_source": "public_dataset",
+      "source_detail": "public web image",
+      "licence": "Public-Web-Reference",
+      "consent_verified": true
+    }
+  },
+  {
+    "data": {
+      "image_id": "b1_0016",
+      "image_path": "ml/datasets/raw/batch1/b1_0016.jpg",
+      "image_url": "/data/local-files/?d=raw/batch1/b1_0016.jpg",
+      "image_source": "public_dataset",
+      "source_detail": "public web image",
+      "licence": "Public-Web-Reference",
+      "consent_verified": true
+    }
+  },
+  {
+    "data": {
+      "image_id": "b1_0017",
+      "image_path": "ml/datasets/raw/batch1/b1_0017.jpg",
+      "image_url": "/data/local-files/?d=raw/batch1/b1_0017.jpg",
+      "image_source": "public_dataset",
+      "source_detail": "im2latex-100k",
+      "licence": "MIT",
+      "consent_verified": true
+    }
+  },
+  {
+    "data": {
+      "image_id": "b1_0018",
+      "image_path": "ml/datasets/raw/batch1/b1_0018.jpg",
+      "image_url": "/data/local-files/?d=raw/batch1/b1_0018.jpg",
+      "image_source": "public_dataset",
+      "source_detail": "public web image",
+      "licence": "Public-Web-Reference",
+      "consent_verified": true
+    }
+  },
+  {
+    "data": {
+      "image_id": "b1_0019",
+      "image_path": "ml/datasets/raw/batch1/b1_0019.jpg",
+      "image_url": "/data/local-files/?d=raw/batch1/b1_0019.jpg",
+      "image_source": "public_dataset",
+      "source_detail": "public web image",
+      "licence": "Public-Web-Reference",
+      "consent_verified": true
+    }
+  },
+  {
+    "data": {
+      "image_id": "b1_0020",
+      "image_path": "ml/datasets/raw/batch1/b1_0020.jpg",
+      "image_url": "/data/local-files/?d=raw/batch1/b1_0020.jpg",
+      "image_source": "public_dataset",
+      "source_detail": "public web image",
+      "licence": "Public-Web-Reference",
+      "consent_verified": true
+    }
+  },
+  {
+    "data": {
+      "image_id": "b1_0021",
+      "image_path": "ml/datasets/raw/batch1/b1_0021.jpg",
+      "image_url": "/data/local-files/?d=raw/batch1/b1_0021.jpg",
+      "image_source": "team_capture",
+      "source_detail": "team screenshot",
+      "licence": "Team-Internal",
+      "consent_verified": true
+    }
+  },
+  {
+    "data": {
+      "image_id": "b1_0022",
+      "image_path": "ml/datasets/raw/batch1/b1_0022.jpg",
+      "image_url": "/data/local-files/?d=raw/batch1/b1_0022.jpg",
+      "image_source": "public_dataset",
+      "source_detail": "Food-101 evaluation",
+      "licence": "Food-101 (Research)",
+      "consent_verified": true
+    }
+  },
+  {
+    "data": {
+      "image_id": "b1_0023",
+      "image_path": "ml/datasets/raw/batch1/b1_0023.jpg",
+      "image_url": "/data/local-files/?d=raw/batch1/b1_0023.jpg",
+      "image_source": "public_dataset",
+      "source_detail": "public web image",
+      "licence": "Public-Web-Reference",
+      "consent_verified": true
+    }
+  },
+  {
+    "data": {
+      "image_id": "b1_0024",
+      "image_path": "ml/datasets/raw/batch1/b1_0024.jpg",
+      "image_url": "/data/local-files/?d=raw/batch1/b1_0024.jpg",
+      "image_source": "team_capture",
+      "source_detail": "team phone capture",
+      "licence": "Team-Internal",
+      "consent_verified": true
+    }
+  },
+  {
+    "data": {
+      "image_id": "b1_0025",
+      "image_path": "ml/datasets/raw/batch1/b1_0025.jpg",
+      "image_url": "/data/local-files/?d=raw/batch1/b1_0025.jpg",
+      "image_source": "public_dataset",
+      "source_detail": "public web image",
+      "licence": "Public-Web-Reference",
+      "consent_verified": true
+    }
+  },
+  {
+    "data": {
+      "image_id": "b1_0026",
+      "image_path": "ml/datasets/raw/batch1/b1_0026.jpg",
+      "image_url": "/data/local-files/?d=raw/batch1/b1_0026.jpg",
+      "image_source": "public_dataset",
+      "source_detail": "public web image",
+      "licence": "Public-Web-Reference",
+      "consent_verified": true
+    }
+  },
+  {
+    "data": {
+      "image_id": "b1_0027",
+      "image_path": "ml/datasets/raw/batch1/b1_0027.jpg",
+      "image_url": "/data/local-files/?d=raw/batch1/b1_0027.jpg",
+      "image_source": "public_dataset",
+      "source_detail": "PlantNet-300K",
+      "licence": "CC-BY-4.0",
+      "consent_verified": true
+    }
+  },
+  {
+    "data": {
+      "image_id": "b1_0028",
+      "image_path": "ml/datasets/raw/batch1/b1_0028.jpg",
+      "image_url": "/data/local-files/?d=raw/batch1/b1_0028.jpg",
+      "image_source": "public_dataset",
+      "source_detail": "Food-101 evaluation",
+      "licence": "Food-101 (Research)",
+      "consent_verified": true
+    }
+  },
+  {
+    "data": {
+      "image_id": "b1_0029",
+      "image_path": "ml/datasets/raw/batch1/b1_0029.jpg",
+      "image_url": "/data/local-files/?d=raw/batch1/b1_0029.jpg",
+      "image_source": "public_dataset",
+      "source_detail": "public web image",
+      "licence": "Public-Web-Reference",
+      "consent_verified": true
+    }
+  },
+  {
+    "data": {
+      "image_id": "b1_0030",
+      "image_path": "ml/datasets/raw/batch1/b1_0030.jpg",
+      "image_url": "/data/local-files/?d=raw/batch1/b1_0030.jpg",
+      "image_source": "team_capture",
+      "source_detail": "team screenshot",
+      "licence": "Team-Internal",
+      "consent_verified": true
+    }
+  },
+  {
+    "data": {
+      "image_id": "b1_0031",
+      "image_path": "ml/datasets/raw/batch1/b1_0031.jpg",
+      "image_url": "/data/local-files/?d=raw/batch1/b1_0031.jpg",
+      "image_source": "team_capture",
+      "source_detail": "team phone capture",
+      "licence": "Team-Internal",
+      "consent_verified": true
+    }
+  },
+  {
+    "data": {
+      "image_id": "b1_0032",
+      "image_path": "ml/datasets/raw/batch1/b1_0032.jpg",
+      "image_url": "/data/local-files/?d=raw/batch1/b1_0032.jpg",
+      "image_source": "public_dataset",
+      "source_detail": "public web image",
+      "licence": "Public-Web-Reference",
+      "consent_verified": true
+    }
+  },
+  {
+    "data": {
+      "image_id": "b1_0033",
+      "image_path": "ml/datasets/raw/batch1/b1_0033.jpg",
+      "image_url": "/data/local-files/?d=raw/batch1/b1_0033.jpg",
+      "image_source": "public_dataset",
+      "source_detail": "public web image",
+      "licence": "Public-Web-Reference",
+      "consent_verified": true
+    }
+  },
+  {
+    "data": {
+      "image_id": "b1_0034",
+      "image_path": "ml/datasets/raw/batch1/b1_0034.jpg",
+      "image_url": "/data/local-files/?d=raw/batch1/b1_0034.jpg",
+      "image_source": "team_capture",
+      "source_detail": "team phone capture",
+      "licence": "Team-Internal",
+      "consent_verified": true
+    }
+  },
+  {
+    "data": {
+      "image_id": "b1_0035",
+      "image_path": "ml/datasets/raw/batch1/b1_0035.jpg",
+      "image_url": "/data/local-files/?d=raw/batch1/b1_0035.jpg",
+      "image_source": "public_dataset",
+      "source_detail": "im2latex-100k",
+      "licence": "MIT",
+      "consent_verified": true
+    }
+  },
+  {
+    "data": {
+      "image_id": "b1_0036",
+      "image_path": "ml/datasets/raw/batch1/b1_0036.jpg",
+      "image_url": "/data/local-files/?d=raw/batch1/b1_0036.jpg",
+      "image_source": "team_capture",
+      "source_detail": "team phone capture",
+      "licence": "Team-Internal",
+      "consent_verified": true
+    }
+  },
+  {
+    "data": {
+      "image_id": "b1_0037",
+      "image_path": "ml/datasets/raw/batch1/b1_0037.jpg",
+      "image_url": "/data/local-files/?d=raw/batch1/b1_0037.jpg",
+      "image_source": "team_capture",
+      "source_detail": "team phone capture",
+      "licence": "Team-Internal",
+      "consent_verified": true
+    }
+  },
+  {
+    "data": {
+      "image_id": "b1_0038",
+      "image_path": "ml/datasets/raw/batch1/b1_0038.jpg",
+      "image_url": "/data/local-files/?d=raw/batch1/b1_0038.jpg",
+      "image_source": "public_dataset",
+      "source_detail": "public web image",
+      "licence": "Public-Web-Reference",
+      "consent_verified": true
+    }
+  },
+  {
+    "data": {
+      "image_id": "b1_0039",
+      "image_path": "ml/datasets/raw/batch1/b1_0039.jpg",
+      "image_url": "/data/local-files/?d=raw/batch1/b1_0039.jpg",
+      "image_source": "public_dataset",
+      "source_detail": "PlantNet-300K",
+      "licence": "CC-BY-4.0",
+      "consent_verified": true
+    }
+  },
+  {
+    "data": {
+      "image_id": "b1_0040",
+      "image_path": "ml/datasets/raw/batch1/b1_0040.jpg",
+      "image_url": "/data/local-files/?d=raw/batch1/b1_0040.jpg",
+      "image_source": "public_dataset",
+      "source_detail": "public web image",
+      "licence": "Public-Web-Reference",
+      "consent_verified": true
+    }
+  },
+  {
+    "data": {
+      "image_id": "b1_0041",
+      "image_path": "ml/datasets/raw/batch1/b1_0041.jpg",
+      "image_url": "/data/local-files/?d=raw/batch1/b1_0041.jpg",
+      "image_source": "public_dataset",
+      "source_detail": "public web image",
+      "licence": "Public-Web-Reference",
+      "consent_verified": true
+    }
+  },
+  {
+    "data": {
+      "image_id": "b1_0042",
+      "image_path": "ml/datasets/raw/batch1/b1_0042.jpg",
+      "image_url": "/data/local-files/?d=raw/batch1/b1_0042.jpg",
+      "image_source": "public_dataset",
+      "source_detail": "public web image",
+      "licence": "Public-Web-Reference",
+      "consent_verified": true
+    }
+  },
+  {
+    "data": {
+      "image_id": "b1_0043",
+      "image_path": "ml/datasets/raw/batch1/b1_0043.jpg",
+      "image_url": "/data/local-files/?d=raw/batch1/b1_0043.jpg",
+      "image_source": "public_dataset",
+      "source_detail": "public web image",
+      "licence": "Public-Web-Reference",
+      "consent_verified": true
+    }
+  },
+  {
+    "data": {
+      "image_id": "b1_0044",
+      "image_path": "ml/datasets/raw/batch1/b1_0044.jpg",
+      "image_url": "/data/local-files/?d=raw/batch1/b1_0044.jpg",
+      "image_source": "public_dataset",
+      "source_detail": "public web image",
+      "licence": "Public-Web-Reference",
+      "consent_verified": true
+    }
+  },
+  {
+    "data": {
+      "image_id": "b1_0045",
+      "image_path": "ml/datasets/raw/batch1/b1_0045.jpg",
+      "image_url": "/data/local-files/?d=raw/batch1/b1_0045.jpg",
+      "image_source": "public_dataset",
+      "source_detail": "im2latex-100k",
+      "licence": "MIT",
+      "consent_verified": true
+    }
+  },
+  {
+    "data": {
+      "image_id": "b1_0046",
+      "image_path": "ml/datasets/raw/batch1/b1_0046.jpg",
+      "image_url": "/data/local-files/?d=raw/batch1/b1_0046.jpg",
+      "image_source": "public_dataset",
+      "source_detail": "im2latex-100k",
+      "licence": "MIT",
+      "consent_verified": true
+    }
+  },
+  {
+    "data": {
+      "image_id": "b1_0047",
+      "image_path": "ml/datasets/raw/batch1/b1_0047.jpg",
+      "image_url": "/data/local-files/?d=raw/batch1/b1_0047.jpg",
+      "image_source": "public_dataset",
+      "source_detail": "im2latex-100k",
+      "licence": "MIT",
+      "consent_verified": true
+    }
+  },
+  {
+    "data": {
+      "image_id": "b1_0048",
+      "image_path": "ml/datasets/raw/batch1/b1_0048.jpg",
+      "image_url": "/data/local-files/?d=raw/batch1/b1_0048.jpg",
+      "image_source": "public_dataset",
+      "source_detail": "public web image",
+      "licence": "Public-Web-Reference",
+      "consent_verified": true
+    }
+  },
+  {
+    "data": {
+      "image_id": "b1_0049",
+      "image_path": "ml/datasets/raw/batch1/b1_0049.jpg",
+      "image_url": "/data/local-files/?d=raw/batch1/b1_0049.jpg",
+      "image_source": "public_dataset",
+      "source_detail": "public web image",
+      "licence": "Public-Web-Reference",
+      "consent_verified": true
+    }
+  },
+  {
+    "data": {
+      "image_id": "b1_0050",
+      "image_path": "ml/datasets/raw/batch1/b1_0050.jpg",
+      "image_url": "/data/local-files/?d=raw/batch1/b1_0050.jpg",
+      "image_source": "public_dataset",
+      "source_detail": "public web image",
+      "licence": "Public-Web-Reference",
+      "consent_verified": true
+    }
+  }
+]
