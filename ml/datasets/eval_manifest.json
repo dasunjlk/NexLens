@@ -1,0 +1,1373 @@
+{
+  "schema_version": "1.0.0",
+  "split": "eval",
+  "created_at": "2026-12-06T14:48:11.806205Z",
+  "records": [
+    {
+      "image_id": "b1_0001",
+      "image_path": "ml/datasets/raw/batch1/b1_0001.jpg",
+      "image_source": "public_dataset",
+      "source_detail": "public web image",
+      "licence": "Public-Web-Reference",
+      "consent_verified": true,
+      "annotator_1": {
+        "annotator_id": "1",
+        "domains": [
+          "prepared_food"
+        ],
+        "is_labelable": true,
+        "is_handwritten_negative": false,
+        "is_general_fallback": false,
+        "notes": null,
+        "annotated_at": "2026-12-06T12:28:47.671533Z"
+      },
+      "annotator_2": null,
+      "ground_truth_domains": [
+        "prepared_food"
+      ],
+      "is_labelable": true,
+      "is_handwritten_negative": false,
+      "is_general_fallback": false,
+      "adjudication_notes": null
+    },
+    {
+      "image_id": "b1_0002",
+      "image_path": "ml/datasets/raw/batch1/b1_0002.jpg",
+      "image_source": "public_dataset",
+      "source_detail": "public web image",
+      "licence": "Public-Web-Reference",
+      "consent_verified": true,
+      "annotator_1": {
+        "annotator_id": "1",
+        "domains": [
+          "prepared_food"
+        ],
+        "is_labelable": true,
+        "is_handwritten_negative": false,
+        "is_general_fallback": false,
+        "notes": null,
+        "annotated_at": "2026-12-06T12:28:26.257254Z"
+      },
+      "annotator_2": null,
+      "ground_truth_domains": [
+        "prepared_food"
+      ],
+      "is_labelable": true,
+      "is_handwritten_negative": false,
+      "is_general_fallback": false,
+      "adjudication_notes": null
+    },
+    {
+      "image_id": "b1_0003",
+      "image_path": "ml/datasets/raw/batch1/b1_0003.jpg",
+      "image_source": "public_dataset",
+      "source_detail": "Food-101 evaluation",
+      "licence": "Food-101 (Research)",
+      "consent_verified": true,
+      "annotator_1": {
+        "annotator_id": "1",
+        "domains": [
+          "prepared_food"
+        ],
+        "is_labelable": true,
+        "is_handwritten_negative": false,
+        "is_general_fallback": false,
+        "notes": null,
+        "annotated_at": "2026-12-06T12:29:05.018732Z"
+      },
+      "annotator_2": null,
+      "ground_truth_domains": [
+        "prepared_food"
+      ],
+      "is_labelable": true,
+      "is_handwritten_negative": false,
+      "is_general_fallback": false,
+      "adjudication_notes": null
+    },
+    {
+      "image_id": "b1_0004",
+      "image_path": "ml/datasets/raw/batch1/b1_0004.jpg",
+      "image_source": "public_dataset",
+      "source_detail": "im2latex-100k",
+      "licence": "MIT",
+      "consent_verified": true,
+      "annotator_1": {
+        "annotator_id": "1",
+        "domains": [
+          "equation"
+        ],
+        "is_labelable": true,
+        "is_handwritten_negative": false,
+        "is_general_fallback": false,
+        "notes": null,
+        "annotated_at": "2026-12-06T12:29:12.616379Z"
+      },
+      "annotator_2": null,
+      "ground_truth_domains": [
+        "equation"
+      ],
+      "is_labelable": true,
+      "is_handwritten_negative": false,
+      "is_general_fallback": false,
+      "adjudication_notes": null
+    },
+    {
+      "image_id": "b1_0005",
+      "image_path": "ml/datasets/raw/batch1/b1_0005.jpg",
+      "image_source": "public_dataset",
+      "source_detail": "public web image",
+      "licence": "Public-Web-Reference",
+      "consent_verified": true,
+      "annotator_1": {
+        "annotator_id": "1",
+        "domains": [
+          "packaged_product",
+          "text"
+        ],
+        "is_labelable": true,
+        "is_handwritten_negative": false,
+        "is_general_fallback": false,
+        "notes": null,
+        "annotated_at": "2026-12-06T12:43:16.520380Z"
+      },
+      "annotator_2": null,
+      "ground_truth_domains": [
+        "packaged_product",
+        "text"
+      ],
+      "is_labelable": true,
+      "is_handwritten_negative": false,
+      "is_general_fallback": false,
+      "adjudication_notes": null
+    },
+    {
+      "image_id": "b1_0006",
+      "image_path": "ml/datasets/raw/batch1/b1_0006.jpg",
+      "image_source": "team_capture",
+      "source_detail": "team phone capture",
+      "licence": "Team-Internal",
+      "consent_verified": true,
+      "annotator_1": {
+        "annotator_id": "1",
+        "domains": [
+          "text"
+        ],
+        "is_labelable": true,
+        "is_handwritten_negative": false,
+        "is_general_fallback": false,
+        "notes": null,
+        "annotated_at": "2026-12-06T12:29:44.036506Z"
+      },
+      "annotator_2": null,
+      "ground_truth_domains": [
+        "text"
+      ],
+      "is_labelable": true,
+      "is_handwritten_negative": false,
+      "is_general_fallback": false,
+      "adjudication_notes": null
+    },
+    {
+      "image_id": "b1_0007",
+      "image_path": "ml/datasets/raw/batch1/b1_0007.jpg",
+      "image_source": "public_dataset",
+      "source_detail": "PlantNet-300K",
+      "licence": "CC-BY-4.0",
+      "consent_verified": true,
+      "annotator_1": {
+        "annotator_id": "1",
+        "domains": [
+          "flora_fauna"
+        ],
+        "is_labelable": true,
+        "is_handwritten_negative": false,
+        "is_general_fallback": false,
+        "notes": null,
+        "annotated_at": "2026-12-06T12:29:51.906038Z"
+      },
+      "annotator_2": null,
+      "ground_truth_domains": [
+        "flora_fauna"
+      ],
+      "is_labelable": true,
+      "is_handwritten_negative": false,
+      "is_general_fallback": false,
+      "adjudication_notes": null
+    },
+    {
+      "image_id": "b1_0008",
+      "image_path": "ml/datasets/raw/batch1/b1_0008.jpg",
+      "image_source": "team_capture",
+      "source_detail": "team phone capture",
+      "licence": "Team-Internal",
+      "consent_verified": true,
+      "annotator_1": {
+        "annotator_id": "1",
+        "domains": [
+          "equation",
+          "text"
+        ],
+        "is_labelable": true,
+        "is_handwritten_negative": false,
+        "is_general_fallback": false,
+        "notes": null,
+        "annotated_at": "2026-12-06T12:30:56.798524Z"
+      },
+      "annotator_2": null,
+      "ground_truth_domains": [
+        "equation",
+        "text"
+      ],
+      "is_labelable": true,
+      "is_handwritten_negative": false,
+      "is_general_fallback": false,
+      "adjudication_notes": null
+    },
+    {
+      "image_id": "b1_0009",
+      "image_path": "ml/datasets/raw/batch1/b1_0009.jpg",
+      "image_source": "public_dataset",
+      "source_detail": "PlantNet-300K",
+      "licence": "CC-BY-4.0",
+      "consent_verified": true,
+      "annotator_1": {
+        "annotator_id": "1",
+        "domains": [
+          "flora_fauna"
+        ],
+        "is_labelable": true,
+        "is_handwritten_negative": false,
+        "is_general_fallback": false,
+        "notes": null,
+        "annotated_at": "2026-12-06T12:31:02.291524Z"
+      },
+      "annotator_2": null,
+      "ground_truth_domains": [
+        "flora_fauna"
+      ],
+      "is_labelable": true,
+      "is_handwritten_negative": false,
+      "is_general_fallback": false,
+      "adjudication_notes": null
+    },
+    {
+      "image_id": "b1_0010",
+      "image_path": "ml/datasets/raw/batch1/b1_0010.jpg",
+      "image_source": "public_dataset",
+      "source_detail": "im2latex-100k",
+      "licence": "MIT",
+      "consent_verified": true,
+      "annotator_1": {
+        "annotator_id": "1",
+        "domains": [
+          "equation"
+        ],
+        "is_labelable": true,
+        "is_handwritten_negative": false,
+        "is_general_fallback": false,
+        "notes": null,
+        "annotated_at": "2026-12-06T12:31:08.047099Z"
+      },
+      "annotator_2": null,
+      "ground_truth_domains": [
+        "equation"
+      ],
+      "is_labelable": true,
+      "is_handwritten_negative": false,
+      "is_general_fallback": false,
+      "adjudication_notes": null
+    },
+    {
+      "image_id": "b1_0011",
+      "image_path": "ml/datasets/raw/batch1/b1_0011.jpg",
+      "image_source": "public_dataset",
+      "source_detail": "PlantNet-300K",
+      "licence": "CC-BY-4.0",
+      "consent_verified": true,
+      "annotator_1": {
+        "annotator_id": "1",
+        "domains": [
+          "flora_fauna"
+        ],
+        "is_labelable": true,
+        "is_handwritten_negative": false,
+        "is_general_fallback": false,
+        "notes": null,
+        "annotated_at": "2026-12-06T12:31:15.002407Z"
+      },
+      "annotator_2": null,
+      "ground_truth_domains": [
+        "flora_fauna"
+      ],
+      "is_labelable": true,
+      "is_handwritten_negative": false,
+      "is_general_fallback": false,
+      "adjudication_notes": null
+    },
+    {
+      "image_id": "b1_0012",
+      "image_path": "ml/datasets/raw/batch1/b1_0012.jpg",
+      "image_source": "public_dataset",
+      "source_detail": "public web image",
+      "licence": "Public-Web-Reference",
+      "consent_verified": true,
+      "annotator_1": {
+        "annotator_id": "1",
+        "domains": [
+          "prepared_food"
+        ],
+        "is_labelable": true,
+        "is_handwritten_negative": false,
+        "is_general_fallback": false,
+        "notes": null,
+        "annotated_at": "2026-12-06T12:31:23.547339Z"
+      },
+      "annotator_2": null,
+      "ground_truth_domains": [
+        "prepared_food"
+      ],
+      "is_labelable": true,
+      "is_handwritten_negative": false,
+      "is_general_fallback": false,
+      "adjudication_notes": null
+    },
+    {
+      "image_id": "b1_0013",
+      "image_path": "ml/datasets/raw/batch1/b1_0013.jpg",
+      "image_source": "public_dataset",
+      "source_detail": "im2latex-100k",
+      "licence": "MIT",
+      "consent_verified": true,
+      "annotator_1": {
+        "annotator_id": "1",
+        "domains": [
+          "equation"
+        ],
+        "is_labelable": true,
+        "is_handwritten_negative": false,
+        "is_general_fallback": false,
+        "notes": null,
+        "annotated_at": "2026-12-06T12:31:30.581750Z"
+      },
+      "annotator_2": null,
+      "ground_truth_domains": [
+        "equation"
+      ],
+      "is_labelable": true,
+      "is_handwritten_negative": false,
+      "is_general_fallback": false,
+      "adjudication_notes": null
+    },
+    {
+      "image_id": "b1_0014",
+      "image_path": "ml/datasets/raw/batch1/b1_0014.jpg",
+      "image_source": "public_dataset",
+      "source_detail": "public web image",
+      "licence": "Public-Web-Reference",
+      "consent_verified": true,
+      "annotator_1": {
+        "annotator_id": "1",
+        "domains": [
+          "packaged_product",
+          "text"
+        ],
+        "is_labelable": true,
+        "is_handwritten_negative": false,
+        "is_general_fallback": false,
+        "notes": null,
+        "annotated_at": "2026-12-06T12:31:58.142877Z"
+      },
+      "annotator_2": null,
+      "ground_truth_domains": [
+        "packaged_product",
+        "text"
+      ],
+      "is_labelable": true,
+      "is_handwritten_negative": false,
+      "is_general_fallback": false,
+      "adjudication_notes": null
+    },
+    {
+      "image_id": "b1_0015",
+      "image_path": "ml/datasets/raw/batch1/b1_0015.jpg",
+      "image_source": "public_dataset",
+      "source_detail": "public web image",
+      "licence": "Public-Web-Reference",
+      "consent_verified": true,
+      "annotator_1": {
+        "annotator_id": "1",
+        "domains": [
+          "packaged_product"
+        ],
+        "is_labelable": true,
+        "is_handwritten_negative": false,
+        "is_general_fallback": false,
+        "notes": null,
+        "annotated_at": "2026-12-06T12:32:04.879270Z"
+      },
+      "annotator_2": null,
+      "ground_truth_domains": [
+        "packaged_product"
+      ],
+      "is_labelable": true,
+      "is_handwritten_negative": false,
+      "is_general_fallback": false,
+      "adjudication_notes": null
+    },
+    {
+      "image_id": "b1_0016",
+      "image_path": "ml/datasets/raw/batch1/b1_0016.jpg",
+      "image_source": "public_dataset",
+      "source_detail": "public web image",
+      "licence": "Public-Web-Reference",
+      "consent_verified": true,
+      "annotator_1": {
+        "annotator_id": "1",
+        "domains": [
+          "packaged_product"
+        ],
+        "is_labelable": true,
+        "is_handwritten_negative": false,
+        "is_general_fallback": false,
+        "notes": null,
+        "annotated_at": "2026-12-06T12:32:10.906491Z"
+      },
+      "annotator_2": null,
+      "ground_truth_domains": [
+        "packaged_product"
+      ],
+      "is_labelable": true,
+      "is_handwritten_negative": false,
+      "is_general_fallback": false,
+      "adjudication_notes": null
+    },
+    {
+      "image_id": "b1_0017",
+      "image_path": "ml/datasets/raw/batch1/b1_0017.jpg",
+      "image_source": "public_dataset",
+      "source_detail": "im2latex-100k",
+      "licence": "MIT",
+      "consent_verified": true,
+      "annotator_1": {
+        "annotator_id": "1",
+        "domains": [
+          "equation"
+        ],
+        "is_labelable": true,
+        "is_handwritten_negative": false,
+        "is_general_fallback": false,
+        "notes": null,
+        "annotated_at": "2026-12-06T12:37:40.438660Z"
+      },
+      "annotator_2": null,
+      "ground_truth_domains": [
+        "equation"
+      ],
+      "is_labelable": true,
+      "is_handwritten_negative": false,
+      "is_general_fallback": false,
+      "adjudication_notes": null
+    },
+    {
+      "image_id": "b1_0018",
+      "image_path": "ml/datasets/raw/batch1/b1_0018.jpg",
+      "image_source": "public_dataset",
+      "source_detail": "public web image",
+      "licence": "Public-Web-Reference",
+      "consent_verified": true,
+      "annotator_1": {
+        "annotator_id": "1",
+        "domains": [
+          "prepared_food"
+        ],
+        "is_labelable": true,
+        "is_handwritten_negative": false,
+        "is_general_fallback": false,
+        "notes": null,
+        "annotated_at": "2026-12-06T12:37:56.441541Z"
+      },
+      "annotator_2": null,
+      "ground_truth_domains": [
+        "prepared_food"
+      ],
+      "is_labelable": true,
+      "is_handwritten_negative": false,
+      "is_general_fallback": false,
+      "adjudication_notes": null
+    },
+    {
+      "image_id": "b1_0019",
+      "image_path": "ml/datasets/raw/batch1/b1_0019.jpg",
+      "image_source": "public_dataset",
+      "source_detail": "public web image",
+      "licence": "Public-Web-Reference",
+      "consent_verified": true,
+      "annotator_1": {
+        "annotator_id": "1",
+        "domains": [
+          "packaged_product"
+        ],
+        "is_labelable": true,
+        "is_handwritten_negative": false,
+        "is_general_fallback": false,
+        "notes": null,
+        "annotated_at": "2026-12-06T12:38:05.003476Z"
+      },
+      "annotator_2": null,
+      "ground_truth_domains": [
+        "packaged_product"
+      ],
+      "is_labelable": true,
+      "is_handwritten_negative": false,
+      "is_general_fallback": false,
+      "adjudication_notes": null
+    },
+    {
+      "image_id": "b1_0020",
+      "image_path": "ml/datasets/raw/batch1/b1_0020.jpg",
+      "image_source": "public_dataset",
+      "source_detail": "public web image",
+      "licence": "Public-Web-Reference",
+      "consent_verified": true,
+      "annotator_1": {
+        "annotator_id": "1",
+        "domains": [
+          "flora_fauna",
+          "text"
+        ],
+        "is_labelable": true,
+        "is_handwritten_negative": false,
+        "is_general_fallback": false,
+        "notes": null,
+        "annotated_at": "2026-12-06T12:38:21.787351Z"
+      },
+      "annotator_2": null,
+      "ground_truth_domains": [
+        "flora_fauna",
+        "text"
+      ],
+      "is_labelable": true,
+      "is_handwritten_negative": false,
+      "is_general_fallback": false,
+      "adjudication_notes": null
+    },
+    {
+      "image_id": "b1_0021",
+      "image_path": "ml/datasets/raw/batch1/b1_0021.jpg",
+      "image_source": "team_capture",
+      "source_detail": "team screenshot",
+      "licence": "Team-Internal",
+      "consent_verified": true,
+      "annotator_1": {
+        "annotator_id": "1",
+        "domains": [
+          "text"
+        ],
+        "is_labelable": true,
+        "is_handwritten_negative": false,
+        "is_general_fallback": false,
+        "notes": null,
+        "annotated_at": "2026-12-06T12:38:28.310054Z"
+      },
+      "annotator_2": null,
+      "ground_truth_domains": [
+        "text"
+      ],
+      "is_labelable": true,
+      "is_handwritten_negative": false,
+      "is_general_fallback": false,
+      "adjudication_notes": null
+    },
+    {
+      "image_id": "b1_0022",
+      "image_path": "ml/datasets/raw/batch1/b1_0022.jpg",
+      "image_source": "public_dataset",
+      "source_detail": "Food-101 evaluation",
+      "licence": "Food-101 (Research)",
+      "consent_verified": true,
+      "annotator_1": {
+        "annotator_id": "1",
+        "domains": [
+          "prepared_food"
+        ],
+        "is_labelable": true,
+        "is_handwritten_negative": false,
+        "is_general_fallback": false,
+        "notes": null,
+        "annotated_at": "2026-12-06T12:38:39.525829Z"
+      },
+      "annotator_2": null,
+      "ground_truth_domains": [
+        "prepared_food"
+      ],
+      "is_labelable": true,
+      "is_handwritten_negative": false,
+      "is_general_fallback": false,
+      "adjudication_notes": null
+    },
+    {
+      "image_id": "b1_0023",
+      "image_path": "ml/datasets/raw/batch1/b1_0023.jpg",
+      "image_source": "public_dataset",
+      "source_detail": "public web image",
+      "licence": "Public-Web-Reference",
+      "consent_verified": true,
+      "annotator_1": {
+        "annotator_id": "1",
+        "domains": [
+          "flora_fauna"
+        ],
+        "is_labelable": true,
+        "is_handwritten_negative": false,
+        "is_general_fallback": false,
+        "notes": null,
+        "annotated_at": "2026-12-06T12:38:52.803899Z"
+      },
+      "annotator_2": null,
+      "ground_truth_domains": [
+        "flora_fauna"
+      ],
+      "is_labelable": true,
+      "is_handwritten_negative": false,
+      "is_general_fallback": false,
+      "adjudication_notes": null
+    },
+    {
+      "image_id": "b1_0024",
+      "image_path": "ml/datasets/raw/batch1/b1_0024.jpg",
+      "image_source": "team_capture",
+      "source_detail": "team phone capture",
+      "licence": "Team-Internal",
+      "consent_verified": true,
+      "annotator_1": {
+        "annotator_id": "1",
+        "domains": [
+          "text"
+        ],
+        "is_labelable": true,
+        "is_handwritten_negative": false,
+        "is_general_fallback": false,
+        "notes": null,
+        "annotated_at": "2026-12-06T12:39:01.202522Z"
+      },
+      "annotator_2": null,
+      "ground_truth_domains": [
+        "text"
+      ],
+      "is_labelable": true,
+      "is_handwritten_negative": false,
+      "is_general_fallback": false,
+      "adjudication_notes": null
+    },
+    {
+      "image_id": "b1_0025",
+      "image_path": "ml/datasets/raw/batch1/b1_0025.jpg",
+      "image_source": "public_dataset",
+      "source_detail": "public web image",
+      "licence": "Public-Web-Reference",
+      "consent_verified": true,
+      "annotator_1": {
+        "annotator_id": "1",
+        "domains": [
+          "packaged_product"
+        ],
+        "is_labelable": true,
+        "is_handwritten_negative": false,
+        "is_general_fallback": false,
+        "notes": null,
+        "annotated_at": "2026-12-06T12:39:08.687155Z"
+      },
+      "annotator_2": null,
+      "ground_truth_domains": [
+        "packaged_product"
+      ],
+      "is_labelable": true,
+      "is_handwritten_negative": false,
+      "is_general_fallback": false,
+      "adjudication_notes": null
+    },
+    {
+      "image_id": "b1_0026",
+      "image_path": "ml/datasets/raw/batch1/b1_0026.jpg",
+      "image_source": "public_dataset",
+      "source_detail": "public web image",
+      "licence": "Public-Web-Reference",
+      "consent_verified": true,
+      "annotator_1": {
+        "annotator_id": "1",
+        "domains": [
+          "flora_fauna"
+        ],
+        "is_labelable": true,
+        "is_handwritten_negative": false,
+        "is_general_fallback": false,
+        "notes": null,
+        "annotated_at": "2026-12-06T12:39:13.489631Z"
+      },
+      "annotator_2": null,
+      "ground_truth_domains": [
+        "flora_fauna"
+      ],
+      "is_labelable": true,
+      "is_handwritten_negative": false,
+      "is_general_fallback": false,
+      "adjudication_notes": null
+    },
+    {
+      "image_id": "b1_0027",
+      "image_path": "ml/datasets/raw/batch1/b1_0027.jpg",
+      "image_source": "public_dataset",
+      "source_detail": "PlantNet-300K",
+      "licence": "CC-BY-4.0",
+      "consent_verified": true,
+      "annotator_1": {
+        "annotator_id": "1",
+        "domains": [
+          "flora_fauna"
+        ],
+        "is_labelable": true,
+        "is_handwritten_negative": false,
+        "is_general_fallback": false,
+        "notes": null,
+        "annotated_at": "2026-12-06T12:39:18.755616Z"
+      },
+      "annotator_2": null,
+      "ground_truth_domains": [
+        "flora_fauna"
+      ],
+      "is_labelable": true,
+      "is_handwritten_negative": false,
+      "is_general_fallback": false,
+      "adjudication_notes": null
+    },
+    {
+      "image_id": "b1_0028",
+      "image_path": "ml/datasets/raw/batch1/b1_0028.jpg",
+      "image_source": "public_dataset",
+      "source_detail": "Food-101 evaluation",
+      "licence": "Food-101 (Research)",
+      "consent_verified": true,
+      "annotator_1": {
+        "annotator_id": "1",
+        "domains": [
+          "prepared_food"
+        ],
+        "is_labelable": true,
+        "is_handwritten_negative": false,
+        "is_general_fallback": false,
+        "notes": null,
+        "annotated_at": "2026-12-06T12:39:36.220320Z"
+      },
+      "annotator_2": null,
+      "ground_truth_domains": [
+        "prepared_food"
+      ],
+      "is_labelable": true,
+      "is_handwritten_negative": false,
+      "is_general_fallback": false,
+      "adjudication_notes": null
+    },
+    {
+      "image_id": "b1_0029",
+      "image_path": "ml/datasets/raw/batch1/b1_0029.jpg",
+      "image_source": "public_dataset",
+      "source_detail": "public web image",
+      "licence": "Public-Web-Reference",
+      "consent_verified": true,
+      "annotator_1": {
+        "annotator_id": "1",
+        "domains": [
+          "prepared_food"
+        ],
+        "is_labelable": true,
+        "is_handwritten_negative": false,
+        "is_general_fallback": false,
+        "notes": null,
+        "annotated_at": "2026-12-06T12:39:41.447782Z"
+      },
+      "annotator_2": null,
+      "ground_truth_domains": [
+        "prepared_food"
+      ],
+      "is_labelable": true,
+      "is_handwritten_negative": false,
+      "is_general_fallback": false,
+      "adjudication_notes": null
+    },
+    {
+      "image_id": "b1_0030",
+      "image_path": "ml/datasets/raw/batch1/b1_0030.jpg",
+      "image_source": "team_capture",
+      "source_detail": "team screenshot",
+      "licence": "Team-Internal",
+      "consent_verified": true,
+      "annotator_1": {
+        "annotator_id": "1",
+        "domains": [
+          "text"
+        ],
+        "is_labelable": true,
+        "is_handwritten_negative": false,
+        "is_general_fallback": false,
+        "notes": null,
+        "annotated_at": "2026-12-06T12:39:47.322249Z"
+      },
+      "annotator_2": null,
+      "ground_truth_domains": [
+        "text"
+      ],
+      "is_labelable": true,
+      "is_handwritten_negative": false,
+      "is_general_fallback": false,
+      "adjudication_notes": null
+    },
+    {
+      "image_id": "b1_0031",
+      "image_path": "ml/datasets/raw/batch1/b1_0031.jpg",
+      "image_source": "team_capture",
+      "source_detail": "team phone capture",
+      "licence": "Team-Internal",
+      "consent_verified": true,
+      "annotator_1": {
+        "annotator_id": "1",
+        "domains": [
+          "text"
+        ],
+        "is_labelable": true,
+        "is_handwritten_negative": false,
+        "is_general_fallback": false,
+        "notes": null,
+        "annotated_at": "2026-12-06T12:39:52.415016Z"
+      },
+      "annotator_2": null,
+      "ground_truth_domains": [
+        "text"
+      ],
+      "is_labelable": true,
+      "is_handwritten_negative": false,
+      "is_general_fallback": false,
+      "adjudication_notes": null
+    },
+    {
+      "image_id": "b1_0032",
+      "image_path": "ml/datasets/raw/batch1/b1_0032.jpg",
+      "image_source": "public_dataset",
+      "source_detail": "public web image",
+      "licence": "Public-Web-Reference",
+      "consent_verified": true,
+      "annotator_1": {
+        "annotator_id": "1",
+        "domains": [
+          "packaged_product"
+        ],
+        "is_labelable": true,
+        "is_handwritten_negative": false,
+        "is_general_fallback": false,
+        "notes": null,
+        "annotated_at": "2026-12-06T12:39:57.809529Z"
+      },
+      "annotator_2": null,
+      "ground_truth_domains": [
+        "packaged_product"
+      ],
+      "is_labelable": true,
+      "is_handwritten_negative": false,
+      "is_general_fallback": false,
+      "adjudication_notes": null
+    },
+    {
+      "image_id": "b1_0033",
+      "image_path": "ml/datasets/raw/batch1/b1_0033.jpg",
+      "image_source": "public_dataset",
+      "source_detail": "public web image",
+      "licence": "Public-Web-Reference",
+      "consent_verified": true,
+      "annotator_1": {
+        "annotator_id": "1",
+        "domains": [
+          "flora_fauna"
+        ],
+        "is_labelable": true,
+        "is_handwritten_negative": false,
+        "is_general_fallback": false,
+        "notes": null,
+        "annotated_at": "2026-12-06T12:40:01.995162Z"
+      },
+      "annotator_2": null,
+      "ground_truth_domains": [
+        "flora_fauna"
+      ],
+      "is_labelable": true,
+      "is_handwritten_negative": false,
+      "is_general_fallback": false,
+      "adjudication_notes": null
+    },
+    {
+      "image_id": "b1_0034",
+      "image_path": "ml/datasets/raw/batch1/b1_0034.jpg",
+      "image_source": "team_capture",
+      "source_detail": "team phone capture",
+      "licence": "Team-Internal",
+      "consent_verified": true,
+      "annotator_1": {
+        "annotator_id": "1",
+        "domains": [
+          "text"
+        ],
+        "is_labelable": true,
+        "is_handwritten_negative": false,
+        "is_general_fallback": false,
+        "notes": null,
+        "annotated_at": "2026-12-06T12:40:09.020748Z"
+      },
+      "annotator_2": null,
+      "ground_truth_domains": [
+        "text"
+      ],
+      "is_labelable": true,
+      "is_handwritten_negative": false,
+      "is_general_fallback": false,
+      "adjudication_notes": null
+    },
+    {
+      "image_id": "b1_0035",
+      "image_path": "ml/datasets/raw/batch1/b1_0035.jpg",
+      "image_source": "public_dataset",
+      "source_detail": "im2latex-100k",
+      "licence": "MIT",
+      "consent_verified": true,
+      "annotator_1": {
+        "annotator_id": "1",
+        "domains": [
+          "equation"
+        ],
+        "is_labelable": true,
+        "is_handwritten_negative": false,
+        "is_general_fallback": false,
+        "notes": null,
+        "annotated_at": "2026-12-06T12:40:13.351817Z"
+      },
+      "annotator_2": null,
+      "ground_truth_domains": [
+        "equation"
+      ],
+      "is_labelable": true,
+      "is_handwritten_negative": false,
+      "is_general_fallback": false,
+      "adjudication_notes": null
+    },
+    {
+      "image_id": "b1_0036",
+      "image_path": "ml/datasets/raw/batch1/b1_0036.jpg",
+      "image_source": "team_capture",
+      "source_detail": "team phone capture",
+      "licence": "Team-Internal",
+      "consent_verified": true,
+      "annotator_1": {
+        "annotator_id": "1",
+        "domains": [
+          "text"
+        ],
+        "is_labelable": true,
+        "is_handwritten_negative": false,
+        "is_general_fallback": false,
+        "notes": null,
+        "annotated_at": "2026-12-06T12:40:22.283624Z"
+      },
+      "annotator_2": null,
+      "ground_truth_domains": [
+        "text"
+      ],
+      "is_labelable": true,
+      "is_handwritten_negative": false,
+      "is_general_fallback": false,
+      "adjudication_notes": null
+    },
+    {
+      "image_id": "b1_0037",
+      "image_path": "ml/datasets/raw/batch1/b1_0037.jpg",
+      "image_source": "team_capture",
+      "source_detail": "team phone capture",
+      "licence": "Team-Internal",
+      "consent_verified": true,
+      "annotator_1": {
+        "annotator_id": "1",
+        "domains": [
+          "text"
+        ],
+        "is_labelable": true,
+        "is_handwritten_negative": false,
+        "is_general_fallback": false,
+        "notes": null,
+        "annotated_at": "2026-12-06T12:40:27.365549Z"
+      },
+      "annotator_2": null,
+      "ground_truth_domains": [
+        "text"
+      ],
+      "is_labelable": true,
+      "is_handwritten_negative": false,
+      "is_general_fallback": false,
+      "adjudication_notes": null
+    },
+    {
+      "image_id": "b1_0038",
+      "image_path": "ml/datasets/raw/batch1/b1_0038.jpg",
+      "image_source": "public_dataset",
+      "source_detail": "public web image",
+      "licence": "Public-Web-Reference",
+      "consent_verified": true,
+      "annotator_1": {
+        "annotator_id": "1",
+        "domains": [
+          "prepared_food",
+          "text"
+        ],
+        "is_labelable": true,
+        "is_handwritten_negative": false,
+        "is_general_fallback": false,
+        "notes": null,
+        "annotated_at": "2026-12-06T12:40:40.466619Z"
+      },
+      "annotator_2": null,
+      "ground_truth_domains": [
+        "prepared_food",
+        "text"
+      ],
+      "is_labelable": true,
+      "is_handwritten_negative": false,
+      "is_general_fallback": false,
+      "adjudication_notes": null
+    },
+    {
+      "image_id": "b1_0039",
+      "image_path": "ml/datasets/raw/batch1/b1_0039.jpg",
+      "image_source": "public_dataset",
+      "source_detail": "PlantNet-300K",
+      "licence": "CC-BY-4.0",
+      "consent_verified": true,
+      "annotator_1": {
+        "annotator_id": "1",
+        "domains": [
+          "flora_fauna"
+        ],
+        "is_labelable": true,
+        "is_handwritten_negative": false,
+        "is_general_fallback": false,
+        "notes": null,
+        "annotated_at": "2026-12-06T12:40:45.290969Z"
+      },
+      "annotator_2": null,
+      "ground_truth_domains": [
+        "flora_fauna"
+      ],
+      "is_labelable": true,
+      "is_handwritten_negative": false,
+      "is_general_fallback": false,
+      "adjudication_notes": null
+    },
+    {
+      "image_id": "b1_0040",
+      "image_path": "ml/datasets/raw/batch1/b1_0040.jpg",
+      "image_source": "public_dataset",
+      "source_detail": "public web image",
+      "licence": "Public-Web-Reference",
+      "consent_verified": true,
+      "annotator_1": {
+        "annotator_id": "1",
+        "domains": [
+          "packaged_product"
+        ],
+        "is_labelable": true,
+        "is_handwritten_negative": false,
+        "is_general_fallback": false,
+        "notes": null,
+        "annotated_at": "2026-12-06T12:40:51.051933Z"
+      },
+      "annotator_2": null,
+      "ground_truth_domains": [
+        "packaged_product"
+      ],
+      "is_labelable": true,
+      "is_handwritten_negative": false,
+      "is_general_fallback": false,
+      "adjudication_notes": null
+    },
+    {
+      "image_id": "b1_0041",
+      "image_path": "ml/datasets/raw/batch1/b1_0041.jpg",
+      "image_source": "public_dataset",
+      "source_detail": "public web image",
+      "licence": "Public-Web-Reference",
+      "consent_verified": true,
+      "annotator_1": {
+        "annotator_id": "1",
+        "domains": [
+          "prepared_food"
+        ],
+        "is_labelable": true,
+        "is_handwritten_negative": false,
+        "is_general_fallback": false,
+        "notes": null,
+        "annotated_at": "2026-12-06T12:40:57.217299Z"
+      },
+      "annotator_2": null,
+      "ground_truth_domains": [
+        "prepared_food"
+      ],
+      "is_labelable": true,
+      "is_handwritten_negative": false,
+      "is_general_fallback": false,
+      "adjudication_notes": null
+    },
+    {
+      "image_id": "b1_0042",
+      "image_path": "ml/datasets/raw/batch1/b1_0042.jpg",
+      "image_source": "public_dataset",
+      "source_detail": "public web image",
+      "licence": "Public-Web-Reference",
+      "consent_verified": true,
+      "annotator_1": {
+        "annotator_id": "1",
+        "domains": [
+          "packaged_product"
+        ],
+        "is_labelable": true,
+        "is_handwritten_negative": false,
+        "is_general_fallback": false,
+        "notes": null,
+        "annotated_at": "2026-12-06T12:41:06.183943Z"
+      },
+      "annotator_2": null,
+      "ground_truth_domains": [
+        "packaged_product"
+      ],
+      "is_labelable": true,
+      "is_handwritten_negative": false,
+      "is_general_fallback": false,
+      "adjudication_notes": null
+    },
+    {
+      "image_id": "b1_0043",
+      "image_path": "ml/datasets/raw/batch1/b1_0043.jpg",
+      "image_source": "public_dataset",
+      "source_detail": "public web image",
+      "licence": "Public-Web-Reference",
+      "consent_verified": true,
+      "annotator_1": {
+        "annotator_id": "1",
+        "domains": [
+          "text"
+        ],
+        "is_labelable": true,
+        "is_handwritten_negative": false,
+        "is_general_fallback": false,
+        "notes": null,
+        "annotated_at": "2026-12-06T12:41:36.715374Z"
+      },
+      "annotator_2": null,
+      "ground_truth_domains": [
+        "text"
+      ],
+      "is_labelable": true,
+      "is_handwritten_negative": false,
+      "is_general_fallback": false,
+      "adjudication_notes": null
+    },
+    {
+      "image_id": "b1_0044",
+      "image_path": "ml/datasets/raw/batch1/b1_0044.jpg",
+      "image_source": "public_dataset",
+      "source_detail": "public web image",
+      "licence": "Public-Web-Reference",
+      "consent_verified": true,
+      "annotator_1": {
+        "annotator_id": "1",
+        "domains": [
+          "prepared_food",
+          "text"
+        ],
+        "is_labelable": true,
+        "is_handwritten_negative": false,
+        "is_general_fallback": false,
+        "notes": null,
+        "annotated_at": "2026-12-06T12:41:52.893271Z"
+      },
+      "annotator_2": null,
+      "ground_truth_domains": [
+        "prepared_food",
+        "text"
+      ],
+      "is_labelable": true,
+      "is_handwritten_negative": false,
+      "is_general_fallback": false,
+      "adjudication_notes": null
+    },
+    {
+      "image_id": "b1_0045",
+      "image_path": "ml/datasets/raw/batch1/b1_0045.jpg",
+      "image_source": "public_dataset",
+      "source_detail": "im2latex-100k",
+      "licence": "MIT",
+      "consent_verified": true,
+      "annotator_1": {
+        "annotator_id": "1",
+        "domains": [
+          "equation"
+        ],
+        "is_labelable": true,
+        "is_handwritten_negative": false,
+        "is_general_fallback": false,
+        "notes": null,
+        "annotated_at": "2026-12-06T12:42:10.516221Z"
+      },
+      "annotator_2": null,
+      "ground_truth_domains": [
+        "equation"
+      ],
+      "is_labelable": true,
+      "is_handwritten_negative": false,
+      "is_general_fallback": false,
+      "adjudication_notes": null
+    },
+    {
+      "image_id": "b1_0046",
+      "image_path": "ml/datasets/raw/batch1/b1_0046.jpg",
+      "image_source": "public_dataset",
+      "source_detail": "im2latex-100k",
+      "licence": "MIT",
+      "consent_verified": true,
+      "annotator_1": {
+        "annotator_id": "1",
+        "domains": [
+          "equation"
+        ],
+        "is_labelable": true,
+        "is_handwritten_negative": false,
+        "is_general_fallback": false,
+        "notes": null,
+        "annotated_at": "2026-12-06T12:42:14.812881Z"
+      },
+      "annotator_2": null,
+      "ground_truth_domains": [
+        "equation"
+      ],
+      "is_labelable": true,
+      "is_handwritten_negative": false,
+      "is_general_fallback": false,
+      "adjudication_notes": null
+    },
+    {
+      "image_id": "b1_0047",
+      "image_path": "ml/datasets/raw/batch1/b1_0047.jpg",
+      "image_source": "public_dataset",
+      "source_detail": "im2latex-100k",
+      "licence": "MIT",
+      "consent_verified": true,
+      "annotator_1": {
+        "annotator_id": "1",
+        "domains": [
+          "equation"
+        ],
+        "is_labelable": true,
+        "is_handwritten_negative": false,
+        "is_general_fallback": false,
+        "notes": null,
+        "annotated_at": "2026-12-06T12:42:19.155784Z"
+      },
+      "annotator_2": null,
+      "ground_truth_domains": [
+        "equation"
+      ],
+      "is_labelable": true,
+      "is_handwritten_negative": false,
+      "is_general_fallback": false,
+      "adjudication_notes": null
+    },
+    {
+      "image_id": "b1_0048",
+      "image_path": "ml/datasets/raw/batch1/b1_0048.jpg",
+      "image_source": "public_dataset",
+      "source_detail": "public web image",
+      "licence": "Public-Web-Reference",
+      "consent_verified": true,
+      "annotator_1": {
+        "annotator_id": "1",
+        "domains": [
+          "flora_fauna",
+          "text"
+        ],
+        "is_labelable": true,
+        "is_handwritten_negative": false,
+        "is_general_fallback": false,
+        "notes": null,
+        "annotated_at": "2026-12-06T12:42:32.534860Z"
+      },
+      "annotator_2": null,
+      "ground_truth_domains": [
+        "flora_fauna",
+        "text"
+      ],
+      "is_labelable": true,
+      "is_handwritten_negative": false,
+      "is_general_fallback": false,
+      "adjudication_notes": null
+    },
+    {
+      "image_id": "b1_0049",
+      "image_path": "ml/datasets/raw/batch1/b1_0049.jpg",
+      "image_source": "public_dataset",
+      "source_detail": "public web image",
+      "licence": "Public-Web-Reference",
+      "consent_verified": true,
+      "annotator_1": {
+        "annotator_id": "1",
+        "domains": [
+          "packaged_product",
+          "text"
+        ],
+        "is_labelable": true,
+        "is_handwritten_negative": false,
+        "is_general_fallback": false,
+        "notes": null,
+        "annotated_at": "2026-12-06T12:42:44.675972Z"
+      },
+      "annotator_2": null,
+      "ground_truth_domains": [
+        "packaged_product",
+        "text"
+      ],
+      "is_labelable": true,
+      "is_handwritten_negative": false,
+      "is_general_fallback": false,
+      "adjudication_notes": null
+    },
+    {
+      "image_id": "b1_0050",
+      "image_path": "ml/datasets/raw/batch1/b1_0050.jpg",
+      "image_source": "public_dataset",
+      "source_detail": "public web image",
+      "licence": "Public-Web-Reference",
+      "consent_verified": true,
+      "annotator_1": {
+        "annotator_id": "1",
+        "domains": [
+          "packaged_product"
+        ],
+        "is_labelable": true,
+        "is_handwritten_negative": false,
+        "is_general_fallback": false,
+        "notes": null,
+        "annotated_at": "2026-12-06T12:42:51.755220Z"
+      },
+      "annotator_2": null,
+      "ground_truth_domains": [
+        "packaged_product"
+      ],
+      "is_labelable": true,
+      "is_handwritten_negative": false,
+      "is_general_fallback": false,
+      "adjudication_notes": null
+    }
+  ]
+}
