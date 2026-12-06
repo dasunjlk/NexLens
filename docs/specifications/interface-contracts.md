@@ -29,5 +29,25 @@ the sources [SRS §2.1.2; HLD §2.3.2]; the field tables are **TBD (owner: Syste
 
 ## Confidence value convention
 
-TBD (owner: System Architect) — sources require calibrated confidence values comparable to the
-router threshold [SRS App. A "Calibrated confidence"; AI/ML §4.5 temperature scaling].
+Calibrated confidence values are floats in `[0.0, 1.0]` directly comparable against the
+configurable `RouterOutput.threshold` (default `0.5`) [SRS App. A "Calibrated confidence";
+AI/ML §4.5 temperature scaling].
+
+## Router Output Contract v1 (SRS IR-40; T007)
+
+Canonical wire contract shared between `backend/app/schemas/contracts.py`,
+`backend/app/services/router.py`, and `app/lib/domain/pipeline/contracts.dart`, verified against
+recorded fixtures in `backend/tests/fixtures/router_output_v1.json`:
+
+| Field | Type | Required / Default | Rule / Notes |
+|---|---|---|---|
+| `strategy` | `RouterStrategy` (`deterministic_prefilter` \| `vision_classifier` \| `model_cascade` \| `manual_override`) \| `null` | Optional (`null`) | Strategy that produced this routing decision [design.md §5.3] |
+| `candidates` | `list[RouterCandidate]` | Default `[]` | Unique `RecognitionDomain` entries sorted descending by `confidence` |
+| `selected_domains` | `list[RecognitionDomain]` | Derived / default `[]` | All candidate domains with `confidence >= threshold` when resolved; `[]` when `unresolved` [SRS FR-30] |
+| `threshold` | `float` | Default `0.5` | Configurable cutoff in `[0.0, 1.0]` [SRS FR-28] |
+| `unresolved` | `bool` | Default `false` | Forced `true` when `candidates` is empty or `candidates[0].confidence < threshold` [SRS IR-40] |
+| `general_description_fallback` | `bool` | Default `true` | Enables non-domain general-description fallback prompt when `unresolved` [SRS FR-27, FR-31] |
+| `model_version` | `string \| null` | Optional (`null`) | Strategy/model version tag [SRS NFR-63] |
+| `latency_ms` | `float \| null` | Optional (`null`) | Non-negative routing latency in milliseconds [design.md §5.3] |
+
+`RouterCandidate` fields: `domain` (`RecognitionDomain`, required), `confidence` (`float` in `[0.0, 1.0]`, required), `label` (`string \| null`), `rationale` (`string \| null`).

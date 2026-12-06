@@ -1,0 +1,9 @@
+{
+  "status": 1,
+  "product": {
+    "product_name": "Peanut Butter Crunchy",
+    "brands": "Example Foods",
+    "image_url": "https://images.openfoodfacts.org/images/products/123/456/789/0123/front_en.400.jpg",
+    "ingredients_text": "Peanuts, palm oil, salt"
+  }
+}

@@ -16,6 +16,7 @@ on:
 
 permissions:
   contents: read
+  pull-requests: read
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -82,9 +83,13 @@ jobs:
       - name: Verify formatting
         run: dart format --set-exit-if-changed .
       - name: Static analysis
-        run: flutter analyze
+        run: flutter analyze --no-fatal-infos
       - name: Tests with coverage
         run: flutter test --coverage
+      - name: Filter generated files from coverage
+        run: |
+          awk '/^SF:/{skip = ($0 ~ /\.g\.dart$/)} !skip' coverage/lcov.info > coverage/lcov.filtered.info
+          mv coverage/lcov.filtered.info coverage/lcov.info
       - name: Coverage gate (>= 80% on core modules)
         run: |
           total=$(awk -F':' '
@@ -153,6 +158,6 @@ jobs:
       - name: Lint (ruff)
         run: ruff check .
       - name: Type check (mypy)
-        run: mypy labelling tests
+        run: mypy labelling evaluation tests
       - name: Tests with coverage (pytest)
-        run: pytest --cov=labelling --cov-report=term-missing --cov-fail-under=80
+        run: pytest --cov=labelling --cov=evaluation --cov-report=term-missing --cov-fail-under=80

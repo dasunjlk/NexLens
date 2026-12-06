@@ -17,11 +17,17 @@ capabilities, derived only from scheduled tasks and the HLD:
 | Recognize | Single endpoint wiring the router and registered pipelines | Sprint Plan T031 | TBD |
 | Multi-image reasoning | Multi-image evidence consolidation | Sprint Plan T070 | TBD |
 | Symbolic solve | SymPy step-by-step equation solving | HLD §5.5; AI/ML §5 | TBD |
-| Cloud-model passthrough | Scrubbed image/text + task prompt → structured JSON | HLD §6.4 | TBD |
+| Cloud-model passthrough | Scrubbed image/text + task prompt → structured JSON | HLD §6.4 | `POST /v1/gemini/generate` (Supabase bearer token required; structured output validated against the supplied response schema) |
 | Plant identification passthrough | Pl@ntNet species candidates | HLD §6.2 | TBD |
 
 All proxy requests must carry a valid Supabase token; per-user request limits protect the cost
 ceiling and free-tier quotas [HLD §7.3].
+
+The Gemini passthrough retries transient upstream timeouts, rate limits and server errors at most
+once by default; `GEMINI_MAX_RETRIES` bounds retries. The proxy uses configured request timeouts,
+does not log prompts, images, bearer tokens or API keys, and returns a structured proxy error
+envelope for authentication, rate-limit and upstream failures [HLD §6.4, §7.3, §7.6; SRS IR-34,
+IR-47].
 
 ## 2. External service interfaces
 
@@ -52,6 +58,12 @@ reachability check from the development network using
 observed response headers but does not experimentally probe or infer a service quota.
 
 ## 3. Data contracts
+
+Router output contract v1 (`RouterOutput`, `RouterCandidate`, `RouterStrategy` in
+`backend/app/schemas/contracts.py` and `app/lib/domain/pipeline/contracts.dart`) defines ranked
+candidate domains with calibrated confidence in `[0.0, 1.0]`, multi-label `selected_domains`
+above `threshold`, and the `unresolved` + `general_description_fallback` uncertainty path
+[SRS IR-40; HLD §3.6; T007].
 
 Unified response schema (common JSON envelope for all five domains: domain, confidence, tier_used,
 candidates, source tags, payload, overlays, warnings, actions) [HLD §4.3; SRS IR-39/40]. Cloud model

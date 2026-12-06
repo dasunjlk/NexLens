@@ -48,19 +48,19 @@ it shows its embedded snapshot).
 | T006 | SP00 | Flutter project scaffold | Done | Isira | 1 | T001 | `Task/T006-flutter-scaffold` | Mobile app shell |
 | T007 | SP01 | Router output contract v1 | Blocked | Dasun | 1 | T005, T014 (SS) | `Task/T007-router-contract` | API contracts |
 | T008 | SP01 | Label schema and labelling tool setup | Done | Dasun | 2 | None | `Task/T008-labelling-setup` | Dataset and labelling |
-| T009 | SP01 | Evaluation harness (accuracy, confusion matrix, latency) | Blocked | Dasun | 3 | T008 | `Task/T009-eval-harness` | Evaluation |
+| T009 | SP01 | Evaluation harness (accuracy, confusion matrix, latency) | Review | Dasun | 3 | T008 | `Task/T009-eval-harness` | Evaluation |
 | T010 | SP01 | Dataset batch 1 (first 50 images) | Review | Dasun | 3 | T008 | `Task/T010-dataset-batch1` | Dataset and labelling |
-| T011 | SP01 | Barcode decoding and checksum validation | Blocked | Pawani | 3 | T006 | `Task/T011-barcode-decode` | Product data |
-| T012 | SP01 | Open Food Facts and Open Library clients with fixtures | Blocked | Pawani | 3 | T003 | `Task/T012-product-clients` | Product data |
-| T013 | SP01 | Encrypted local database schema | Blocked | Pawani | 3 | T006 | `Task/T013-local-db` | Mobile local data |
-| T014 | SP01 | Pipeline interface and registry | Blocked | Varminsiva | 2 | T005, T007 (SS) | `Task/T014-pipeline-interface` | API contracts |
-| T015 | SP01 | Supabase setup (auth, tables, RLS, storage) | Blocked | Varminsiva | 2 | T004 | `Task/T015-supabase-setup` | Backend database |
-| T016 | SP01 | API proxy skeleton and Gemini client | Blocked | Varminsiva | 3 | T004, T014 | `Task/T016-api-proxy` | Backend API |
-| T017 | SP01 | On-device OCR baseline for the text lane | Blocked | Varminsiva | 2 | T014, T016 | `Task/T017-text-ocr` | Text pipeline |
-| T018 | SP01 | Design system and Flutter theme | Blocked | Isira | 3 | T006 | `Task/T018-design-system` | Mobile shared UI |
-| T019 | SP01 | Camera capture screen | Blocked | Isira | 2 | T018 | `Task/T019-capture-screen` | Mobile capture |
-| T020 | SP01 | Result layouts (mock data) and auth screens | Blocked | Isira | 2 | T018 | `Task/T020-result-auth-ui` | Mobile UI |
-| T021 | SP01 | Chat shell with mock responses | Blocked | Isira | 2 | T018, T020 | `Task/T021-chat-shell` | Mobile UI |
+| T011 | SP01 | Barcode decoding and checksum validation | Review | Pawani | 3 | T006 | `Task/T011-barcode-decode` | Product data |
+| T012 | SP01 | Open Food Facts and Open Library clients with fixtures | Review | Pawani | 3 | T003 | `Task/T012-product-clients` | Product data |
+| T013 | SP01 | Encrypted local database schema | Review | Isira | 3 | T006 | `Task/T013-local-db` | Mobile local data |
+| T014 | SP01 | Pipeline interface and registry | Review | Varminsiva | 2 | T005, T007 (SS) | `Task/T014-pipeline-interface` | API contracts |
+| T015 | SP01 | Supabase setup (auth, tables, RLS, storage) | Review | Varminsiva | 2 | T004 | `Task/T015-supabase-setup` | Backend database |
+| T016 | SP01 | API proxy skeleton and Gemini client | Review | Varminsiva | 3 | T004, T014 | `Task/T016-api-proxy` | Backend API |
+| T017 | SP01 | On-device OCR baseline for the text lane | Review | Pawani | 2 | T014, T016 | `Task/T017-text-ocr` | Text pipeline |
+| T018 | SP01 | Design system and Flutter theme | Done | Isira | 3 | T006 | `Task/T018-design-system` | Mobile shared UI |
+| T019 | SP01 | Camera capture screen | Review | Isira | 2 | T018 | `Task/T019-capture-screen` | Mobile capture |
+| T020 | SP01 | Result layouts (mock data) and auth screens | Review | Isira | 2 | T018 | `Task/T020-result-auth-ui` | Mobile UI |
+| T021 | SP01 | Chat shell with mock responses | Review | Isira | 2 | T018, T020 | `Task/T021-chat-shell` | Mobile UI |
 | T022 | SP02 | Deterministic pre-filter router strategy | Blocked | Dasun | 2 | T007, T011, T017 | `Task/T022-router-prefilter` | Router |
 | T023 | SP02 | Vision-model classifier router strategy | Blocked | Dasun | 3 | T007, T016 | `Task/T023-router-vlm` | Router |
 | T024 | SP02 | Confidence threshold and ask-user fallback policy | Blocked | Dasun | 2 | T022, T023, T009 | `Task/T024-uncertainty-policy` | Router |
@@ -135,3 +135,5 @@ it shows its embedded snapshot).
 | T093 | SP07 | Deployment verification (redeploy, backup and restore) | Blocked | Varminsiva | 2 | T082 | `Task/T093-deployment-verification` | CI and infrastructure |
 | T094 | SP07 | Application UI bug fixes | Blocked | Isira | 3 | T078 | `Task/T094-ui-fixes` | Mobile UI |
 | T095 | SP07 | Onboarding and in-app help | Blocked | Isira | 2 | T085 | `Task/T095-in-app-help` | Mobile UI |
+
+### T020.2 status: Review — Login and register auth screens [#127] (`Task/T020-auth-screens`)

@@ -11,13 +11,27 @@ from app.schemas.contracts import (
     SourceAttribution,
     UnifiedResult,
 )
+from app.schemas.proxy import (
+    GeminiGenerateRequest,
+    GeminiGenerateResponse,
+    GeminiUsage,
+    HealthResponse,
+    ProxyErrorCode,
+    ProxyErrorResponse,
+)
 
 __all__ = [
     "ContextEnvelope",
     "ConversationRequest",
     "ConversationResponse",
+    "GeminiGenerateRequest",
+    "GeminiGenerateResponse",
+    "GeminiUsage",
+    "HealthResponse",
     "ImageCrop",
     "PipelineInput",
+    "ProxyErrorCode",
+    "ProxyErrorResponse",
     "RecognitionDomain",
     "RecognitionResult",
     "RouterCandidate",
