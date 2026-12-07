@@ -9,7 +9,7 @@ T016 proxy). This file is what [../AGENTS.md](../AGENTS.md) §Commands points at
 |---|---|---|
 | Flutter SDK (Dart) | Mobile client [HLD §5.2] | Flutter 3.47.x (Dart >=3.13.0) [T006] |
 | Android SDK / platform tools | Build + devices [SRS §2.4.2] | TBD |
-| Python | FastAPI proxy [HLD §5.5] | TBD |
+| Python | FastAPI proxy & ML tooling [HLD §5.5] | Python 3.12 (CI) [ci.yml] |
 | Git + GitHub account | Version control [HLD §5.7] | — |
 | Test device(s) | Real-device testing incl. one lower-spec handset [Brief §7 gate 6] | TBD (OI-08) |
 
@@ -40,7 +40,7 @@ Effective once T006 (scaffold) and T002 (CI) land [Sprint Plan §3; HLD §8.4]:
 | ML tests & lint | `cd ml && ruff check . && black --check . && mypy labelling evaluation tests && pytest` [T008/T009] |
 | Run app (debug) | `cd app && flutter run` [HLD §8.1] |
 | Build release APK | `cd app && flutter build apk --release` [HLD §8.2] |
-| Run proxy locally | TBD (owner: Backend Lead) — FastAPI in `backend/` [HLD §8.1] |
+| Run proxy locally | `cd backend && uvicorn app.main:app --reload` [T016; HLD §8.1] |
 
 CI additionally runs the coverage gate and I1–I7 contract tests with recorded fixtures on every PR
 [HLD §8.4].
@@ -60,5 +60,5 @@ decision is OI-10. Model versions are recorded per release [HLD §8.2; NFR-63].
 
 ## Open Questions
 
-- Tool version pins (Python, Android SDK) — owner: DevOps Lead (Flutter pinned in T006).
+- Tool version pins (Android SDK) — owner: DevOps Lead (Flutter pinned in T006; Python 3.12 pinned in CI).
 - Exact flavor configuration — owner: Mobile Dev Lead / Backend Lead (T016/T058).
