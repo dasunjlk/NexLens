@@ -1,0 +1,113 @@
+from math import ceil
+from uuid import uuid4
+
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+
+from app.config import ProxySettings, get_settings
+from app.routers import router
+from app.schemas.proxy import ProxyErrorCode, ProxyErrorResponse
+from app.services import GeminiClient
+from app.services.gemini_client import GeminiClientError
+from app.services.rate_limit import SlidingWindowRateLimiter
+
+
+def create_app(
+    settings: ProxySettings | None = None,
+    gemini_client: GeminiClient | None = None,
+    rate_limiter: SlidingWindowRateLimiter | None = None,
+) -> FastAPI:
+    app_settings = settings or get_settings()
+    application = FastAPI(title="NexLens API Proxy", version="1.0.0")
+    application.state.settings = app_settings
+    application.state.gemini_client = (
+        gemini_client if gemini_client is not None else GeminiClient(app_settings)
+    )
+    application.state.rate_limiter = (
+        rate_limiter
+        if rate_limiter is not None
+        else SlidingWindowRateLimiter(
+            app_settings.rate_limit_requests_per_minute,
+        )
+    )
+    application.dependency_overrides[get_settings] = lambda: app_settings
+    application.include_router(router)
+
+    @application.exception_handler(HTTPException)
+    async def handle_http_error(
+        request: Request,
+        exc: HTTPException,
+    ) -> JSONResponse:
+        del request
+        code, message = _http_error_details(exc.status_code)
+        error = ProxyErrorResponse(
+            code=code,
+            message=message,
+            request_id=uuid4().hex,
+        )
+        return JSONResponse(
+            status_code=exc.status_code,
+            content=error.model_dump(mode="json"),
+            headers=exc.headers,
+        )
+
+    @application.exception_handler(RequestValidationError)
+    async def handle_validation_error(
+        request: Request,
+        exc: RequestValidationError,
+    ) -> JSONResponse:
+        del request, exc
+        error = ProxyErrorResponse(
+            code=ProxyErrorCode.INVALID_REQUEST,
+            message="Request validation failed",
+            request_id=uuid4().hex,
+        )
+        return JSONResponse(
+            status_code=422,
+            content=error.model_dump(mode="json"),
+        )
+
+    @application.exception_handler(GeminiClientError)
+    async def handle_gemini_error(
+        request: Request,
+        exc: GeminiClientError,
+    ) -> JSONResponse:
+        del request
+        error = ProxyErrorResponse(
+            code=exc.error_code,
+            message=exc.safe_message,
+            request_id=uuid4().hex,
+        )
+        headers = {}
+        if exc.retry_after is not None:
+            headers["Retry-After"] = str(max(1, ceil(exc.retry_after)))
+        return JSONResponse(
+            status_code=exc.status_code,
+            content=error.model_dump(mode="json"),
+            headers=headers,
+        )
+
+    return application
+
+
+def _http_error_details(status_code: int) -> tuple[ProxyErrorCode, str]:
+    if status_code in (401, 403):
+        return ProxyErrorCode.UNAUTHORIZED, "Authentication required"
+    if status_code == 429:
+        return ProxyErrorCode.RATE_LIMITED, "Request rate limit exceeded"
+    if status_code in (408, 504):
+        return ProxyErrorCode.UPSTREAM_TIMEOUT, "Upstream request timed out"
+    if status_code == 502:
+        return (
+            ProxyErrorCode.INVALID_UPSTREAM_RESPONSE,
+            "Upstream service returned an invalid response",
+        )
+    if status_code == 503:
+        return ProxyErrorCode.UPSTREAM_UNAVAILABLE, "Upstream service unavailable"
+    if 400 <= status_code < 500:
+        return ProxyErrorCode.INVALID_REQUEST, "Request could not be completed"
+    return ProxyErrorCode.UPSTREAM_UNAVAILABLE, "Request could not be completed"
+
+
+app = create_app()

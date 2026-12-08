@@ -2,7 +2,7 @@
 
 Project completion target: 28 February 2027. Sprints are 14 days (weekends included).
 
-Statuses below are the snapshot of 2026-11-23 (T001 and T002 done).
+Statuses below are the snapshot of 2026-12-06 (SP00 and SP01 done; unblocked SP02 tasks ready).
 
 **Interactive view:** open [task.html](task.html) in a browser — it renders this board as a
 visual task map with dependency chains, search and status filters (serve `docs/` over a local
@@ -46,30 +46,30 @@ it shows its embedded snapshot).
 | T004 | SP00 | Platform API smoke tests (Pl@ntNet, Gemini, Supabase, hosting) | Done | Varminsiva | 1 | None | `Task/T004-platform-api-check` | Platform services |
 | T005 | SP00 | Result schema and pipeline interface draft | Done | Varminsiva | 2 | None | `Task/T005-contract-draft` | API contracts |
 | T006 | SP00 | Flutter project scaffold | Done | Isira | 1 | T001 | `Task/T006-flutter-scaffold` | Mobile app shell |
-| T007 | SP01 | Router output contract v1 | Blocked | Dasun | 1 | T005, T014 (SS) | `Task/T007-router-contract` | API contracts |
+| T007 | SP01 | Router output contract v1 | Done | Dasun | 1 | T005, T014 (SS) | `Task/T007-router-contract` | API contracts |
 | T008 | SP01 | Label schema and labelling tool setup | Done | Dasun | 2 | None | `Task/T008-labelling-setup` | Dataset and labelling |
-| T009 | SP01 | Evaluation harness (accuracy, confusion matrix, latency) | Blocked | Dasun | 3 | T008 | `Task/T009-eval-harness` | Evaluation |
-| T010 | SP01 | Dataset batch 1 (first 50 images) | Blocked | Dasun | 3 | T008 | `Task/T010-dataset-batch1` | Dataset and labelling |
-| T011 | SP01 | Barcode decoding and checksum validation | Blocked | Pawani | 3 | T006 | `Task/T011-barcode-decode` | Product data |
-| T012 | SP01 | Open Food Facts and Open Library clients with fixtures | Blocked | Pawani | 3 | T003 | `Task/T012-product-clients` | Product data |
-| T013 | SP01 | Encrypted local database schema | Blocked | Pawani | 3 | T006 | `Task/T013-local-db` | Mobile local data |
-| T014 | SP01 | Pipeline interface and registry | Blocked | Varminsiva | 2 | T005, T007 (SS) | `Task/T014-pipeline-interface` | API contracts |
-| T015 | SP01 | Supabase setup (auth, tables, RLS, storage) | Blocked | Varminsiva | 2 | T004 | `Task/T015-supabase-setup` | Backend database |
-| T016 | SP01 | API proxy skeleton and Gemini client | Blocked | Varminsiva | 3 | T004, T014 | `Task/T016-api-proxy` | Backend API |
-| T017 | SP01 | On-device OCR baseline for the text lane | Blocked | Varminsiva | 2 | T014, T016 | `Task/T017-text-ocr` | Text pipeline |
-| T018 | SP01 | Design system and Flutter theme | Blocked | Isira | 3 | T006 | `Task/T018-design-system` | Mobile shared UI |
-| T019 | SP01 | Camera capture screen | Blocked | Isira | 2 | T018 | `Task/T019-capture-screen` | Mobile capture |
-| T020 | SP01 | Result layouts (mock data) and auth screens | Blocked | Isira | 2 | T018 | `Task/T020-result-auth-ui` | Mobile UI |
-| T021 | SP01 | Chat shell with mock responses | Blocked | Isira | 2 | T018, T020 | `Task/T021-chat-shell` | Mobile UI |
-| T022 | SP02 | Deterministic pre-filter router strategy | Blocked | Dasun | 2 | T007, T011, T017 | `Task/T022-router-prefilter` | Router |
-| T023 | SP02 | Vision-model classifier router strategy | Blocked | Dasun | 3 | T007, T016 | `Task/T023-router-vlm` | Router |
+| T009 | SP01 | Evaluation harness (accuracy, confusion matrix, latency) | Done | Dasun | 3 | T008 | `Task/T009-eval-harness` | Evaluation |
+| T010 | SP01 | Dataset batch 1 (first 50 images) | Done | Dasun | 3 | T008 | `Task/T010-dataset-batch1` | Dataset and labelling |
+| T011 | SP01 | Barcode decoding and checksum validation | Done | Pawani | 3 | T006 | `Task/T011-barcode-decode` | Product data |
+| T012 | SP01 | Open Food Facts and Open Library clients with fixtures | Done | Pawani | 3 | T003 | `Task/T012-product-clients` | Product data |
+| T013 | SP01 | Encrypted local database schema | Done | Isira | 3 | T006 | `Task/T013-local-db` | Mobile local data |
+| T014 | SP01 | Pipeline interface and registry | Done | Varminsiva | 2 | T005, T007 (SS) | `Task/T014-pipeline-interface` | API contracts |
+| T015 | SP01 | Supabase setup (auth, tables, RLS, storage) | Done | Varminsiva | 2 | T004 | `Task/T015-supabase-setup` | Backend database |
+| T016 | SP01 | API proxy skeleton and Gemini client | Done | Varminsiva | 3 | T004, T014 | `Task/T016-api-proxy` | Backend API |
+| T017 | SP01 | On-device OCR baseline for the text lane | Done | Pawani | 2 | T014, T016 | `Task/T017-text-ocr` | Text pipeline |
+| T018 | SP01 | Design system and Flutter theme | Done | Isira | 3 | T006 | `Task/T018-design-system` | Mobile shared UI |
+| T019 | SP01 | Camera capture screen | Done | Isira | 2 | T018 | `Task/T019-capture-screen` | Mobile capture |
+| T020 | SP01 | Result layouts (mock data) and auth screens | Done | Isira | 2 | T018 | `Task/T020-result-auth-ui` | Mobile UI |
+| T021 | SP01 | Chat shell with mock responses | Done | Isira | 2 | T018, T020 | `Task/T021-chat-shell` | Mobile UI |
+| T022 | SP02 | Deterministic pre-filter router strategy | Ready | Dasun | 2 | T007, T011, T017 | `Task/T022-router-prefilter` | Router |
+| T023 | SP02 | Vision-model classifier router strategy | Ready | Dasun | 3 | T007, T016 | `Task/T023-router-vlm` | Router |
 | T024 | SP02 | Confidence threshold and ask-user fallback policy | Blocked | Dasun | 2 | T022, T023, T009 | `Task/T024-uncertainty-policy` | Router |
-| T025 | SP02 | Dataset batch 2 (100 images, second annotator) | Blocked | Dasun | 2 | T010 | `Task/T025-dataset-batch2` | Dataset and labelling |
-| T026 | SP02 | Product and publication pipeline | Blocked | Pawani | 3 | T011, T012, T014 | `Task/T026-product-pipeline` | Product data |
+| T025 | SP02 | Dataset batch 2 (100 images, second annotator) | Ready | Dasun | 2 | T010 | `Task/T025-dataset-batch2` | Dataset and labelling |
+| T026 | SP02 | Product and publication pipeline | Ready | Pawani | 3 | T011, T012, T014 | `Task/T026-product-pipeline` | Product data |
 | T027 | SP02 | Product cache, offline and failure handling | Blocked | Pawani | 3 | T026, T013 | `Task/T027-product-cache` | Product data |
 | T028 | SP02 | Offer enrichment prototype | Blocked | Pawani | 2 | T026 | `Task/T028-offer-prototype` | Product data |
-| T029 | SP02 | Text pipeline (transcribe, summarise, explain) | Blocked | Varminsiva | 3 | T014, T017 | `Task/T029-text-pipeline` | Text pipeline |
-| T030 | SP02 | Equation pipeline (parse, solve, explain steps) | Blocked | Varminsiva | 4 | T014, T016 | `Task/T030-equation-pipeline` | Equation pipeline |
+| T029 | SP02 | Text pipeline (transcribe, summarise, explain) | Ready | Varminsiva | 3 | T014, T017 | `Task/T029-text-pipeline` | Text pipeline |
+| T030 | SP02 | Equation pipeline (parse, solve, explain steps) | Ready | Varminsiva | 4 | T014, T016 | `Task/T030-equation-pipeline` | Equation pipeline |
 | T031 | SP02 | Recognize endpoint (router plus pipelines) | Blocked | Varminsiva | 2 | T029, T030, T023 | `Task/T031-recognize-endpoint` | Backend API |
 | T032 | SP02 | Recognition flow in the app | Blocked | Isira | 2 | T031, T019 | `Task/T032-recognition-flow` | Mobile app flow |
 | T033 | SP02 | Live text, equation and product result screens | Blocked | Isira | 3 | T032, T026, T029, T030, T020 | `Task/T033-live-result-ui` | Mobile UI |
@@ -135,3 +135,5 @@ it shows its embedded snapshot).
 | T093 | SP07 | Deployment verification (redeploy, backup and restore) | Blocked | Varminsiva | 2 | T082 | `Task/T093-deployment-verification` | CI and infrastructure |
 | T094 | SP07 | Application UI bug fixes | Blocked | Isira | 3 | T078 | `Task/T094-ui-fixes` | Mobile UI |
 | T095 | SP07 | Onboarding and in-app help | Blocked | Isira | 2 | T085 | `Task/T095-in-app-help` | Mobile UI |
+
+

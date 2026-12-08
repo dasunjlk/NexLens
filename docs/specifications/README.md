@@ -9,7 +9,7 @@ condensed working views live in [../product.md](../product.md), [../design.md](.
 | `srs-nexlens-v1.0.pdf` | Software Requirements Specification v1.0 (FR-01–118, NFR-01–106, IR-01–56, DR-01–14, UCS-01–12, RTM, glossary, analysis models, issues list) | Signed 2026-11-20/21 [SRS Approval] |
 | `hld-nexlens-v1.0.pdf` | High-Level Design v1.0 (architecture, modules, data design, stack, integrations, security, deployment, ADR-01–08) | Initial draft [HLD Revision] |
 | `ai-ml-design-nexlens-v1.0.pdf` | AI/ML Design Specification v1.0 (capabilities, pipelines, model table, datasets, training, RAG, evaluation, limitations) | Team Cyclops, Nov 2026 [AI/ML cover] |
-| `labelling-protocol.md` | Written labelling protocol for the evaluation benchmark (feasibility gate 3) | Draft — content TBD (owner: AI Lead) |
+| `labelling-protocol.md` | Written labelling protocol for the evaluation benchmark (feasibility gate 3) | Agreed 2026-11-25 (owner: AI Lead) |
 | `interface-contracts.md` | Field-level contracts for interfaces I1–I7 (SRS IR-42) | Draft — content TBD (owner: System Architect) |
 
 Reading order for a new contributor: Brief → SRS §1–2 → HLD §2–3 → AI/ML §2–5, then the working

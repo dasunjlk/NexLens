@@ -1,0 +1,77 @@
+{
+  "resolved_single": {
+    "strategy": "deterministic_prefilter",
+    "candidates": [
+      {
+        "domain": "packaged_product",
+        "confidence": 0.96,
+        "label": "EAN-13 barcode detected",
+        "rationale": "valid_ean13_checksum"
+      },
+      {
+        "domain": "text",
+        "confidence": 0.42,
+        "label": "Packaging label text",
+        "rationale": "ocr_secondary"
+      }
+    ],
+    "selected_domains": ["packaged_product"],
+    "threshold": 0.5,
+    "unresolved": false,
+    "general_description_fallback": true,
+    "model_version": "prefilter-v1",
+    "latency_ms": 18.4
+  },
+  "resolved_multi_label": {
+    "strategy": "vision_classifier",
+    "candidates": [
+      {
+        "domain": "text",
+        "confidence": 0.88,
+        "label": "Printed menu text",
+        "rationale": "vlm_multilabel"
+      },
+      {
+        "domain": "prepared_food",
+        "confidence": 0.79,
+        "label": "Plated dish photo",
+        "rationale": "vlm_multilabel"
+      },
+      {
+        "domain": "packaged_product",
+        "confidence": 0.12,
+        "label": null,
+        "rationale": null
+      }
+    ],
+    "selected_domains": ["text", "prepared_food"],
+    "threshold": 0.6,
+    "unresolved": false,
+    "general_description_fallback": true,
+    "model_version": "mobilenetv3-v0.1",
+    "latency_ms": 64.2
+  },
+  "unresolved_low_confidence": {
+    "strategy": "vision_classifier",
+    "candidates": [
+      {
+        "domain": "flora_fauna",
+        "confidence": 0.41,
+        "label": "Uncertain leaf/object",
+        "rationale": "below_threshold"
+      },
+      {
+        "domain": "prepared_food",
+        "confidence": 0.33,
+        "label": null,
+        "rationale": null
+      }
+    ],
+    "selected_domains": [],
+    "threshold": 0.5,
+    "unresolved": true,
+    "general_description_fallback": true,
+    "model_version": "mobilenetv3-v0.1",
+    "latency_ms": 59.0
+  }
+}

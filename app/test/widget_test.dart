@@ -1,23 +1,20 @@
-// ignore_for_file: deprecated_member_use
-
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:nexlens/main.dart' as app;
+import 'package:material_ui/material_ui.dart';
+import 'package:nexlens/main.dart';
 
 void main() {
-  testWidgets('main runs the NexLens app', (tester) async {
-    app.main();
+  testWidgets('NexLensApp renders NexLens text', (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(400, 800);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pump();
-
+    await tester.pumpWidget(const ProviderScope(child: NexLensApp()));
     expect(find.text('NexLens'), findsOneWidget);
-  });
 
-  testWidgets('NexLens app shell renders', (tester) async {
-    await tester.pumpWidget(const ProviderScope(child: app.NexLensApp()));
-
-    expect(find.byType(MaterialApp), findsOneWidget);
-    expect(find.text('NexLens'), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 2500));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
   });
 }

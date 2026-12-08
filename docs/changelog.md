@@ -3,6 +3,104 @@
 App releases are tagged `v<sprint>` at sprint end [Sprint Plan §1]; release notes per release are
 also delivered with the APK [SRS §2.6 Release notes].
 
+## [0.2.0] — 2026-12-07 (SP01: Walking Skeleton, tag `v1`)
+
+### Release Summary
+- Promotes completed Sprint 01 (`T007`–`T021`) from `develop` to `main` (#136), including the Sprint 01 documentation closeout (#135).
+- **Contracts & Backend:** `RouterOutput` v1 (`T007`), `Pipeline` interface & `PipelineRegistry` (`T014`), Supabase Auth/RLS/storage (`T015`), stateless FastAPI proxy & Gemini client (`T016`).
+- **ML & Evaluation:** Label schema & Label Studio setup (`T008`), offline evaluation harness (`T009`), Batch 1 50-image dataset manifest & prep script (`T010`).
+- **Mobile & Product Data:** Barcode decoding/checksum validation (`T011`), Open Food Facts & Open Library clients (`T012`), encrypted SQLCipher local DB (`T013`), on-device OCR baseline (`T017`), Material 3 design system (`T018`), camera capture screen (`T019`), 5-domain mock result & auth screens (`T020`), and grounded chat shell (`T021`).
+
+### SP01 (T010, branch `23-t010-dataset-batch-1-first-50-images`)
+
+### Added
+- Batch 1 image preparation and Label Studio task export script (`ml/scripts/prepare_batch1.py`)
+  with EXIF/GPS stripping, orientation correction, deterministic shuffling, and provenance
+  validation, plus unit tests (`ml/tests/test_prepare_batch1.py`).
+- Batch 1 provenance table (`ml/datasets/batch1_provenance.csv`), Label Studio import tasks
+  (`ml/datasets/batch1_tasks.json`), Annotator 1 export (`ml/datasets/batch1_annotator1.json`),
+  and validated evaluation manifest (`ml/datasets/eval_manifest.json`, 50 records).
+- Added `pillow` and `types-Pillow` to `ml/requirements.txt` for image processing and CI type
+  checking.
+
+### SP01 (T021, #34)
+
+### Added
+- Chat shell with mock responses (T021): implemented grounded conversation interface shell in `app/lib/features/chat/` with Figma-faithful user/assistant speech bubbles, result context header card, suggested question pills (`Allergens?`, `Compare`), Riverpod state management (`chatProvider`), and widget tests.
+
+### SP01 (T020.2, #127)
+
+### Added
+- Added mock auth, validated Login/Register screens, loading/errors, routing, and focused tests [#127].
+
+### SP01 (T020.1, #126)
+
+### Added
+- Implemented 5-domain mock result layouts (`ProductResultCard`, `TextResultCard`,
+  `EquationResultCard`, `FoodResultCard`, `FloraFaunaResultCard`), `ResultTopBar`,
+  `BottomChatBar`, `ResultScreen` with responsive tablet width constraint, mock domain data
+  (`app/lib/features/result/domain/mock_result_data.dart`), and phone/tablet widget tests
+  (`app/test/features/result/result_screen_test.dart`) [#126].
+
+### SP01 (T007, branch `20-t007-router-output-contract-v1`)
+
+### Added
+- Finalized `RouterOutput` v1 contract (`RouterStrategy`, `RouterCandidate`, `RouterOutput` with
+  duplicate-domain rejection, `selected_domains`, `model_version`, `latency_ms`) in
+  `backend/app/schemas/contracts.py` and `app/lib/domain/pipeline/contracts.dart` [SRS IR-40].
+- Added `BaseRouterStrategy` and `RouterStrategyRegistry` in `backend/app/services/router.py`.
+- Added cross-language recorded JSON fixtures (`backend/tests/fixtures/router_output_v1.json`) and
+  contract tests in `backend/tests/test_router_contract_v1.py` and
+  `app/test/domain/pipeline/router_contract_test.dart`.
+- Documented `RouterOutput` v1 in `docs/specifications/interface-contracts.md` and `docs/api.md`,
+  and added `docs/learning/T007_Study_Note.md`.
+
+### SP01 (T015, branch Task/T015-supabase-setup)
+
+### Added
+- Supabase Auth profile synchronization and RLS-protected profiles, consent records, and
+  consent-gated training contribution metadata [HLD §4.5, §7.2-7.5; SRS DR-07/08, FR-106..112].
+- Private `training-images` bucket with per-user folder isolation and JPEG/PNG/WebP, 10 MiB
+  upload constraints.
+- Backend Supabase environment settings, Pydantic contracts for profiles, consent, and
+  contributions, plus migration/configuration tests.
+
+### SP01 (T009, branch `22-t009-evaluation-harness-accuracy-confusion-matrix-latency`)
+
+### Added
+- Offline evaluation harness (`ml/evaluation/`) comparing `vision_classifier`,
+  `deterministic_prefilter`, and `manual_baseline` against `DatasetManifest` [SRS FR-113–118]:
+  - Pydantic v2 evaluation contracts and pluggable `EvalStrategy` / `FixtureStrategy`
+    (`ml/evaluation/schemas.py`, `ml/evaluation/strategy.py`).
+  - Pure-Python exact-match accuracy, macro/micro F1, per-domain precision/recall/F1, 6×6
+    confusion matrix, ECE calibration, fallback/handwritten-negative slice metrics, p50/p95
+    latency, and mean/total cost (`ml/evaluation/metrics.py`).
+  - Confidence threshold sweep and prompt-vs-auto crossover analysis (`ml/evaluation/thresholds.py`),
+    multi-strategy Markdown/JSON comparator (`ml/evaluation/comparator.py`), and CLI runner
+    (`ml/evaluation/runner.py`).
+  - Unit test suite (`ml/tests/test_eval_*.py`) and `T009_Study_Note.md`.
+
+### Changed
+- Updated `.github/workflows/ci.yml` `ml` job to typecheck and enforce ≥80% coverage on both
+  `labelling` and `evaluation`.
+
+### SP01 (T008, branch `21-t008-label-schema-and-labelling-tool-setup`)
+
+### Added
+- Canonical dataset label schema (`ml/labelling/schema.py`) aligned with `RecognitionDomain` and
+  SRS DR-12 (`AnnotatorSubmission`, `DatasetRecord`, `DatasetManifest`).
+- Local Label Studio configuration (`ml/labelling/label_studio_config.xml`), Docker Compose setup
+  (`ml/labelling/docker-compose.yml`), and annotation guide (`ml/labelling/README.md`).
+- Label Studio JSON export converter (`ml/labelling/converter.py`) and inter-annotator agreement
+  calculator (`ml/labelling/agreement.py`: exact-match rate, per-domain Cohen's κ, multi-label
+  Krippendorff's α with Jaccard distance).
+- Unit test suite (`ml/tests/`) and `ml` CI job in `.github/workflows/ci.yml`.
+
+### Changed
+- Agreed and completed all 6 labelling protocol decisions (tie-break rules, quality criteria,
+  general-fallback/handwriting handling, Krippendorff's α ≥ 0.75 gate, Label Studio export format,
+  provenance/consent fields) in `docs/specifications/labelling-protocol.md` (Feasibility Gate 3).
+
 ## [0.1.0] — 2026-11-21 (documentation scaffold, branch `docs/setup-project-docs`)
 
 ### Added
@@ -101,3 +199,48 @@ also delivered with the APK [SRS §2.6 Release notes].
 - Result schema and pipeline interface draft (T005): implemented Pydantic v2 schemas for ContextEnvelope, PipelineInput, UnifiedResult (RecognitionResult), RouterOutput, and Conversation contracts in `backend/app/schemas/contracts.py`; defined BasePipeline ABC and PipelineRegistry in `backend/app/services/pipeline.py` with comprehensive unit tests in `backend/tests/test_contract_draft.py`.
 - Mobile client scaffold (T006): initialized Flutter application shell under `app/` targeting Android (`com.cyclops.nexlens`), configured Riverpod (`^3.5.0`) state management and `flutter_lints` rules, and added baseline widget tests with 100% core shell coverage.
 - Setup guide (T006): documented Flutter SDK 3.47.x (Dart `>=3.13.0 <4.0.0`) requirements and app build/run/test commands in `docs/setup.md`.
+- Design system and Flutter theme (T018): implemented Material 3 ThemeData (light and dark mode) with domain color tokens, typography scale, spacing tokens, responsive breakpoints for Phone (<600dp) and Tablet (>=600dp) viewports, core reusable widgets (`AppButton`, `AppCard`, `DomainChip`, `AppTextField`, `LoadingIndicator`, `ResponsiveLayout`), and comprehensive widget tests.
+- Camera capture screen (T019): implemented camera capture screen rough UI with corner bracket framing box, mode selector pills (`Single`, `Multi`, `Video`, `Scan`), gallery button, shutter ring, switch camera control, and widget tests.
+- Encrypted local database schema (T013): implemented SQLite + Drift ORM database schema with SQLCipher AES-256 encryption and Android KeyStore key binding, supporting Captures, RecognitionResults, ConversationMessages, ApiCaches, UserProfiles, CostLogs, and ConsentRecords tables.
+- Responsive UI foundation: extended `AppBreakpoints` / `ResponsiveLayout` for width-first compact vs expanded layouts; adapted Splash and Capture for phone/tablet × portrait/landscape; documented conventions in `docs/screens/responsive-ui.md`.
+
+### SP01 (T011, branch `Task/T011-barcode-decode`)
+
+### Added
+- Google ML Kit barcode scanning integration for on-device barcode decoding.
+- Barcode decoder wrapper converting ML Kit barcode results into application-level `BarcodeResult`.
+- Checksum validation support for EAN-13, UPC-A, ISBN-13, and ISBN-10 barcodes.
+- Unit tests covering barcode checksum validation logic.
+
+### SP01 (T014, branch `Task/T014-pipeline-interface`)
+
+### Added
+- Finalized v1 pipeline contracts (`PipelineInput`, `ContextEnvelope`, `UnifiedResult`, `SourceAttribution`) and domain/name `PipelineRegistry` with capability and health metadata in `backend/app/schemas/contracts.py` and `backend/app/services/pipeline.py` [SRS IR-39].
+- Matching Dart client-side pipeline contracts, `Pipeline` interface, and `PipelineRegistry` in `app/lib/domain/pipeline/`.
+- Parity and registry unit test suites in `backend/tests/test_pipeline_registry.py` and `app/test/domain/pipeline/pipeline_registry_test.dart`, plus study note in `docs/learning/T014_Study_Note.md`.
+
+### SP01 (T016, branch `Task/T016-api-proxy`)
+
+### Added
+- Environment-backed `ProxySettings`, strict proxy request/response contracts, authenticated
+  health and Gemini endpoints, per-user sliding-window rate limiting, and a stateless async
+  Gemini client with bounded transient retries and response-schema validation [HLD §6.4, §7.3,
+  §7.6; SRS IR-34, IR-47].
+- Offline unit and endpoint tests for settings, Supabase bearer verification, rate limiting,
+  Gemini request/response handling, retries, and error responses.
+
+### SP01 (T012, branch `25-t012-open-food-facts-and-open-library-clients-with-fixtures`)
+
+### Added
+- Implemented Open Food Facts API client for packaged food product lookup.
+- Implemented Open Library API client for ISBN-based book lookup.
+- Added recorded API response fixtures for offline testing.
+- Added offline unit tests for product lookup clients using fake HTTP responses.
+
+### SP01 (T017, branch `30-t017-on-device-ocr-baseline-for-the-text-lane`)
+
+### Added
+- Added Google ML Kit based on-device OCR service for extracting printed text from images.
+- Added OCR result model to store extracted text, blocks, and lines.
+- Added offline unit tests for OCR recognition flow, empty results, invalid image handling, and OCR failures.
+

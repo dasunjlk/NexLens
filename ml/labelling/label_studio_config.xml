@@ -1,0 +1,28 @@
+<View>
+  <Image name="image" value="$image_url" zoom="true" zoomControl="true"/>
+
+  <Header value="Recognition Domains (select all that apply per Labelling Protocol §2)"/>
+  <Choices name="domains" toName="image" choice="multiple" showInLine="true">
+    <Choice value="text"/>
+    <Choice value="packaged_product"/>
+    <Choice value="prepared_food"/>
+    <Choice value="flora_fauna"/>
+    <Choice value="equation"/>
+  </Choices>
+
+  <Header value="Special Flags (leave blank for normal labelable domain images)"/>
+  <Choices name="flags" toName="image" choice="multiple" showInLine="true">
+    <Choice value="general_fallback"/>
+    <Choice value="handwritten_negative"/>
+    <Choice value="unlabelable_low_quality"/>
+  </Choices>
+
+  <Header value="Ambiguity / Quality Notes (optional)"/>
+  <TextArea
+    name="notes"
+    toName="image"
+    placeholder="Record tie-break rationale or quality issue..."
+    maxSubmissions="1"
+    rows="2"
+  />
+</View>
