@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 
 class AuthException implements Exception {
   const AuthException(this.message);
+
   final String message;
 }
 
@@ -41,12 +42,16 @@ class AuthSession {
 
 abstract interface class AuthRepository {
   Future<AuthSession?> restoreSession();
+
   Future<AuthSession> signIn({required String email, required String password});
+
   Future<AuthSession> register({
     required String email,
     required String password,
   });
+
   Future<AuthSession> refreshSession(String refreshToken);
+
   Future<void> signOut(String? accessToken);
 }
 
@@ -71,8 +76,10 @@ class SecureSessionStorage {
     }
   }
 
-  Future<void> write(AuthSession session) =>
-      _storage.write(key: _sessionKey, value: jsonEncode(session.toJson()));
+  Future<void> write(AuthSession session) => _storage.write(
+    key: _sessionKey,
+    value: jsonEncode(session.toJson()),
+  );
 
   Future<void> clear() => _storage.delete(key: _sessionKey);
 }
@@ -169,7 +176,7 @@ class SupabaseAuthRepository implements AuthRepository {
     );
     final payload = response.body.isEmpty
         ? const <String, dynamic>{}
-        : (jsonDecode(response.body) as Map<String, dynamic>);
+        : jsonDecode(response.body) as Map<String, dynamic>;
     if (response.statusCode < 200 || response.statusCode >= 300) {
       final msg =
           payload['msg'] ??
