@@ -135,5 +135,4 @@ it shows its embedded snapshot).
 | T093 | SP07 | Deployment verification (redeploy, backup and restore) | Blocked | Varminsiva | 2 | T082 | `Task/T093-deployment-verification` | CI and infrastructure |
 | T094 | SP07 | Application UI bug fixes | Blocked | Isira | 3 | T078 | `Task/T094-ui-fixes` | Mobile UI |
 | T095 | SP07 | Onboarding and in-app help | Blocked | Isira | 2 | T085 | `Task/T095-in-app-help` | Mobile UI |
-
-
+- **T020.3** — Auth wiring (Supabase sign-in and secure session storage) — Status: Review

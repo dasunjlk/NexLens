@@ -1,3 +1,8 @@
+## [Unreleased] — SP02 (T020.3, #142)
+
+### Added
+- Wired Supabase auth sign-in/sign-up, token refresh, sign-out, and lutter_secure_storage session persistence [#142].
+
 # Changelog
 
 App releases are tagged `v<sprint>` at sprint end [Sprint Plan §1]; release notes per release are

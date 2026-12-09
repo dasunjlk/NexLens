@@ -137,9 +137,11 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
 
   void _submit() {
     unawaited(
-      ref
-          .read(authProvider.notifier)
-          .authenticate(_email.text.trim(), _password.text),
+      ref.read(authProvider.notifier).authenticate(
+            _email.text.trim(),
+            _password.text,
+            registering: widget.registering,
+          ),
     );
   }
 
