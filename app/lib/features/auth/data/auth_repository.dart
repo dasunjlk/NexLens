@@ -76,10 +76,8 @@ class SecureSessionStorage {
     }
   }
 
-  Future<void> write(AuthSession session) => _storage.write(
-    key: _sessionKey,
-    value: jsonEncode(session.toJson()),
-  );
+  Future<void> write(AuthSession session) =>
+      _storage.write(key: _sessionKey, value: jsonEncode(session.toJson()));
 
   Future<void> clear() => _storage.delete(key: _sessionKey);
 }
