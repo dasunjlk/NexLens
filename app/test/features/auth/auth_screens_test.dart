@@ -15,10 +15,8 @@ class PendingAuthRepository implements AuthRepository {
   Future<AuthSession?> restoreSession() async => null;
 
   @override
-  Future<AuthSession> signIn({
-    required String email,
-    required String password,
-  }) => completer.future;
+  Future<AuthSession> signIn({required String email, required String password}) =>
+      completer.future;
 
   @override
   Future<AuthSession> register({
@@ -34,13 +32,10 @@ class PendingAuthRepository implements AuthRepository {
   Future<void> signOut(String? accessToken) async {}
 }
 
-Future<void> pumpAuth(
-  WidgetTester tester,
-  PendingAuthRepository repository,
-) async {
+Future<void> pumpAuth(WidgetTester tester, PendingAuthRepository repo) async {
   await tester.pumpWidget(
     ProviderScope(
-      overrides: [authRepositoryProvider.overrideWithValue(repository)],
+      overrides: [authRepositoryProvider.overrideWithValue(repo)],
       child: MaterialApp(
         home: const LoginScreen(),
         routes: {
@@ -53,20 +48,10 @@ Future<void> pumpAuth(
   );
 }
 
-Future<void> enterCredentials(WidgetTester tester) async {
-  await tester.enterText(
-    find.byKey(const Key('auth-email')),
-    'person@example.com',
-  );
-  await tester.enterText(find.byKey(const Key('auth-password')), 'password1');
-}
-
 void main() {
-  testWidgets('validates, switches, handles errors, and submits', (
-    tester,
-  ) async {
-    final repository = PendingAuthRepository();
-    await pumpAuth(tester, repository);
+  testWidgets('validates, switches, handles errors, and submits', (tester) async {
+    final repo = PendingAuthRepository();
+    await pumpAuth(tester, repo);
 
     await tester.tap(find.byKey(const Key('auth-submit')));
     await tester.pump();
@@ -79,21 +64,23 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Welcome back'), findsOneWidget);
 
-    await enterCredentials(tester);
+    await tester.enterText(
+      find.byKey(const Key('auth-email')),
+      'person@example.com',
+    );
+    await tester.enterText(find.byKey(const Key('auth-password')), 'password1');
     await tester.tap(find.byKey(const Key('auth-submit')));
     await tester.pump();
     expect(find.byKey(const Key('auth-loading-indicator')), findsOneWidget);
 
-    repository.completer.completeError(
-      const AuthException('Unable to sign in.'),
-    );
+    repo.completer.completeError(const AuthException('Unable to sign in.'));
     await tester.pumpAndSettle();
     expect(find.text('Unable to sign in.'), findsOneWidget);
 
-    repository.completer = Completer<AuthSession>();
+    repo.completer = Completer<AuthSession>();
     await tester.tap(find.byKey(const Key('auth-submit')));
     await tester.pump();
-    repository.completer.complete(
+    repo.completer.complete(
       const AuthSession(
         accessToken: 'token',
         refreshToken: 'refresh',
