@@ -14,26 +14,36 @@ class InMemorySecureStorage implements FlutterSecureStorage {
   @override
   Future<String?> read({
     required String key,
-    AndroidOptions? aOptions, IOSOptions? iOptions, LinuxOptions? lOptions,
-    WebOptions? webOptions, MacOsOptions? mOptions, WindowsOptions? wOptions,
-  }) async =>
-      _values[key];
+    AndroidOptions? aOptions,
+    IOSOptions? iOptions,
+    LinuxOptions? lOptions,
+    WebOptions? webOptions,
+    MacOsOptions? mOptions,
+    WindowsOptions? wOptions,
+  }) async => _values[key];
 
   @override
   Future<void> write({
-    required String key, required String? value,
-    AndroidOptions? aOptions, IOSOptions? iOptions, LinuxOptions? lOptions,
-    WebOptions? webOptions, MacOsOptions? mOptions, WindowsOptions? wOptions,
-  }) async =>
-      value == null ? _values.remove(key) : _values[key] = value;
+    required String key,
+    required String? value,
+    AndroidOptions? aOptions,
+    IOSOptions? iOptions,
+    LinuxOptions? lOptions,
+    WebOptions? webOptions,
+    MacOsOptions? mOptions,
+    WindowsOptions? wOptions,
+  }) async => value == null ? _values.remove(key) : _values[key] = value;
 
   @override
   Future<void> delete({
     required String key,
-    AndroidOptions? aOptions, IOSOptions? iOptions, LinuxOptions? lOptions,
-    WebOptions? webOptions, MacOsOptions? mOptions, WindowsOptions? wOptions,
-  }) async =>
-      _values.remove(key);
+    AndroidOptions? aOptions,
+    IOSOptions? iOptions,
+    LinuxOptions? lOptions,
+    WebOptions? webOptions,
+    MacOsOptions? mOptions,
+    WindowsOptions? wOptions,
+  }) async => _values.remove(key);
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -41,7 +51,9 @@ class InMemorySecureStorage implements FlutterSecureStorage {
 
 void main() {
   test('signs in, restores, refreshes, signs out, and handles errors', () async {
-    final sessionStorage = SecureSessionStorage(storage: InMemorySecureStorage());
+    final sessionStorage = SecureSessionStorage(
+      storage: InMemorySecureStorage(),
+    );
     var fail = false;
     final client = MockClient((request) async {
       if (request.url.path.endsWith('/logout')) return http.Response('', 204);
