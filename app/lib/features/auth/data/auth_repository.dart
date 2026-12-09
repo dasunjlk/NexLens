@@ -21,10 +21,10 @@ class AuthSession {
   final String? email;
 
   Map<String, dynamic> toJson() => <String, dynamic>{
-        'access_token': accessToken,
-        'refresh_token': refreshToken,
-        'email': email,
-      };
+    'access_token': accessToken,
+    'refresh_token': refreshToken,
+    'email': email,
+  };
 
   factory AuthSession.fromJson(Map<String, dynamic> json) {
     final access = json['access_token'] as String? ?? '';
@@ -57,7 +57,7 @@ abstract interface class AuthRepository {
 
 class SecureSessionStorage {
   SecureSessionStorage({FlutterSecureStorage? storage})
-      : _storage = storage ?? const FlutterSecureStorage();
+    : _storage = storage ?? const FlutterSecureStorage();
 
   static const _sessionKey = 'nexlens.supabase.session.v1';
   final FlutterSecureStorage _storage;
@@ -88,12 +88,12 @@ class SupabaseAuthRepository implements AuthRepository {
     SecureSessionStorage? sessionStorage,
     String? supabaseUrl,
     String? anonKey,
-  })  : _client = httpClient ?? http.Client(),
-        _storage = sessionStorage ?? SecureSessionStorage(),
-        _supabaseUrl = (supabaseUrl ??
-                const String.fromEnvironment('SUPABASE_URL'))
-            .replaceAll(RegExp(r'/+$'), ''),
-        _anonKey = anonKey ?? const String.fromEnvironment('SUPABASE_ANON_KEY');
+  }) : _client = httpClient ?? http.Client(),
+       _storage = sessionStorage ?? SecureSessionStorage(),
+       _supabaseUrl =
+           (supabaseUrl ?? const String.fromEnvironment('SUPABASE_URL'))
+               .replaceAll(RegExp(r'/+$'), ''),
+       _anonKey = anonKey ?? const String.fromEnvironment('SUPABASE_ANON_KEY');
 
   final http.Client _client;
   final SecureSessionStorage _storage;
@@ -117,32 +117,30 @@ class SupabaseAuthRepository implements AuthRepository {
   Future<AuthSession> signIn({
     required String email,
     required String password,
-  }) =>
-      _authenticate(
-        path: '/auth/v1/token?grant_type=password',
-        body: <String, dynamic>{'email': email, 'password': password},
-        fallbackEmail: email,
-        fallbackError: 'Unable to sign in.',
-      );
+  }) => _authenticate(
+    path: '/auth/v1/token?grant_type=password',
+    body: <String, dynamic>{'email': email, 'password': password},
+    fallbackEmail: email,
+    fallbackError: 'Unable to sign in.',
+  );
 
   @override
   Future<AuthSession> register({
     required String email,
     required String password,
-  }) =>
-      _authenticate(
-        path: '/auth/v1/signup',
-        body: <String, dynamic>{'email': email, 'password': password},
-        fallbackEmail: email,
-        fallbackError: 'Unable to register account.',
-      );
+  }) => _authenticate(
+    path: '/auth/v1/signup',
+    body: <String, dynamic>{'email': email, 'password': password},
+    fallbackEmail: email,
+    fallbackError: 'Unable to register account.',
+  );
 
   @override
   Future<AuthSession> refreshSession(String refreshToken) => _authenticate(
-        path: '/auth/v1/token?grant_type=refresh_token',
-        body: <String, dynamic>{'refresh_token': refreshToken},
-        fallbackError: 'Session expired. Please sign in again.',
-      );
+    path: '/auth/v1/token?grant_type=refresh_token',
+    body: <String, dynamic>{'refresh_token': refreshToken},
+    fallbackError: 'Session expired. Please sign in again.',
+  );
 
   @override
   Future<void> signOut(String? accessToken) async {
@@ -178,7 +176,8 @@ class SupabaseAuthRepository implements AuthRepository {
         ? const <String, dynamic>{}
         : (jsonDecode(response.body) as Map<String, dynamic>);
     if (response.statusCode < 200 || response.statusCode >= 300) {
-      final msg = payload['msg'] ??
+      final msg =
+          payload['msg'] ??
           payload['error_description'] ??
           payload['message'] ??
           fallbackError;
@@ -200,8 +199,8 @@ class SupabaseAuthRepository implements AuthRepository {
   }
 
   Map<String, String> _headers(String bearer) => <String, String>{
-        'apikey': _anonKey,
-        'Authorization': 'Bearer $bearer',
-        'Content-Type': 'application/json',
-      };
+    'apikey': _anonKey,
+    'Authorization': 'Bearer $bearer',
+    'Content-Type': 'application/json',
+  };
 }
