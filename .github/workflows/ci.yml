@@ -1,8 +1,8 @@
-# CI pipeline â€” runs on every pull request into develop/main and on pushes to
-# protected branches [git-workflow.md Â§1; HLD Â§8.4; AGENTS.md].
+# CI pipeline — runs on every pull request into develop/main and on pushes to
+# protected branches [git-workflow.md §1; HLD §8.4; AGENTS.md].
 #
 # The Flutter and backend jobs are path-gated: they activate automatically as
-# code lands (T006 Flutter scaffold, T016 proxy â€” Sprint Plan Â§3). Until then
+# code lands (T006 Flutter scaffold, T016 proxy — Sprint Plan §3). Until then
 # they report as "skipped", which satisfies required status checks.
 
 name: CI
@@ -80,14 +80,6 @@ jobs:
           channel: stable
       - name: Install dependencies
         run: flutter pub get
-      - name: Print formatted auth files
-        run: |
-          dart format lib/features/auth/data/auth_repository.dart test/features/auth/auth_controller_test.dart test/features/auth/auth_screens_test.dart
-          for f in lib/features/auth/data/auth_repository.dart test/features/auth/auth_controller_test.dart test/features/auth/auth_screens_test.dart; do
-            echo "=== START $f ==="
-            cat "$f"
-            echo "=== END $f ==="
-          done
       - name: Verify formatting
         run: dart format --set-exit-if-changed .
       - name: Static analysis
