@@ -18,13 +18,15 @@ class PendingAuthRepository implements AuthRepository {
   Future<AuthSession> signIn({
     required String email,
     required String password,
-  }) => completer.future;
+  }) =>
+      completer.future;
 
   @override
   Future<AuthSession> register({
     required String email,
     required String password,
-  }) => completer.future;
+  }) =>
+      completer.future;
 
   @override
   Future<AuthSession> refreshSession(String refreshToken) async =>
