@@ -15,8 +15,10 @@ class PendingAuthRepository implements AuthRepository {
   Future<AuthSession?> restoreSession() async => null;
 
   @override
-  Future<AuthSession> signIn({required String email, required String password}) =>
-      completer.future;
+  Future<AuthSession> signIn({
+    required String email,
+    required String password,
+  }) => completer.future;
 
   @override
   Future<AuthSession> register({
@@ -49,7 +51,9 @@ Future<void> pumpAuth(WidgetTester tester, PendingAuthRepository repo) async {
 }
 
 void main() {
-  testWidgets('validates, switches, handles errors, and submits', (tester) async {
+  testWidgets('validates, switches, handles errors, and submits', (
+    tester,
+  ) async {
     final repo = PendingAuthRepository();
     await pumpAuth(tester, repo);
 
