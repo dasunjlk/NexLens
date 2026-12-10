@@ -1,8 +1,19 @@
+import 'dart:async';
+
 import 'package:camera/camera.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../domain/capture_mode.dart';
 import '../domain/image_processor.dart';
+
+class CaptureException implements Exception {
+  final String message;
+
+  const CaptureException(this.message);
+
+  @override
+  String toString() => message;
+}
 
 class CaptureState {
   final CaptureMode activeMode;
@@ -12,6 +23,7 @@ class CaptureState {
   final String? capturedImagePath;
   final CameraController? controller;
   final bool isCameraInitialized;
+  final String? cameraError;
 
   const CaptureState({
     this.activeMode = CaptureMode.single,
@@ -21,6 +33,7 @@ class CaptureState {
     this.capturedImagePath,
     this.controller,
     this.isCameraInitialized = false,
+    this.cameraError,
   });
 
   CaptureState copyWith({
@@ -31,30 +44,52 @@ class CaptureState {
     String? capturedImagePath,
     CameraController? controller,
     bool? isCameraInitialized,
+    String? cameraError,
+    bool clearCapturedImagePath = false,
+    bool clearController = false,
+    bool clearCameraError = false,
   }) {
     return CaptureState(
       activeMode: activeMode ?? this.activeMode,
       isFlashOn: isFlashOn ?? this.isFlashOn,
       isFrontCamera: isFrontCamera ?? this.isFrontCamera,
       isCapturing: isCapturing ?? this.isCapturing,
-      capturedImagePath: capturedImagePath ?? this.capturedImagePath,
-      controller: controller ?? this.controller,
+      capturedImagePath: clearCapturedImagePath
+          ? null
+          : capturedImagePath ?? this.capturedImagePath,
+      controller: clearController ? null : controller ?? this.controller,
       isCameraInitialized: isCameraInitialized ?? this.isCameraInitialized,
+      cameraError: clearCameraError ? null : cameraError ?? this.cameraError,
     );
   }
 }
 
 class CaptureNotifier extends Notifier<CaptureState> {
+  int _cameraRequestId = 0;
+  bool _disposed = false;
+  CameraController? _activeController;
+
   @override
   CaptureState build() {
-    _initCamera();
+    ref.onDispose(() {
+      _disposed = true;
+      _cameraRequestId++;
+      final controller = _activeController;
+      _activeController = null;
+      if (controller != null) unawaited(controller.dispose());
+    });
+    unawaited(_initCamera());
     return const CaptureState();
   }
 
   Future<void> _initCamera() async {
+    final requestId = ++_cameraRequestId;
     try {
       final cameras = await availableCameras();
-      if (cameras.isEmpty) return;
+      if (_disposed || requestId != _cameraRequestId) return;
+      if (cameras.isEmpty) {
+        throw const CaptureException('No camera is available.');
+      }
 
       final camera = state.isFrontCamera
           ? cameras.firstWhere(
@@ -73,9 +108,25 @@ class CaptureNotifier extends Notifier<CaptureState> {
       );
 
       await controller.initialize();
-      state = state.copyWith(controller: controller, isCameraInitialized: true);
+      if (_disposed || requestId != _cameraRequestId) {
+        await controller.dispose();
+        return;
+      }
+      _activeController = controller;
+      state = state.copyWith(
+        controller: controller,
+        isCameraInitialized: true,
+        clearCameraError: true,
+      );
     } catch (_) {
-      // Fallback for tests & emulators without camera
+      if (!_disposed && requestId == _cameraRequestId) {
+        state = state.copyWith(
+          isCameraInitialized: false,
+          cameraError:
+              'Camera unavailable. Check camera permission and try again.',
+          clearController: true,
+        );
+      }
     }
   }
 
@@ -97,32 +148,64 @@ class CaptureNotifier extends Notifier<CaptureState> {
 
   Future<void> switchCamera() async {
     final nextFront = !state.isFrontCamera;
-    state = state.copyWith(isFrontCamera: nextFront);
+    final previousController = _activeController;
+    _activeController = null;
+    _cameraRequestId++;
+    state = state.copyWith(
+      isFrontCamera: nextFront,
+      isCameraInitialized: false,
+      clearController: true,
+      clearCameraError: true,
+    );
+    try {
+      await previousController?.dispose();
+    } catch (_) {
+      if (!_disposed) {
+        state = state.copyWith(
+          cameraError: 'Unable to switch cameras. Please try again.',
+        );
+      }
+      return;
+    }
     await _initCamera();
   }
 
   Future<String> takePicture([String? rawPath]) async {
-    state = state.copyWith(isCapturing: true);
+    if (state.isCapturing) {
+      throw const CaptureException('A capture is already in progress.');
+    }
+    state = state.copyWith(
+      isCapturing: true,
+      clearCapturedImagePath: true,
+      clearCameraError: true,
+    );
 
-    String finalPath;
-    if (rawPath != null && rawPath.isNotEmpty) {
-      final processedFile = await ImageProcessor.process(rawPath);
-      finalPath = processedFile.path;
-    } else if (state.controller != null && state.isCameraInitialized) {
-      try {
+    try {
+      late final String finalPath;
+      if (rawPath != null && rawPath.isNotEmpty) {
+        final processedFile = await ImageProcessor.process(rawPath);
+        finalPath = processedFile.path;
+      } else if (state.controller != null && state.isCameraInitialized) {
         final xFile = await state.controller!.takePicture();
         final processedFile = await ImageProcessor.process(xFile.path);
         finalPath = processedFile.path;
-      } catch (_) {
-        finalPath = '/tmp/captured_photo.jpg';
+      } else {
+        throw const CaptureException('Camera is not ready.');
       }
-    } else {
-      await Future.delayed(const Duration(milliseconds: 300));
-      finalPath = '/tmp/captured_photo.jpg';
-    }
 
-    state = state.copyWith(isCapturing: false, capturedImagePath: finalPath);
-    return finalPath;
+      if (!_disposed) {
+        state = state.copyWith(capturedImagePath: finalPath);
+      }
+      return finalPath;
+    } on CaptureException {
+      rethrow;
+    } on Exception {
+      throw const CaptureException('Unable to capture or process the photo.');
+    } on Error {
+      throw const CaptureException('Unable to capture or process the photo.');
+    } finally {
+      if (!_disposed) state = state.copyWith(isCapturing: false);
+    }
   }
 }
 

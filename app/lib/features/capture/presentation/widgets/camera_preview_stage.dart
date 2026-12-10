@@ -9,11 +9,13 @@ import 'viewfinder_overlay.dart';
 class CameraPreviewStage extends StatelessWidget {
   final CameraController? cameraController;
   final List<Widget> overlays;
+  final String? cameraError;
 
   const CameraPreviewStage({
     super.key,
     this.cameraController,
     this.overlays = const [],
+    this.cameraError,
   });
 
   @override
@@ -27,7 +29,23 @@ class CameraPreviewStage extends StatelessWidget {
 
     return Stack(
       fit: StackFit.expand,
-      children: [background, const ViewfinderOverlay(), ...overlays],
+      children: [
+        background,
+        if (cameraError == null) const ViewfinderOverlay(),
+        if (cameraError != null)
+          Center(
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Text(
+                cameraError!,
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.bodyLarge
+                    ?.copyWith(color: Colors.white),
+              ),
+            ),
+          ),
+        ...overlays,
+      ],
     );
   }
 }

@@ -101,6 +101,7 @@ class _PortraitLayout extends StatelessWidget {
             right: false,
             child: CameraPreviewStage(
               cameraController: state.controller,
+              cameraError: state.cameraError,
               overlays: [
                 Positioned(
                   top: 0,
@@ -178,6 +179,7 @@ class _LandscapeLayout extends StatelessWidget {
             right: false,
             child: CameraPreviewStage(
               cameraController: state.controller,
+              cameraError: state.cameraError,
               overlays: [
                 Positioned(
                   top: 0,
@@ -353,9 +355,16 @@ Future<void> _capturePhoto(
   BuildContext context,
   CaptureNotifier notifier,
 ) async {
-  final path = await notifier.takePicture();
-  if (context.mounted) {
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text('Photo captured: $path')));
+  try {
+    final path = await notifier.takePicture();
+    if (context.mounted) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('Photo captured: $path')));
+    }
+  } on CaptureException catch (error) {
+    if (context.mounted) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(error.message)));
+    }
   }
 }
