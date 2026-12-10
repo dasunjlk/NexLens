@@ -3,6 +3,11 @@
 App releases are tagged `v<sprint>` at sprint end [Sprint Plan §1]; release notes per release are
 also delivered with the APK [SRS §2.6 Release notes].
 
+## [Unreleased] — SP02 (T020.3, #142)
+
+### Added
+- Wired Supabase auth sign-in/sign-up, token refresh, sign-out, and `flutter_secure_storage` session persistence [#142].
+
 ## [0.2.0] — 2026-12-07 (SP01: Walking Skeleton, tag `v1`)
 
 ### Release Summary

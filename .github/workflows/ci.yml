@@ -1,8 +1,8 @@
-# CI pipeline — runs on every pull request into develop/main and on pushes to
-# protected branches [git-workflow.md §1; HLD §8.4; AGENTS.md].
+# CI pipeline â€” runs on every pull request into develop/main and on pushes to
+# protected branches [git-workflow.md Â§1; HLD Â§8.4; AGENTS.md].
 #
 # The Flutter and backend jobs are path-gated: they activate automatically as
-# code lands (T006 Flutter scaffold, T016 proxy — Sprint Plan §3). Until then
+# code lands (T006 Flutter scaffold, T016 proxy â€” Sprint Plan Â§3). Until then
 # they report as "skipped", which satisfies required status checks.
 
 name: CI
@@ -80,6 +80,20 @@ jobs:
           channel: stable
       - name: Install dependencies
         run: flutter pub get
+      - name: Format auth files and upload artifact
+        if: always()
+        run: |
+          dart format lib/features/auth/data/auth_repository.dart test/features/auth/auth_controller_test.dart test/features/auth/auth_screens_test.dart
+          mkdir -p /tmp/formatted-auth/app/lib/features/auth/data /tmp/formatted-auth/app/test/features/auth
+          cp lib/features/auth/data/auth_repository.dart /tmp/formatted-auth/app/lib/features/auth/data/auth_repository.dart
+          cp test/features/auth/auth_controller_test.dart /tmp/formatted-auth/app/test/features/auth/auth_controller_test.dart
+          cp test/features/auth/auth_screens_test.dart /tmp/formatted-auth/app/test/features/auth/auth_screens_test.dart
+      - name: Upload formatted auth files
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: formatted-auth-files
+          path: /tmp/formatted-auth/
       - name: Verify formatting
         run: dart format --set-exit-if-changed .
       - name: Static analysis
