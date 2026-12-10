@@ -3,6 +3,10 @@
 App releases are tagged `v<sprint>` at sprint end [Sprint Plan §1]; release notes per release are
 also delivered with the APK [SRS §2.6 Release notes].
 
+## [Unreleased] — SP02 (T019.1, #141)
+
+### Added
+- Live camera hardware integration, EXIF orientation correction, and 1080p JPEG image compression (T019.1): added `camera` and `image` packages, declared `android.permission.CAMERA` in AndroidManifest.xml, built `ImageProcessor` for EXIF rotation normalization and max 1920x1080 JPEG 85% compression, updated `CameraPreviewStage` for live camera feed, and added unit/widget tests.
 ## [Unreleased] — SP02 (T020.3, #142)
 
 ### Added
