@@ -111,7 +111,7 @@ class _PortraitLayout extends StatelessWidget {
                     bottom: false,
                     child: CameraTopBar(
                       isFlashOn: state.isFlashOn,
-                      onFlashToggle: notifier.toggleFlash,
+                      onFlashToggle: () => _toggleFlash(context, notifier),
                     ),
                   ),
                 ),
@@ -191,7 +191,7 @@ class _LandscapeLayout extends StatelessWidget {
                     right: false,
                     child: CameraTopBar(
                       isFlashOn: state.isFlashOn,
-                      onFlashToggle: notifier.toggleFlash,
+                      onFlashToggle: () => _toggleFlash(context, notifier),
                       verticalPadding: CapturePanelMetrics.panelVerticalPadding,
                       flashSize: CapturePanelMetrics.landscapeFlashButtonSize,
                     ),
@@ -349,6 +349,20 @@ class _SideControlColumn extends StatelessWidget {
 void _showGallerySnack(BuildContext context) {
   ScaffoldMessenger.of(context)
       .showSnackBar(const SnackBar(content: Text('Gallery picker opened')));
+}
+
+Future<void> _toggleFlash(
+  BuildContext context,
+  CaptureNotifier notifier,
+) async {
+  try {
+    await notifier.toggleFlash();
+  } on CaptureException catch (error) {
+    if (context.mounted) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(error.message)));
+    }
+  }
 }
 
 Future<void> _capturePhoto(

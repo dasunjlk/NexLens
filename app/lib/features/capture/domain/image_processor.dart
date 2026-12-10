@@ -9,6 +9,7 @@ class ImageProcessor {
   static Future<File> process(
     String inputPath, {
     int maxDimension = 1920,
+    int maxShortDimension = 1080,
     int quality = 85,
     Directory? outputDirectory,
   }) async {
@@ -26,13 +27,18 @@ class ImageProcessor {
     // 1. Correct EXIF orientation
     decodedImage = img.bakeOrientation(decodedImage);
 
-    // 2. Downscale to max 1920x1080 bounding box preserving aspect ratio
-    if (decodedImage.width > maxDimension ||
-        decodedImage.height > maxDimension) {
-      if (decodedImage.width >= decodedImage.height) {
-        decodedImage = img.copyResize(decodedImage, width: maxDimension);
+    // Fit within the configured landscape or portrait bounds.
+    final isLandscape = decodedImage.width >= decodedImage.height;
+    final maxWidth = isLandscape ? maxDimension : maxShortDimension;
+    final maxHeight = isLandscape ? maxShortDimension : maxDimension;
+    final widthScale = maxWidth / decodedImage.width;
+    final heightScale = maxHeight / decodedImage.height;
+
+    if (widthScale < 1 || heightScale < 1) {
+      if (widthScale <= heightScale) {
+        decodedImage = img.copyResize(decodedImage, width: maxWidth);
       } else {
-        decodedImage = img.copyResize(decodedImage, height: maxDimension);
+        decodedImage = img.copyResize(decodedImage, height: maxHeight);
       }
     }
 

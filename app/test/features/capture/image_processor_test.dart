@@ -36,6 +36,43 @@ void main() {
     }
   });
 
+  test(
+    'ImageProcessor fits 4:3 images within the orientation bounds',
+    () async {
+      final tempDir = await Directory.systemTemp.createTemp('image_4_3');
+      final landscapeFile = File('${tempDir.path}/landscape.png');
+      final portraitFile = File('${tempDir.path}/portrait.png');
+      await landscapeFile.writeAsBytes(
+        img.encodePng(img.Image(width: 1600, height: 1200)),
+      );
+      await portraitFile.writeAsBytes(
+        img.encodePng(img.Image(width: 1200, height: 1600)),
+      );
+
+      try {
+        final landscapeOutput = await ImageProcessor.process(
+          landscapeFile.path,
+          outputDirectory: tempDir,
+        );
+        final portraitOutput = await ImageProcessor.process(
+          portraitFile.path,
+          outputDirectory: tempDir,
+        );
+        final landscape = img.decodeJpg(await landscapeOutput.readAsBytes());
+        final portrait = img.decodeJpg(await portraitOutput.readAsBytes());
+
+        expect(landscape, isNotNull);
+        expect(landscape!.width, 1440);
+        expect(landscape.height, 1080);
+        expect(portrait, isNotNull);
+        expect(portrait!.width, 1080);
+        expect(portrait.height, 1440);
+      } finally {
+        await tempDir.delete(recursive: true);
+      }
+    },
+  );
+
   test('ImageProcessor applies EXIF rotation before writing JPEG', () async {
     final testImage = img.Image(width: 4, height: 2);
     final tempDir = await Directory.systemTemp.createTemp('image_orientation');

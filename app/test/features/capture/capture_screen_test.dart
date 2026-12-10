@@ -400,4 +400,18 @@ void main() {
     expect(find.text('Camera is not ready.'), findsOneWidget);
     expect(find.textContaining('Photo captured:'), findsNothing);
   });
+
+  testWidgets('flash tap reports unavailable camera without changing state', (
+    tester,
+  ) async {
+    await pumpCapture(tester, size: const Size(360, 800));
+
+    await tester.tap(find.byType(FlashButton));
+    await tester.pump();
+    await tester.pumpAndSettle();
+
+    expect(find.text('Camera is not ready.'), findsOneWidget);
+    expect(find.byIcon(Icons.flash_off), findsOneWidget);
+    expect(find.byIcon(Icons.flash_on), findsNothing);
+  });
 }

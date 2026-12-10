@@ -135,14 +135,22 @@ class CaptureNotifier extends Notifier<CaptureState> {
   }
 
   Future<void> toggleFlash() async {
+    final controller = state.controller;
+    if (controller == null || !state.isCameraInitialized) {
+      throw const CaptureException('Camera is not ready.');
+    }
+
     final nextFlash = !state.isFlashOn;
-    state = state.copyWith(isFlashOn: nextFlash);
-    if (state.controller != null && state.isCameraInitialized) {
-      try {
-        await state.controller!.setFlashMode(
-          nextFlash ? FlashMode.torch : FlashMode.off,
-        );
-      } catch (_) {}
+    try {
+      await controller.setFlashMode(
+        nextFlash ? FlashMode.torch : FlashMode.off,
+      );
+    } on CameraException {
+      throw const CaptureException('Flash is unavailable on this camera.');
+    }
+
+    if (!_disposed && identical(state.controller, controller)) {
+      state = state.copyWith(isFlashOn: nextFlash);
     }
   }
 
