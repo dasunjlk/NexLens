@@ -3,11 +3,11 @@
 import asyncio
 import json
 import re
-from collections.abc import Awaitable, Callable
-from typing import Any
+from collections.abc import Callable, Coroutine
+from typing import Any, TypeVar
 
-import sympy as sp
-from sympy.parsing.sympy_parser import (
+import sympy as sp  # type: ignore[import-untyped]
+from sympy.parsing.sympy_parser import (  # type: ignore[import-untyped]
     convert_xor,
     implicit_multiplication_application,
     parse_expr,
@@ -23,7 +23,8 @@ from app.schemas.contracts import (
 from app.services.gemini_client import GeminiClient, GeminiClientError
 from app.services.pipeline import BasePipeline, PipelineHealth, PipelineMetadata
 
-EquationParserFn = Callable[[PipelineInput], Awaitable[tuple[str, float]]]
+_T = TypeVar("_T")
+EquationParserFn = Callable[[PipelineInput], Coroutine[Any, Any, tuple[str, float]]]
 
 EQUATION_EXTRACTION_SCHEMA: dict[str, Any] = {
     "type": "object",
@@ -112,7 +113,13 @@ class EquationPipeline(BasePipeline):
 
         try:
             solve_data = self._parse_and_solve(raw_expression)
-        except Exception as exc:
+        except (
+            ValueError,
+            SyntaxError,
+            TypeError,
+            ZeroDivisionError,
+            sp.SympifyError,
+        ) as exc:
             return UnifiedResult(
                 domain=RecognitionDomain.EQUATION,
                 entity=raw_expression,
@@ -404,7 +411,7 @@ class EquationPipeline(BasePipeline):
         }
 
     @staticmethod
-    def _run_coro(coro: Awaitable[Any]) -> Any:
+    def _run_coro(coro: Coroutine[Any, Any, _T]) -> _T:
         try:
             loop = asyncio.get_running_loop()
         except RuntimeError:
