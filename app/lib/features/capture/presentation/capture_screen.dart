@@ -95,6 +95,7 @@ class _PortraitLayout extends StatelessWidget {
       children: [
         Expanded(
           child: CameraPreviewStage(
+            cameraController: state.controller,
             overlays: [
               Positioned(
                 top: 0,
@@ -165,6 +166,7 @@ class _LandscapeLayout extends StatelessWidget {
         ),
         Expanded(
           child: CameraPreviewStage(
+            cameraController: state.controller,
             overlays: [
               Positioned(
                 top: 0,
