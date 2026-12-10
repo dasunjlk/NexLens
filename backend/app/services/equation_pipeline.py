@@ -146,9 +146,11 @@ class EquationPipeline(BasePipeline):
             payload=solve_data,
             confidence=parse_confidence,
             data_source=source,
-            tier_used="gemini_vision_plus_sympy"
-            if source.source_type == "vision_llm+symbolic_solver"
-            else "symbolic_sympy",
+            tier_used=(
+                "gemini_vision_plus_sympy"
+                if source.source_type == "vision_llm+symbolic_solver"
+                else "symbolic_sympy"
+            ),
             unresolved=False,
             uncertainty=round(max(0.0, min(1.0, 1.0 - parse_confidence)), 4),
             warnings=warnings,
@@ -230,7 +232,10 @@ class EquationPipeline(BasePipeline):
         assert self._gemini_client is not None
         from app.schemas.proxy import GeminiGenerateRequest
 
-        ref = pipeline_input.image_reference or pipeline_input.context.scene_image_reference
+        ref = (
+            pipeline_input.image_reference
+            or pipeline_input.context.scene_image_reference
+        )
         crop_refs = [c.reference for c in pipeline_input.crops] or [
             c.reference for c in pipeline_input.context.crops
         ]
@@ -249,7 +254,11 @@ class EquationPipeline(BasePipeline):
             temperature=0.0,
         )
         resp = await self._gemini_client.generate(req)
-        data = resp.parsed_json if isinstance(resp.parsed_json, dict) else json.loads(resp.text)
+        data = (
+            resp.parsed_json
+            if isinstance(resp.parsed_json, dict)
+            else json.loads(resp.text)
+        )
         return str(data["expression"]), float(data["confidence"])
 
     def _parse_and_solve(self, raw_expression: str) -> dict[str, Any]:
@@ -269,15 +278,17 @@ class EquationPipeline(BasePipeline):
         if "=" in normalized:
             parts = normalized.split("=")
             if len(parts) != 2 or not parts[0].strip() or not parts[1].strip():
-                raise ValueError("Equation must have exactly one '=' with both sides non-empty")
+                raise ValueError(
+                    "Equation must have exactly one '=' with both sides non-empty"
+                )
 
             lhs_expr = parse_expr(parts[0].strip(), transformations=_SYMPY_TRANSFORMS)
             rhs_expr = parse_expr(parts[1].strip(), transformations=_SYMPY_TRANSFORMS)
             equation = sp.Eq(lhs_expr, rhs_expr)
             parsed_str = f"{sp.sstr(lhs_expr)} = {sp.sstr(rhs_expr)}"
-            steps[0]["detail"] = (
-                f"Parsed equation '{parsed_str}'. Confirm this expression before reviewing the solution."
-            )
+            steps[0][
+                "detail"
+            ] = f"Parsed equation '{parsed_str}'. Confirm this expression before reviewing the solution."
             steps[0]["math"] = parsed_str
 
             rearranged = sp.simplify(lhs_expr - rhs_expr)
@@ -293,7 +304,9 @@ class EquationPipeline(BasePipeline):
             symbols = sorted(equation.free_symbols, key=lambda s: s.name)
             if not symbols:
                 is_true = bool(sp.simplify(equation))
-                answer_str = "True identity" if is_true else "False statement (no solution)"
+                answer_str = (
+                    "True identity" if is_true else "False statement (no solution)"
+                )
                 steps.append(
                     {
                         "step": 3,
@@ -342,9 +355,9 @@ class EquationPipeline(BasePipeline):
         # Non-equation mathematical expression: simplify and evaluate if numeric
         expr = parse_expr(normalized, transformations=_SYMPY_TRANSFORMS)
         parsed_str = sp.sstr(expr)
-        steps[0]["detail"] = (
-            f"Parsed expression '{parsed_str}'. Confirm this expression before reviewing steps."
-        )
+        steps[0][
+            "detail"
+        ] = f"Parsed expression '{parsed_str}'. Confirm this expression before reviewing steps."
         steps[0]["math"] = parsed_str
 
         simplified = sp.simplify(expr)
@@ -382,7 +395,9 @@ class EquationPipeline(BasePipeline):
             "raw_expression": raw_expression,
             "parsed_expression": parsed_str,
             "confirmation_prompt": f"Confirm expression: {parsed_str}",
-            "variables": [s.name for s in sorted(expr.free_symbols, key=lambda s: s.name)],
+            "variables": [
+                s.name for s in sorted(expr.free_symbols, key=lambda s: s.name)
+            ],
             "solutions": [answer_str],
             "answer": answer_str,
             "steps": steps,
