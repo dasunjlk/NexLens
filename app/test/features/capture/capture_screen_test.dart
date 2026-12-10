@@ -83,6 +83,23 @@ void main() {
     expect(region.value.systemNavigationBarContrastEnforced, isFalse);
   });
 
+  testWidgets('camera preview displays initialization errors', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Center(
+          child: SizedBox(
+            width: 300,
+            height: 300,
+            child: CameraPreviewStage(cameraError: 'Camera unavailable.'),
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('Camera unavailable.'), findsOneWidget);
+    expect(find.byKey(const Key('viewfinder-reticle')), findsNothing);
+  });
+
   testWidgets('phone landscape uses compact rail and side controls', (
     tester,
   ) async {
@@ -184,6 +201,7 @@ void main() {
           expect(flip.top - shutter.bottom, greaterThanOrEqualTo(16));
           expect(flash.size, const Size(44, 44));
           expect(flash.right, closeTo(preview.right - 16, 1));
+          expect(preview.top, padding.top);
           expect(topBar.top, padding.top);
           expect(mode.bottom, closeTo(preview.bottom - padding.bottom - 12, 1));
           expect(reticle.top, greaterThanOrEqualTo(topBar.bottom));
@@ -372,14 +390,28 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('shutter tap shows capture snackbar', (tester) async {
+  testWidgets('shutter tap reports unavailable camera', (tester) async {
     await pumpCapture(tester, size: const Size(360, 800));
 
     await tester.tap(find.byKey(const Key('capture-shutter')));
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 350));
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('Photo captured:'), findsOneWidget);
+    expect(find.text('Camera is not ready.'), findsOneWidget);
+    expect(find.textContaining('Photo captured:'), findsNothing);
+  });
+
+  testWidgets('flash tap reports unavailable camera without changing state', (
+    tester,
+  ) async {
+    await pumpCapture(tester, size: const Size(360, 800));
+
+    await tester.tap(find.byType(FlashButton));
+    await tester.pump();
+    await tester.pumpAndSettle();
+
+    expect(find.text('Camera is not ready.'), findsOneWidget);
+    expect(find.byIcon(Icons.flash_off), findsOneWidget);
+    expect(find.byIcon(Icons.flash_on), findsNothing);
   });
 }

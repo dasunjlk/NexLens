@@ -16,10 +16,8 @@ class FlashButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bg = isFlashOn
-        ? CaptureColors.flashOn
-        : CaptureColors.surfaceElevated;
-    final fg = isFlashOn ? Colors.black87 : CaptureColors.onSurface;
+    final bg = CaptureColors.surfaceElevated;
+    final fg = Colors.white;
 
     return Semantics(
       button: true,
