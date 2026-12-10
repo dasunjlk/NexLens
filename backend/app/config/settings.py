@@ -22,6 +22,11 @@ class ProxySettings(BaseSettings):
     supabase_auth_timeout_seconds: float = Field(default=10.0, gt=0)
     rate_limit_requests_per_minute: int = Field(default=30, gt=0)
     environment: str = "development"
+    vlm_router_threshold: float = Field(default=0.5, ge=0.0, le=1.0)
+    vlm_router_temperature: float = Field(default=0.1, ge=0.0, le=2.0)
+    vlm_router_max_output_tokens: int = Field(default=512, ge=1)
+    vlm_router_calibration_temperature: float = Field(default=1.0, gt=0.0)
+    vlm_router_model_version: str = Field(default="vlm-gemini-v1", min_length=1)
 
     @field_validator("gemini_base_url", "supabase_url")
     @classmethod
