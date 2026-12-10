@@ -134,9 +134,8 @@ class VisionClassifierStrategy(BaseRouterStrategy):
         """Classify pipeline_input asynchronously via GeminiClient."""
         start = perf_counter()
         effective_threshold = self._config.threshold if threshold is None else threshold
-        request = self._build_request(pipeline_input)
-
         try:
+            request = self._build_request(pipeline_input)
             response = await self._gemini_client.generate(request)
             candidates = self._parse_candidates(response.parsed_json)
         except (GeminiClientError, ValueError, TypeError, KeyError):

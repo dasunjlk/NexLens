@@ -153,6 +153,34 @@ def test_vlm_router_fail_soft_and_strict_error_modes() -> None:
         strict_strategy.route(pipeline_input)
 
 
+def test_vlm_router_handles_invalid_image_base64_fail_soft() -> None:
+    client = _make_gemini_client({"candidates": []})
+    bad_input = PipelineInput(
+        image_reference="capture://bad_b64.jpg",
+        context=ContextEnvelope(
+            metadata={
+                "image_base64": "not-valid-base64!!!",
+                "image_mime_type": "image/jpeg",
+            }
+        ),
+    )
+
+    fail_soft_strategy = VisionClassifierStrategy(
+        gemini_client=client,
+        config=VlmRouterConfig(fail_soft_on_error=True),
+    )
+    output = fail_soft_strategy.route(bad_input)
+    assert output.unresolved is True
+    assert output.candidates == []
+
+    strict_strategy = VisionClassifierStrategy(
+        gemini_client=client,
+        config=VlmRouterConfig(fail_soft_on_error=False),
+    )
+    with pytest.raises(ValueError):
+        strict_strategy.route(bad_input)
+
+
 def test_calibrate_confidence_temperature_scaling() -> None:
     assert calibrate_confidence(0.8, 1.0) == 0.8
     softened = calibrate_confidence(0.9, 2.0)
