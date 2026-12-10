@@ -3,6 +3,11 @@
 App releases are tagged `v<sprint>` at sprint end [Sprint Plan §1]; release notes per release are
 also delivered with the APK [SRS §2.6 Release notes].
 
+## [Unreleased] — SP02 (T023, #36)
+
+### Added
+- Vision-model classifier router strategy (T023): implemented `VisionClassifierStrategy`, `VlmRouterConfig`, `calibrate_confidence`, and `register_vlm_strategy` in `backend/app/services/vlm_router.py` backed by `GeminiClient` (T016) with `Draft202012` JSON `response_schema`, env-backed `vlm_router_*` settings in `backend/app/config/settings.py`, recorded fixtures (`backend/tests/fixtures/vlm_router_cases.json`), and unit tests (`backend/tests/test_vlm_router.py`).
+
 ## [Unreleased] — SP02 (T019.1, #141)
 
 ### Added
