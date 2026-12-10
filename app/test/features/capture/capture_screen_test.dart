@@ -184,6 +184,7 @@ void main() {
           expect(flip.top - shutter.bottom, greaterThanOrEqualTo(16));
           expect(flash.size, const Size(44, 44));
           expect(flash.right, closeTo(preview.right - 16, 1));
+          expect(preview.top, padding.top);
           expect(topBar.top, padding.top);
           expect(mode.bottom, closeTo(preview.bottom - padding.bottom - 12, 1));
           expect(reticle.top, greaterThanOrEqualTo(topBar.bottom));

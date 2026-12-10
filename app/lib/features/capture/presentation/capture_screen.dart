@@ -94,36 +94,42 @@ class _PortraitLayout extends StatelessWidget {
     return Column(
       children: [
         Expanded(
-          child: CameraPreviewStage(
-            cameraController: state.controller,
-            overlays: [
-              Positioned(
-                top: 0,
-                left: 0,
-                right: 0,
-                child: SafeArea(
-                  bottom: false,
-                  child: CameraTopBar(
-                    isFlashOn: state.isFlashOn,
-                    onFlashToggle: notifier.toggleFlash,
+          child: SafeArea(
+            top: true,
+            bottom: false,
+            left: false,
+            right: false,
+            child: CameraPreviewStage(
+              cameraController: state.controller,
+              overlays: [
+                Positioned(
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  child: SafeArea(
+                    bottom: false,
+                    child: CameraTopBar(
+                      isFlashOn: state.isFlashOn,
+                      onFlashToggle: notifier.toggleFlash,
+                    ),
                   ),
                 ),
-              ),
-              Positioned(
-                left: AppSpacing.md,
-                right: AppSpacing.md,
-                bottom: AppSpacing.md,
-                child: SafeArea(
-                  top: false,
-                  bottom: false,
-                  child: _BottomControlCluster(
-                    state: state,
-                    notifier: notifier,
-                    large: large,
+                Positioned(
+                  left: AppSpacing.md,
+                  right: AppSpacing.md,
+                  bottom: AppSpacing.md,
+                  child: SafeArea(
+                    top: false,
+                    bottom: false,
+                    child: _BottomControlCluster(
+                      state: state,
+                      notifier: notifier,
+                      large: large,
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
         CaptureBottomNav(selectedIndex: 0, onTabSelected: (_) {}),
@@ -165,50 +171,56 @@ class _LandscapeLayout extends StatelessWidget {
           railMinWidth: sidePanelWidth,
         ),
         Expanded(
-          child: CameraPreviewStage(
-            cameraController: state.controller,
-            overlays: [
-              Positioned(
-                top: 0,
-                left: 0,
-                right: 0,
-                child: SafeArea(
-                  bottom: false,
-                  left: false,
-                  right: false,
-                  child: CameraTopBar(
-                    isFlashOn: state.isFlashOn,
-                    onFlashToggle: notifier.toggleFlash,
-                    verticalPadding: CapturePanelMetrics.panelVerticalPadding,
-                    flashSize: CapturePanelMetrics.landscapeFlashButtonSize,
+          child: SafeArea(
+            top: true,
+            bottom: false,
+            left: false,
+            right: false,
+            child: CameraPreviewStage(
+              cameraController: state.controller,
+              overlays: [
+                Positioned(
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  child: SafeArea(
+                    bottom: false,
+                    left: false,
+                    right: false,
+                    child: CameraTopBar(
+                      isFlashOn: state.isFlashOn,
+                      onFlashToggle: notifier.toggleFlash,
+                      verticalPadding: CapturePanelMetrics.panelVerticalPadding,
+                      flashSize: CapturePanelMetrics.landscapeFlashButtonSize,
+                    ),
                   ),
                 ),
-              ),
-              Align(
-                alignment: Alignment.bottomCenter,
-                child: SafeArea(
-                  top: false,
-                  left: false,
-                  right: false,
-                  child: Padding(
-                    padding: const EdgeInsets.only(
-                      left: AppSpacing.md,
-                      right: AppSpacing.md,
-                      bottom: 12,
-                    ),
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 360),
-                      child: ModeSelector(
-                        activeMode: state.activeMode,
-                        onModeSelected: notifier.setMode,
-                        compact: !large,
-                        large: large,
+                Align(
+                  alignment: Alignment.bottomCenter,
+                  child: SafeArea(
+                    top: false,
+                    left: false,
+                    right: false,
+                    child: Padding(
+                      padding: const EdgeInsets.only(
+                        left: AppSpacing.md,
+                        right: AppSpacing.md,
+                        bottom: 12,
+                      ),
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 360),
+                        child: ModeSelector(
+                          activeMode: state.activeMode,
+                          onModeSelected: notifier.setMode,
+                          compact: !large,
+                          large: large,
+                        ),
                       ),
                     ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
         _SideControlColumn(
@@ -302,7 +314,7 @@ class _SideControlColumn extends StatelessWidget {
       key: const Key('landscape-right-control-panel'),
       width: contentWidth + rightInset,
       child: ColoredBox(
-        color: CaptureColors.surface,
+        color: Colors.transparent, // Completely transparent floating background
         child: Padding(
           padding: EdgeInsets.only(
             top: topInset,
