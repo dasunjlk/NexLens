@@ -8,6 +8,11 @@ also delivered with the APK [SRS §2.6 Release notes].
 ### Added
 - Vision-model classifier router strategy (T023): implemented `VisionClassifierStrategy`, `VlmRouterConfig`, `calibrate_confidence`, and `register_vlm_strategy` in `backend/app/services/vlm_router.py` backed by `GeminiClient` (T016) with `Draft202012` JSON `response_schema`, env-backed `vlm_router_*` settings in `backend/app/config/settings.py`, recorded fixtures (`backend/tests/fixtures/vlm_router_cases.json`), and unit tests (`backend/tests/test_vlm_router.py`).
 
+## [Unreleased] — SP02 (T022, #35)
+
+### Added
+- Deterministic pre-filter router strategy (T022): implemented `DeterministicPrefilterRouter`, `PrefilterConfig`, and `BaseRouterStrategy` / `RouterStrategyRegistry` in `app/lib/features/router/` wrapping `BarcodeDecoderService` (T011) and `OnDeviceOCRService` (T017), plus `DeterministicPrefilterStrategy` in `backend/app/services/prefilter_router.py`, env-backed pre-filter settings in `backend/app/config/settings.py`, shared fixtures (`backend/tests/fixtures/prefilter_router_cases.json`), and unit tests.
+
 ## [Unreleased] — SP02 (T019.1, #141)
 
 ### Added
