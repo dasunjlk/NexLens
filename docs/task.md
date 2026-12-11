@@ -64,7 +64,7 @@ it shows its embedded snapshot).
 | T020.3 | SP02 | Auth wiring (Supabase sign-in and secure session storage) | Review | Isira | 2 | T015, T020 | `Task/T020.3-auth-wiring` | Mobile UI |
 | T022 | SP02 | Deterministic pre-filter router strategy | Review | Dasun | 2 | T007, T011, T017 | `Task/T022-router-prefilter` | Router |
 | T023 | SP02 | Vision-model classifier router strategy | Review | Dasun | 3 | T007, T016 | `Task/T023-router-vlm` | Router |
-| T024 | SP02 | Confidence threshold and ask-user fallback policy | Blocked | Dasun | 2 | T022, T023, T009 | `Task/T024-uncertainty-policy` | Router |
+| T024 | SP02 | Confidence threshold and ask-user fallback policy | Review | Dasun | 2 | T022, T023, T009 | `Task/T024-uncertainty-policy` | Router |
 | T025 | SP02 | Dataset batch 2 (100 images, second annotator) | Ready | Dasun | 2 | T010 | `Task/T025-dataset-batch2` | Dataset and labelling |
 | T026 | SP02 | Product and publication pipeline | Review | Pawani | 3 | T011, T012, T014 | `Task/T026-product-pipeline` | Product data |
 | T027 | SP02 | Product cache, offline and failure handling | Blocked | Pawani | 3 | T026, T013 | `Task/T027-product-cache` | Product data |
