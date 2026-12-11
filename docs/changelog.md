@@ -3,6 +3,11 @@
 App releases are tagged `v<sprint>` at sprint end [Sprint Plan §1]; release notes per release are
 also delivered with the APK [SRS §2.6 Release notes].
 
+## [Unreleased] — SP02 (T030, #43)
+
+### Added
+- Equation pipeline (T030): implemented `EquationPipeline` in `backend/app/services/equation_pipeline.py` (inheriting `BasePipeline` for `RecognitionDomain.EQUATION`) with expression extraction via `text_context`, `metadata["expression"]`, custom `parser_fn`, or `GeminiClient` (including `image_base64` + `image_mime_type` forwarding and `EQUATION_EXTRACTION_SCHEMA`), SymPy symbolic parsing/solving/simplification (`sympy>=1.13,<2.0`), step-by-step explanations with confirmation prompts, and unit tests in `backend/tests/test_equation_pipeline.py`.
+
 ## [Unreleased] — SP02 (T019.1, #141)
 
 ### Added

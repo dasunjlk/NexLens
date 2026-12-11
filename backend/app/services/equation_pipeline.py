@@ -1,4 +1,4 @@
-﻿from __future__ import annotations
+from __future__ import annotations
 
 import asyncio
 import json
@@ -222,6 +222,8 @@ class EquationPipeline(BasePipeline):
                 )
             except GeminiClientError as exc:
                 warnings.append(f"Gemini parse failed: {exc.safe_message}")
+            except (ValueError, TypeError, KeyError) as exc:
+                warnings.append(f"Gemini parse failed: {exc}")
 
         return (
             None,
@@ -251,12 +253,22 @@ class EquationPipeline(BasePipeline):
             f"Image reference: {ref or 'none'}. Crops: {crop_refs or 'none'}. "
             "Return JSON with 'expression' and 'confidence' (0.0 to 1.0)."
         )
+        metadata = pipeline_input.context.metadata
+        raw_image_b64 = metadata.get("image_base64")
+        raw_mime = metadata.get("image_mime_type")
+        has_valid_image = (
+            isinstance(raw_image_b64, str)
+            and bool(raw_image_b64.strip())
+            and raw_mime in ("image/jpeg", "image/png", "image/webp")
+        )
         req = GeminiGenerateRequest(
             prompt=prompt,
             system_instruction=(
                 "You are a math expression parser for printed equations. "
                 "Output only valid JSON matching the schema."
             ),
+            image_base64=raw_image_b64 if has_valid_image else None,
+            image_mime_type=raw_mime if has_valid_image else None,
             response_schema=EQUATION_EXTRACTION_SCHEMA,
             temperature=0.0,
         )
@@ -293,9 +305,9 @@ class EquationPipeline(BasePipeline):
             rhs_expr = parse_expr(parts[1].strip(), transformations=_SYMPY_TRANSFORMS)
             equation = sp.Eq(lhs_expr, rhs_expr)
             parsed_str = f"{sp.sstr(lhs_expr)} = {sp.sstr(rhs_expr)}"
-            steps[0][
-                "detail"
-            ] = f"Parsed equation '{parsed_str}'. Confirm this expression before reviewing the solution."
+            steps[0]["detail"] = (
+                f"Parsed equation '{parsed_str}'. Confirm this expression before reviewing the solution."
+            )
             steps[0]["math"] = parsed_str
 
             rearranged = sp.simplify(lhs_expr - rhs_expr)
@@ -362,9 +374,9 @@ class EquationPipeline(BasePipeline):
         # Non-equation mathematical expression: simplify and evaluate if numeric
         expr = parse_expr(normalized, transformations=_SYMPY_TRANSFORMS)
         parsed_str = sp.sstr(expr)
-        steps[0][
-            "detail"
-        ] = f"Parsed expression '{parsed_str}'. Confirm this expression before reviewing steps."
+        steps[0]["detail"] = (
+            f"Parsed expression '{parsed_str}'. Confirm this expression before reviewing steps."
+        )
         steps[0]["math"] = parsed_str
 
         simplified = sp.simplify(expr)
