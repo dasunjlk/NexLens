@@ -8,6 +8,16 @@ also delivered with the APK [SRS §2.6 Release notes].
 ### Added
 - Product and publication pipeline (T026): implemented `LookupPipeline` (`CommonPipeline` for `RecognitionDomain.packagedProduct` with `PipelineRegistry` support, `UnifiedResult`, `SourceAttribution`, and `BarcodeDecoderService` fallback), `ProductLookupProvider`, `PublicationLookupProvider`, `LookupResult`, `LookupType`, optional `FoodProduct.nutrition`, and unit tests in `app/test/features/lookup/lookup_pipeline_test.dart`.
 
+## [Unreleased] — SP02 (T030, #43)
+
+### Added
+- Equation pipeline (T030): implemented `EquationPipeline` in `backend/app/services/equation_pipeline.py` (inheriting `BasePipeline` for `RecognitionDomain.EQUATION`) with expression extraction via `text_context`, `metadata["expression"]`, custom `parser_fn`, or `GeminiClient` (including `image_base64` + `image_mime_type` forwarding and `EQUATION_EXTRACTION_SCHEMA`), SymPy symbolic parsing/solving/simplification (`sympy>=1.13,<2.0`), step-by-step explanations with confirmation prompts, and unit tests in `backend/tests/test_equation_pipeline.py`.
+
+## [Unreleased] — SP02 (T023, #36)
+
+### Added
+- Vision-model classifier router strategy (T023): implemented `VisionClassifierStrategy`, `VlmRouterConfig`, `calibrate_confidence`, and `register_vlm_strategy` in `backend/app/services/vlm_router.py` backed by `GeminiClient` (T016) with `Draft202012` JSON `response_schema`, env-backed `vlm_router_*` settings in `backend/app/config/settings.py`, recorded fixtures (`backend/tests/fixtures/vlm_router_cases.json`), and unit tests (`backend/tests/test_vlm_router.py`).
+
 ## [Unreleased] — SP02 (T022, #35)
 
 ### Added

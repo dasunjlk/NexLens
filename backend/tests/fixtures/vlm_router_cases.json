@@ -1,0 +1,80 @@
+{
+  "prepared_food_single": {
+    "candidates": [
+      {
+        "domain": "prepared_food",
+        "confidence": 0.91,
+        "label": "plated_dish",
+        "rationale": "Visible cooked meal on a plate"
+      },
+      {
+        "domain": "flora_fauna",
+        "confidence": 0.12,
+        "label": null,
+        "rationale": "Garnish leaf only"
+      }
+    ],
+    "expected_selected_domains": ["prepared_food"],
+    "expected_unresolved": false
+  },
+  "flora_fauna_single": {
+    "candidates": [
+      {
+        "domain": "flora_fauna",
+        "confidence": 0.88,
+        "label": "hibiscus_flower",
+        "rationale": "Flowering plant close-up"
+      }
+    ],
+    "expected_selected_domains": ["flora_fauna"],
+    "expected_unresolved": false
+  },
+  "multi_label_text_and_equation": {
+    "candidates": [
+      {
+        "domain": "text",
+        "confidence": 0.84,
+        "label": "worksheet_prose",
+        "rationale": "Printed problem statement"
+      },
+      {
+        "domain": "equation",
+        "confidence": 0.78,
+        "label": "algebraic_equation",
+        "rationale": "Printed quadratic formula"
+      }
+    ],
+    "expected_selected_domains": ["text", "equation"],
+    "expected_unresolved": false
+  },
+  "low_confidence_unresolved": {
+    "candidates": [
+      {
+        "domain": "prepared_food",
+        "confidence": 0.34,
+        "label": "blurry_object",
+        "rationale": "Unclear subject"
+      }
+    ],
+    "expected_selected_domains": [],
+    "expected_unresolved": true
+  },
+  "duplicate_domain_keeps_highest": {
+    "candidates": [
+      {
+        "domain": "packaged_product",
+        "confidence": 0.42,
+        "label": "box_front",
+        "rationale": "Initial region"
+      },
+      {
+        "domain": "packaged_product",
+        "confidence": 0.87,
+        "label": "nutrition_label",
+        "rationale": "Clear packaged product label"
+      }
+    ],
+    "expected_selected_domains": ["packaged_product"],
+    "expected_unresolved": false
+  }
+}
