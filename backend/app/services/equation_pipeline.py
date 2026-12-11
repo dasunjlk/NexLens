@@ -305,9 +305,9 @@ class EquationPipeline(BasePipeline):
             rhs_expr = parse_expr(parts[1].strip(), transformations=_SYMPY_TRANSFORMS)
             equation = sp.Eq(lhs_expr, rhs_expr)
             parsed_str = f"{sp.sstr(lhs_expr)} = {sp.sstr(rhs_expr)}"
-            steps[0]["detail"] = (
-                f"Parsed equation '{parsed_str}'. Confirm this expression before reviewing the solution."
-            )
+            steps[0][
+                "detail"
+            ] = f"Parsed equation '{parsed_str}'. Confirm this expression before reviewing the solution."
             steps[0]["math"] = parsed_str
 
             rearranged = sp.simplify(lhs_expr - rhs_expr)
@@ -374,9 +374,9 @@ class EquationPipeline(BasePipeline):
         # Non-equation mathematical expression: simplify and evaluate if numeric
         expr = parse_expr(normalized, transformations=_SYMPY_TRANSFORMS)
         parsed_str = sp.sstr(expr)
-        steps[0]["detail"] = (
-            f"Parsed expression '{parsed_str}'. Confirm this expression before reviewing steps."
-        )
+        steps[0][
+            "detail"
+        ] = f"Parsed expression '{parsed_str}'. Confirm this expression before reviewing steps."
         steps[0]["math"] = parsed_str
 
         simplified = sp.simplify(expr)
