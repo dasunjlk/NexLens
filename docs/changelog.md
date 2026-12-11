@@ -3,6 +3,11 @@
 App releases are tagged `v<sprint>` at sprint end [Sprint Plan §1]; release notes per release are
 also delivered with the APK [SRS §2.6 Release notes].
 
+## [Unreleased] — SP02 (T026, #39)
+
+### Added
+- Product and publication pipeline (T026): implemented `LookupPipeline` (`CommonPipeline` for `RecognitionDomain.packagedProduct` with `PipelineRegistry` support, `UnifiedResult`, `SourceAttribution`, and `BarcodeDecoderService` fallback), `ProductLookupProvider`, `PublicationLookupProvider`, `LookupResult`, `LookupType`, optional `FoodProduct.nutrition`, and unit tests in `app/test/features/lookup/lookup_pipeline_test.dart`.
+
 ## [Unreleased] — SP02 (T022, #35)
 
 ### Added

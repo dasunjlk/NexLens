@@ -215,7 +215,7 @@ LookupPipeline
 
 | Item | Changed? | Who must agree / what was updated |
 |---|---|---|
-| Lookup interface | yes | Added `LookupProvider.lookup()` and the normalized `LookupResult` model |
+| Lookup & CommonPipeline interface | yes | Added `LookupProvider.lookup()`, `LookupResult`, and `CommonPipeline.recognize()` (`UnifiedResult` + `SourceAttribution`) on `LookupPipeline` |
 | I7 capture/perception interface | no direct wire change | Future capture flow can pass decoded barcode strings into the pipeline |
 | Product/publication data contracts | implementation only | Reuses T012 `FoodProduct` and `BookInfo`; source fields are pipeline metadata |
 | `docs/api.md` | no | Provider endpoints and attribution limits were already documented |
@@ -238,7 +238,5 @@ LookupPipeline
 
 - Should `LookupResult.data` become a typed sealed union or use a generic payload in later tasks?
   Owner: Mobile Lead.
-- Should the pipeline expose the source as a shared `SourceAttribution` model from the common
-  pipeline contracts? Owner: System Architect.
 - Should lookup failures distinguish "provider unavailable", "not found", and "invalid barcode"
   in T027/T053? Owner: Product and Mobile Leads.
