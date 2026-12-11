@@ -3,6 +3,11 @@
 App releases are tagged `v<sprint>` at sprint end [Sprint Plan §1]; release notes per release are
 also delivered with the APK [SRS §2.6 Release notes].
 
+## [Unreleased] — SP02 (T022, #35)
+
+### Added
+- Deterministic pre-filter router strategy (T022): implemented `DeterministicPrefilterRouter`, `PrefilterConfig`, and `BaseRouterStrategy` / `RouterStrategyRegistry` in `app/lib/features/router/` wrapping `BarcodeDecoderService` (T011) and `OnDeviceOCRService` (T017), plus `DeterministicPrefilterStrategy` in `backend/app/services/prefilter_router.py`, env-backed pre-filter settings in `backend/app/config/settings.py`, shared fixtures (`backend/tests/fixtures/prefilter_router_cases.json`), and unit tests.
+
 ## [Unreleased] — SP02 (T019.1, #141)
 
 ### Added

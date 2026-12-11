@@ -22,6 +22,16 @@ class ProxySettings(BaseSettings):
     supabase_auth_timeout_seconds: float = Field(default=10.0, gt=0)
     rate_limit_requests_per_minute: int = Field(default=30, gt=0)
     environment: str = "development"
+    prefilter_threshold: float = Field(default=0.5, ge=0.0, le=1.0)
+    prefilter_valid_barcode_confidence: float = Field(default=0.95, ge=0.0, le=1.0)
+    prefilter_invalid_barcode_confidence: float = Field(default=0.35, ge=0.0, le=1.0)
+    prefilter_ocr_text_confidence: float = Field(default=0.85, ge=0.0, le=1.0)
+    prefilter_math_symbol_confidence: float = Field(default=0.70, ge=0.0, le=1.0)
+    prefilter_min_text_chars: int = Field(default=12, ge=1)
+    prefilter_min_text_blocks: int = Field(default=1, ge=1)
+    prefilter_min_math_chars: int = Field(default=3, ge=1)
+    prefilter_math_symbol_ratio_threshold: float = Field(default=0.15, ge=0.0, le=1.0)
+    prefilter_model_version: str = Field(default="prefilter-v1", min_length=1)
 
     @field_validator("gemini_base_url", "supabase_url")
     @classmethod
