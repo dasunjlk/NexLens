@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../data/remote/gemini_api_client.dart';
@@ -37,9 +39,11 @@ final explanationServiceProvider = Provider<ExplanationService>(
 );
 
 /// Provides the text pipeline with its OCR and AI services injected.
-final textPipelineProvider = Provider<TextPipeline>(
-  (ref) => TextPipeline(
+final textPipelineProvider = Provider<TextPipeline>((ref) {
+  final pipeline = TextPipeline(
     summarizationService: ref.watch(summarizationServiceProvider),
     explanationService: ref.watch(explanationServiceProvider),
-  ),
-);
+  );
+  ref.onDispose(() => unawaited(pipeline.dispose()));
+  return pipeline;
+});

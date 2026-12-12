@@ -16,7 +16,7 @@ interfaces: [none]
 
 ## 1. Purpose
 - Converts on-device OCR output into an ordered, readable transcription and supports optional summaries and simple-language explanations.
-- Sits after T017 OCR in the Flutter text lane. AI requests go through the existing authenticated backend proxy (T016), not directly to Gemini.
+- Implements the T014 `CommonPipeline` contract after T017 OCR in the Flutter text lane. AI requests go through the existing authenticated backend proxy (T016), not directly to Gemini.
 - Supports the Text domain outputs listed in the product definition [Brief §2; SRS §2.2.2.1].
 
 ## 2. Scope
@@ -25,7 +25,7 @@ interfaces: [none]
   - On-request summary and explanation through the existing backend Gemini proxy.
   - Dependency-injected services, Riverpod providers and focused tests.
 - Out of scope:
-  - OCR recognition or changes to its result model (T017).
+  - Changes to the OCR service or result model (T017).
   - UI/result widgets and direct Gemini API access from Flutter.
   - Line-level spatial ordering: `OCRResult` has block boxes, but no per-line boxes [Inferred].
 
@@ -35,6 +35,7 @@ interfaces: [none]
 - **Line order:** `OCRResult.lines` is kept in its given order; without line boxes the pipeline cannot spatially reorder individual lines [Inferred].
 - **Transcription:** Normalizes horizontal whitespace, keeps line breaks within blocks and separates blocks with paragraph breaks. Lines and OCR's full text are fallbacks when blocks are absent [Test].
 - **Optional AI:** `processText` only orders/transcribes. `summarize` and `explain` call their injected services only when explicitly invoked [Test].
+- **Common pipeline contract:** `recognize(PipelineInput)` uses provided `textContext` or invokes on-device OCR for an image reference, then returns a text-domain `UnifiedResult` [Inferred].
 - **Proxy protocol:** Flutter posts a prompt to `/v1/gemini/generate` with the user's bearer token. The backend requires authentication and returns generated text in the `text` field [Doc].
 - **Secrets:** Gemini credentials remain on the backend; the Flutter app configures only the backend origin with `BACKEND_BASE_URL` [Doc].
 
@@ -79,7 +80,7 @@ interfaces: [none]
 
 ## 9. Verification and Evidence
 - `flutter analyze --no-fatal-infos` completed with no issues [Test].
-- `flutter test test/text/pipeline/text_pipeline_test.dart` passed all 7 focused tests, including reading order, transcription, lazy AI calls, auth headers and proxy errors [Test].
+- `flutter test test/text/pipeline/text_pipeline_test.dart` passed all 8 focused tests, including reading order, transcription, registry execution, lazy AI calls, auth headers and proxy errors [Test].
 - `git diff --check` passed [Test].
 - No real backend/Gemini request or physical-device test was run.
 - No separate `docs/evidence/` artifact was created; test coverage is in `app/test/text/pipeline/text_pipeline_test.dart`.

@@ -5,6 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:nexlens/data/remote/gemini_api_client.dart';
+import 'package:nexlens/domain/pipeline/contracts.dart';
+import 'package:nexlens/domain/pipeline/pipeline_registry.dart';
 import 'package:nexlens/features/text/ocr/models/ocr_result.dart';
 import 'package:nexlens/features/text/pipeline/services/explanation_service.dart';
 import 'package:nexlens/features/text/pipeline/services/summarization_service.dart';
@@ -105,6 +107,44 @@ void main() {
     expect(prompts, hasLength(2));
     expect(prompts.last, contains('Explain this text'));
   });
+
+  test(
+    'text pipeline registers and recognizes through CommonPipeline',
+    () async {
+      final httpClient = MockClient((_) async {
+        throw StateError('AI must not run during recognition');
+      });
+      final geminiClient = GeminiApiClient(
+        baseUri: Uri.parse('https://backend.example'),
+        accessTokenProvider: () => 'access-token',
+        httpClient: httpClient,
+      );
+      final pipeline = TextPipeline(
+        summarizationService: SummarizationService(
+          geminiApiClient: geminiClient,
+        ),
+        explanationService: ExplanationService(geminiApiClient: geminiClient),
+      );
+      final registry = PipelineRegistry()..register(pipeline);
+
+      final result = await registry.execute(
+        RecognitionDomain.text,
+        'text_pipeline',
+        PipelineInput(
+          imageReference: 'scan.jpg',
+          context: ContextEnvelope(textContext: '  Read   this.\nNext line.  '),
+        ),
+      );
+
+      expect(result.domain, RecognitionDomain.text);
+      expect(result.label, 'Transcribed text');
+      expect(result.payload['transcription'], 'Read this.\nNext line.');
+      expect(result.dataSource?.sourceName, 'On-device OCR');
+      expect(result.confidence, 1);
+      expect(result.unresolved, isFalse);
+      expect(registry.getForDomain(RecognitionDomain.text), [pipeline]);
+    },
+  );
 
   test('GeminiApiClient sends authenticated proxy requests', () async {
     late http.Request capturedRequest;
