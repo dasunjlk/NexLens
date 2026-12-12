@@ -44,7 +44,7 @@ visual board (dependency chains, search, owner/status filters, pan/zoom) |
 | [screens/](screens/) | Application & Experience Lead | Wireframes and per-screen specs (empty — pending team input) |
 | [operations/](operations/) | DevOps Lead | Environments, CI/CD, runbooks, smoke-test results |
 | [evidence/](evidence/) | QA Lead | Evaluation results, test reports, usability records |
-| [learning/](learning/) | All members | Study cards, research notes |
+| [learning/](learning/) | All members | Study cards, research notes, including [T029 study note](learning/T029_Study_Note.md) |
 | [references/](references/) | Team Leader | External API docs, licence register, standards |
 | [archive/](archive/) | Team Leader | Superseded documents (never deleted) |
 
