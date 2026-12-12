@@ -3,6 +3,23 @@
 App releases are tagged `v<sprint>` at sprint end [Sprint Plan §1]; release notes per release are
 also delivered with the APK [SRS §2.6 Release notes].
 
+## [Unreleased] — SP02 (T029, #42)
+
+### Added
+- Implemented T029 text processing pipeline for OCR-based text understanding.
+- Added reading order processing to organize extracted OCR text using text block positioning.
+- Added transcription service to convert OCR output into clean readable text.
+- Added summarization and explanation services using the existing backend Gemini integration.
+- Added on-demand AI processing so summaries and explanations are generated only when requested by the user.
+- Added common text pipeline models for transcription, summaries, and explanations.
+
+### Changed
+- Extended text processing architecture to support post-OCR analysis workflows.
+
+### Notes
+- Reading order processing uses available OCR block-level bounding box information.
+- Gemini API calls are handled through the existing backend service; no direct Gemini integration is added to the Flutter client.
+
 ## [Unreleased] — SP02 (T026, #39)
 
 ### Added
