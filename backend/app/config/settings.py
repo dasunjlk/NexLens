@@ -37,6 +37,10 @@ class ProxySettings(BaseSettings):
     vlm_router_max_output_tokens: int = Field(default=512, ge=1)
     vlm_router_calibration_temperature: float = Field(default=1.0, gt=0.0)
     vlm_router_model_version: str = Field(default="vlm-gemini-v1", min_length=1)
+    uncertainty_default_threshold: float = Field(default=0.5, ge=0.0, le=1.0)
+    uncertainty_min_margin: float = Field(default=0.0, ge=0.0, le=1.0)
+    uncertainty_max_prompt_candidates: int = Field(default=3, ge=1, le=5)
+    uncertainty_allow_general_fallback: bool = True
 
     @field_validator("gemini_base_url", "supabase_url")
     @classmethod

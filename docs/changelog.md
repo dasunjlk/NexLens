@@ -13,6 +13,11 @@ also delivered with the APK [SRS §2.6 Release notes].
 ### Added
 - Equation pipeline (T030): implemented `EquationPipeline` in `backend/app/services/equation_pipeline.py` (inheriting `BasePipeline` for `RecognitionDomain.EQUATION`) with expression extraction via `text_context`, `metadata["expression"]`, custom `parser_fn`, or `GeminiClient` (including `image_base64` + `image_mime_type` forwarding and `EQUATION_EXTRACTION_SCHEMA`), SymPy symbolic parsing/solving/simplification (`sympy>=1.13,<2.0`), step-by-step explanations with confirmation prompts, and unit tests in `backend/tests/test_equation_pipeline.py`.
 
+## [Unreleased] — SP02 (T024, #37)
+
+### Added
+- Confidence threshold and ask-user fallback policy (T024): implemented `UncertaintyPolicy`, `UncertaintyPolicyConfig`, `UncertaintyDecision`, `RoutingAction`, and `RoutingDecisionLog` in both `backend/app/services/uncertainty_policy.py` and `app/lib/features/router/uncertainty_policy.dart`, added env-backed `uncertainty_*` settings in `backend/app/config/settings.py`, shared fixtures (`backend/tests/fixtures/uncertainty_policy_cases.json`), and cross-language unit tests.
+
 ## [Unreleased] — SP02 (T023, #36)
 
 ### Added
