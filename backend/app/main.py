@@ -11,6 +11,11 @@ from app.schemas.proxy import ProxyErrorCode, ProxyErrorResponse
 from app.services import GeminiClient
 from app.services.gemini_client import GeminiClientError
 from app.services.rate_limit import SlidingWindowRateLimiter
+from app.services.pipeline import PipelineRegistry
+from app.services.prefilter_router import PrefilterConfig, register_prefilter_strategy
+from app.services.router import RouterStrategyRegistry
+from app.services.uncertainty_policy import UncertaintyPolicy, UncertaintyPolicyConfig
+from app.services.vlm_router import VlmRouterConfig, register_vlm_strategy
 
 
 def create_app(
@@ -32,6 +37,33 @@ def create_app(
         )
     )
     application.dependency_overrides[get_settings] = lambda: app_settings
+    router_registry = RouterStrategyRegistry()
+    register_prefilter_strategy(
+        router_registry,
+        config=PrefilterConfig.from_settings(app_settings),
+    )
+    register_vlm_strategy(
+        router_registry,
+        gemini_client=application.state.gemini_client,
+        config=VlmRouterConfig.from_settings(app_settings),
+    )
+    application.state.router_registry = router_registry
+
+    pipeline_registry = PipelineRegistry()
+    try:
+        from app.schemas.contracts import RecognitionDomain
+        from app.services.equation_pipeline import EquationPipeline
+
+        eq_pipeline = EquationPipeline()
+        pipeline_registry.register(eq_pipeline, domain=RecognitionDomain.EQUATION)
+    except Exception:  # noqa: BLE001
+        pass
+    application.state.pipeline_registry = pipeline_registry
+
+    application.state.uncertainty_policy = UncertaintyPolicy(
+        config=UncertaintyPolicyConfig.from_settings(app_settings)
+    )
+
     application.include_router(router)
 
     @application.exception_handler(HTTPException)
