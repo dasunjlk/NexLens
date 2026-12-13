@@ -1,4 +1,5 @@
 from typing import cast
+
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
@@ -71,9 +72,7 @@ def test_recognize_auto_dispatch_equation_pipeline(monkeypatch: object) -> None:
         "input": {
             "image_reference": "img://equation-1",
             "context": {
-                "metadata": {
-                    "ocr": {"text": "2x + 4 = 10", "blocks": ["2x + 4 = 10"]}
-                }
+                "metadata": {"ocr": {"text": "2x + 4 = 10", "blocks": ["2x + 4 = 10"]}}
             },
         },
         "strategy_id": "deterministic_prefilter",
@@ -131,9 +130,7 @@ def test_recognize_manual_domain_override(monkeypatch: object) -> None:
         "input": {
             "image_reference": "img://forced-equation",
             "context": {
-                "metadata": {
-                    "ocr": {"text": "x^2 - 9 = 0", "blocks": ["x^2 - 9 = 0"]}
-                }
+                "metadata": {"ocr": {"text": "x^2 - 9 = 0", "blocks": ["x^2 - 9 = 0"]}}
             },
         },
         "override_domain": "equation",

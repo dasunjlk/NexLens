@@ -1,3 +1,10 @@
+import base64
+import binascii
+from enum import Enum
+from typing import Any, Literal
+
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+
 from app.schemas.contracts import (
     PipelineInput,
     RecognitionDomain,
@@ -5,12 +12,6 @@ from app.schemas.contracts import (
     RouterOutput,
     UnifiedResult,
 )
-import base64
-import binascii
-from enum import Enum
-from typing import Any, Literal
-
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 
 class ProxyErrorCode(str, Enum):
@@ -83,6 +84,8 @@ class GeminiGenerateResponse(BaseModel):
     model: str = Field(min_length=1)
     finish_reason: str = Field(min_length=1)
     usage: GeminiUsage = Field(default_factory=GeminiUsage)
+
+
 from app.services.uncertainty_policy import RoutingAction
 
 
