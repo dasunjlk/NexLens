@@ -14,7 +14,7 @@ capabilities, derived only from scheduled tasks and the HLD:
 
 | Capability | Purpose | Source | Endpoint |
 |---|---|---|---|
-| Recognize | Single endpoint wiring the router and registered pipelines | Sprint Plan T031 | TBD |
+| Recognize | Single endpoint wiring the router and registered pipelines | Sprint Plan T031 | `POST /v1/recognize` |
 | Multi-image reasoning | Multi-image evidence consolidation | Sprint Plan T070 | TBD |
 | Symbolic solve | SymPy step-by-step equation solving | HLD §5.5; AI/ML §5 | TBD |
 | Cloud-model passthrough | Scrubbed image/text + task prompt → structured JSON | HLD §6.4 | `POST /v1/gemini/generate` (Supabase bearer token required; structured output validated against the supplied response schema) |
@@ -28,6 +28,13 @@ once by default; `GEMINI_MAX_RETRIES` bounds retries. The proxy uses configured 
 does not log prompts, images, bearer tokens or API keys, and returns a structured proxy error
 envelope for authentication, rate-limit and upstream failures [HLD §6.4, §7.3, §7.6; SRS IR-34,
 IR-47].
+
+
+### `POST /v1/recognize` (Task T031)
+
+- **Request (`RecognizeRequest`)**: Accepts input payload/context and optional domain/routing parameters validated via Pydantic schemas in `backend/app/schemas/proxy.py`.
+- **Orchestration**: Evaluates router strategies, applies `UncertaintyPolicy` fallback handling when confidence is below threshold, honors manual domain overrides when provided, and dispatches `RecognitionDomain.EQUATION` requests to `EquationPipeline` (wired with `gemini_client`).
+- **Response (`RecognizeResponse` / `UnifiedResult`)**: Returns structured recognition results or structured proxy error responses (`ProxyErrorResponse`).
 
 ## 2. External service interfaces
 

@@ -56,7 +56,7 @@ def create_app(
         from app.schemas.contracts import RecognitionDomain
         from app.services.equation_pipeline import EquationPipeline
 
-        eq_pipeline = EquationPipeline()
+        eq_pipeline = EquationPipeline(gemini_client=application.state.gemini_client)
         pipeline_registry.register(eq_pipeline, domain=RecognitionDomain.EQUATION)
     except Exception as exc:  # noqa: BLE001
         logger.warning("Failed to register EquationPipeline: %s", exc)

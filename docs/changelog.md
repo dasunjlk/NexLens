@@ -3,6 +3,15 @@
 App releases are tagged `v<sprint>` at sprint end [Sprint Plan §1]; release notes per release are
 also delivered with the APK [SRS §2.6 Release notes].
 
+## [Unreleased] — SP02 (T031, #44)
+
+### Added
+- Implemented `POST /v1/recognize` endpoint orchestration (`backend/app/routers/recognize.py`) and endpoint unit tests (`backend/tests/test_recognize_endpoint.py`).
+- Wired `router_registry`, `pipeline_registry` (with `EquationPipeline` receiving `gemini_client`), and `uncertainty_policy` in `create_app()`.
+
+### Changed
+- Updated `RecognizeRequest` validation in `backend/app/schemas/proxy.py` to allow standard JSON payload coercion into nested schema models.
+
 ## [Unreleased] — SP02 (T029, #42)
 
 ### Added
