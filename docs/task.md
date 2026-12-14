@@ -72,7 +72,7 @@ it shows its embedded snapshot).
 | T029 | SP02 | Text pipeline (transcribe, summarise, explain) | Review | Varminsiva | 3 | T014, T017 | `Task/T029-text-pipeline` | Text pipeline |
 | T030 | SP02 | Equation pipeline (parse, solve, explain steps) | Review | Varminsiva | 4 | T014, T016 | `Task/T030-equation-pipeline` | Equation pipeline |
 | T031 | SP02 | Recognize endpoint (router plus pipelines) | Review | Varminsiva | 2 | T029, T030, T023 | `Task/T031-recognize-endpoint` | Backend API |
-| T032 | SP02 | Recognition flow in the app | Blocked | Isira | 2 | T031, T019 | `Task/T032-recognition-flow` | Mobile app flow |
+| T032 | SP02 | Recognition flow in the app | Review | Isira | 2 | T031, T019 | `Task/T032-recognition-flow` | Mobile app flow |
 | T033 | SP02 | Live text, equation and product result screens | Blocked | Isira | 3 | T032, T026, T029, T030, T020 | `Task/T033-live-result-ui` | Mobile UI |
 | T034 | SP02 | Uncertainty UI (domain chooser) | Blocked | Isira | 2 | T032, T024 (SS) | `Task/T034-uncertainty-ui` | Mobile UI |
 | T035 | SP02 | History screen | Blocked | Isira | 2 | T032, T013 | `Task/T035-history-screen` | Mobile local data |

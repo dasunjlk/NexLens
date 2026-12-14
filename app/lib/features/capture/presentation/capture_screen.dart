@@ -4,6 +4,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_breakpoints.dart';
 import '../../../core/theme/app_spacing.dart';
+import '../../recognition/domain/recognition_state.dart';
+import '../../recognition/presentation/widgets/uncertainty_dialog.dart';
+import '../../recognition/providers/recognition_provider.dart';
+import '../../result/presentation/result_screen.dart';
+import '../../router/uncertainty_policy.dart';
 import '../providers/capture_provider.dart';
 import 'widgets/app_navigation.dart';
 import 'widgets/camera_preview_stage.dart';
@@ -20,6 +25,76 @@ class CaptureScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final captureState = ref.watch(captureProvider);
     final captureNotifier = ref.read(captureProvider.notifier);
+    final isRecognizing = ref.watch(
+      recognitionProvider.select((state) => state.isRecognizing),
+    );
+
+    ref.listen<RecognitionState>(recognitionProvider, (previous, next) {
+      if (next.errorMessage != null &&
+          next.errorMessage != previous?.errorMessage) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(next.errorMessage!)));
+      } else if (next.response?.action == RoutingAction.askUser &&
+          previous?.response != next.response) {
+        showModalBottomSheet(
+          context: context,
+          isScrollControlled: true,
+          backgroundColor: Colors.transparent,
+          builder: (sheetContext) => UncertaintyDialog(
+            candidates: next.response!.promptCandidates,
+            showGeneralFallback: next.response!.generalDescriptionFallback,
+            onDomainSelected: (domain) {
+              Navigator.pop(sheetContext);
+              if (next.capturedImagePath != null) {
+                ref
+                    .read(recognitionProvider.notifier)
+                    .recognizeImage(
+                      next.capturedImagePath!,
+                      overrideDomain: domain,
+                    );
+              }
+            },
+            onGeneralDescription: () {
+              Navigator.pop(sheetContext);
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text(
+                    'General description fallback is not available yet.',
+                  ),
+                ),
+              );
+            },
+            onCancel: () => Navigator.pop(sheetContext),
+          ),
+        );
+      } else if (next.response?.action ==
+              RoutingAction.generalDescriptionOnly &&
+          previous?.response != next.response) {
+        showDialog<void>(
+          context: context,
+          builder: (dialogContext) => AlertDialog(
+            title: const Text('Could not identify the subject'),
+            content: const Text(
+              'A general description fallback is not available for this capture yet.',
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(dialogContext),
+                child: const Text('OK'),
+              ),
+            ],
+          ),
+        );
+      } else if (next.activeResult != null &&
+          previous?.activeResult != next.activeResult) {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => ResultScreen(result: next.activeResult!),
+          ),
+        );
+      }
+    });
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(
@@ -35,39 +110,54 @@ class CaptureScreen extends ConsumerWidget {
         extendBody: true,
         extendBodyBehindAppBar: true,
         backgroundColor: CaptureColors.cameraBackground,
-        body: LayoutBuilder(
-          builder: (context, constraints) {
-            final windowSize = MediaQuery.sizeOf(context);
-            final availableSize = Size(
-              constraints.maxWidth.isFinite
-                  ? constraints.maxWidth
-                  : windowSize.width,
-              constraints.maxHeight.isFinite
-                  ? constraints.maxHeight
-                  : windowSize.height,
-            );
+        body: Stack(
+          children: [
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final windowSize = MediaQuery.sizeOf(context);
+                final availableSize = Size(
+                  constraints.maxWidth.isFinite
+                      ? constraints.maxWidth
+                      : windowSize.width,
+                  constraints.maxHeight.isFinite
+                      ? constraints.maxHeight
+                      : windowSize.height,
+                );
 
-            return OrientationBuilder(
-              builder: (context, orientation) {
-                final layout = resolveCaptureLayout(orientation);
-                final large =
-                    availableSize.shortestSide >= AppBreakpoints.compactMax;
+                return OrientationBuilder(
+                  builder: (context, orientation) {
+                    final layout = resolveCaptureLayout(orientation);
+                    final large =
+                        availableSize.shortestSide >= AppBreakpoints.compactMax;
 
-                return switch (layout) {
-                  CaptureLayoutKind.portrait => _PortraitLayout(
-                    state: captureState,
-                    notifier: captureNotifier,
-                    large: large,
-                  ),
-                  CaptureLayoutKind.landscape => _LandscapeLayout(
-                    state: captureState,
-                    notifier: captureNotifier,
-                    large: large,
-                  ),
-                };
+                    return switch (layout) {
+                      CaptureLayoutKind.portrait => _PortraitLayout(
+                        state: captureState,
+                        notifier: captureNotifier,
+                        large: large,
+                      ),
+                      CaptureLayoutKind.landscape => _LandscapeLayout(
+                        state: captureState,
+                        notifier: captureNotifier,
+                        large: large,
+                      ),
+                    };
+                  },
+                );
               },
-            );
-          },
+            ),
+            if (isRecognizing)
+              const Positioned.fill(
+                child: ColoredBox(
+                  color: Colors.black45,
+                  child: Center(
+                    child: CircularProgressIndicator(
+                      key: Key('recognition-loading-indicator'),
+                    ),
+                  ),
+                ),
+              ),
+          ],
         ),
       ),
     );
@@ -244,7 +334,7 @@ class _LandscapeLayout extends StatelessWidget {
 // Shared clusters
 // ---------------------------------------------------------------------------
 
-class _BottomControlCluster extends StatelessWidget {
+class _BottomControlCluster extends ConsumerWidget {
   final CaptureState state;
   final CaptureNotifier notifier;
   final bool large;
@@ -256,7 +346,9 @@ class _BottomControlCluster extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final recognitionState = ref.watch(recognitionProvider);
+
     return Center(
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 560),
@@ -276,9 +368,9 @@ class _BottomControlCluster extends StatelessWidget {
             SizedBox(height: large ? AppSpacing.lg : AppSpacing.md),
             ShutterControls(
               large: large,
-              isCapturing: state.isCapturing,
+              isCapturing: state.isCapturing || recognitionState.isRecognizing,
               onGalleryTap: () => _showGallerySnack(context),
-              onShutterTap: () => _capturePhoto(context, notifier),
+              onShutterTap: () => _capturePhoto(context, notifier, ref),
               onSwitchCameraTap: notifier.switchCamera,
             ),
           ],
@@ -289,7 +381,7 @@ class _BottomControlCluster extends StatelessWidget {
 }
 
 /// Dedicated camera-control column — never mixed with navigation.
-class _SideControlColumn extends StatelessWidget {
+class _SideControlColumn extends ConsumerWidget {
   final double contentWidth;
   final double rightInset;
   final double topInset;
@@ -311,7 +403,9 @@ class _SideControlColumn extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final recognitionState = ref.watch(recognitionProvider);
+
     return SizedBox(
       key: const Key('landscape-right-control-panel'),
       width: contentWidth + rightInset,
@@ -333,9 +427,10 @@ class _SideControlColumn extends StatelessWidget {
                 direction: Axis.vertical,
                 compact: compact,
                 large: large,
-                isCapturing: state.isCapturing,
+                isCapturing:
+                    state.isCapturing || recognitionState.isRecognizing,
                 onGalleryTap: () => _showGallerySnack(context),
-                onShutterTap: () => _capturePhoto(context, notifier),
+                onShutterTap: () => _capturePhoto(context, notifier, ref),
                 onSwitchCameraTap: notifier.switchCamera,
               ),
             ),
@@ -368,12 +463,12 @@ Future<void> _toggleFlash(
 Future<void> _capturePhoto(
   BuildContext context,
   CaptureNotifier notifier,
+  WidgetRef ref,
 ) async {
   try {
     final path = await notifier.takePicture();
     if (context.mounted) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text('Photo captured: $path')));
+      await ref.read(recognitionProvider.notifier).recognizeImage(path);
     }
   } on CaptureException catch (error) {
     if (context.mounted) {
