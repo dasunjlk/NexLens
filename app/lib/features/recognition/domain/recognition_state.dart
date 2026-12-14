@@ -29,12 +29,15 @@ class RecognitionState {
     String? errorMessage,
     bool clearError = false,
     bool clearResponse = false,
+    bool clearActiveResult = false,
   }) {
     return RecognitionState(
       isRecognizing: isRecognizing ?? this.isRecognizing,
       capturedImagePath: capturedImagePath ?? this.capturedImagePath,
       response: clearResponse ? null : response ?? this.response,
-      activeResult: activeResult ?? this.activeResult,
+      activeResult: clearActiveResult
+          ? null
+          : activeResult ?? this.activeResult,
       errorMessage: clearError ? null : errorMessage ?? this.errorMessage,
     );
   }

@@ -25,7 +25,6 @@ class CaptureScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final captureState = ref.watch(captureProvider);
     final captureNotifier = ref.read(captureProvider.notifier);
-    final recognitionState = ref.watch(recognitionProvider);
 
     ref.listen<RecognitionState>(recognitionProvider, (previous, next) {
       if (next.errorMessage != null &&
@@ -40,6 +39,7 @@ class CaptureScreen extends ConsumerWidget {
           backgroundColor: Colors.transparent,
           builder: (_) => UncertaintyDialog(
             candidates: next.response!.promptCandidates,
+            showGeneralFallback: next.response!.generalDescriptionFallback,
             onDomainSelected: (domain) {
               Navigator.pop(context);
               if (next.capturedImagePath != null) {
@@ -51,7 +51,35 @@ class CaptureScreen extends ConsumerWidget {
                     );
               }
             },
+            onGeneralDescription: () {
+              Navigator.pop(context);
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text(
+                    'General description fallback is not available yet.',
+                  ),
+                ),
+              );
+            },
             onCancel: () => Navigator.pop(context),
+          ),
+        );
+      } else if (next.response?.action ==
+              RoutingAction.generalDescriptionOnly &&
+          previous?.response != next.response) {
+        showDialog<void>(
+          context: context,
+          builder: (dialogContext) => AlertDialog(
+            title: const Text('Could not identify the subject'),
+            content: const Text(
+              'A general description fallback is not available for this capture yet.',
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(dialogContext),
+                child: const Text('OK'),
+              ),
+            ],
           ),
         );
       } else if (next.activeResult != null &&
@@ -421,7 +449,7 @@ Future<void> _capturePhoto(
 ) async {
   try {
     final path = await notifier.takePicture();
-    if (context.mounted && path != null) {
+    if (context.mounted) {
       await ref.read(recognitionProvider.notifier).recognizeImage(path);
     }
   } on CaptureException catch (error) {

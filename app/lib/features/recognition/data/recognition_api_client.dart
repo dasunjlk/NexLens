@@ -1,9 +1,12 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
 import '../../../domain/pipeline/contracts.dart';
 import '../../router/uncertainty_policy.dart';
+
+typedef AccessTokenProvider = FutureOr<String?> Function();
 
 class RecognizeRequest {
   RecognizeRequest({
@@ -106,33 +109,61 @@ class RecognitionApiException implements Exception {
 }
 
 class RecognitionApiClient {
-  final String baseUrl;
+  final Uri baseUri;
   final http.Client _httpClient;
+  final bool _ownsHttpClient;
+  final AccessTokenProvider? accessTokenProvider;
+  final Duration timeout;
 
   RecognitionApiClient({
-    this.baseUrl = 'http://10.0.2.2:8000',
+    String baseUrl = 'http://localhost:8000',
     http.Client? httpClient,
-  }) : _httpClient = httpClient ?? http.Client();
+    this.accessTokenProvider,
+    this.timeout = const Duration(seconds: 30),
+  }) : baseUri = Uri.parse(baseUrl),
+       _httpClient = httpClient ?? http.Client(),
+       _ownsHttpClient = httpClient == null {
+    if ((baseUri.scheme != 'https' && baseUri.scheme != 'http') ||
+        !baseUri.hasAuthority) {
+      throw ArgumentError.value(baseUri, 'baseUrl', 'Must be an absolute URI');
+    }
+    if (timeout <= Duration.zero) {
+      throw ArgumentError.value(timeout, 'timeout', 'Must be positive');
+    }
+  }
 
   Future<RecognizeResponse> recognize(
     RecognizeRequest request, {
     String? authToken,
   }) async {
-    final url = Uri.parse('$baseUrl/v1/recognize');
+    final url = baseUri.resolve('/v1/recognize');
+    final token =
+        authToken?.trim() ?? (await accessTokenProvider?.call())?.trim();
+    if (token != null && token.isEmpty) {
+      throw RecognitionApiException(
+        'Authentication is required for recognition requests.',
+        statusCode: 401,
+      );
+    }
+
     final headers = <String, String>{
+      'Accept': 'application/json',
       'Content-Type': 'application/json',
-      if (authToken != null) 'Authorization': 'Bearer $authToken',
+      if (token != null) 'Authorization': 'Bearer $token',
     };
 
     try {
-      final response = await _httpClient.post(
-        url,
-        headers: headers,
-        body: jsonEncode(request.toJson()),
-      );
+      final response = await _httpClient
+          .post(url, headers: headers, body: jsonEncode(request.toJson()))
+          .timeout(timeout);
 
       if (response.statusCode == 200) {
-        final decoded = jsonDecode(response.body) as Map<String, Object?>;
+        final decoded = jsonDecode(response.body);
+        if (decoded is! Map<String, Object?>) {
+          throw RecognitionApiException(
+            'Recognition backend returned an invalid response.',
+          );
+        }
         return RecognizeResponse.fromJson(decoded);
       } else if (response.statusCode == 429) {
         throw RecognitionApiException(
@@ -154,9 +185,23 @@ class RecognitionApiClient {
           statusCode: response.statusCode,
         );
       }
+    } on TimeoutException {
+      throw RecognitionApiException('Recognition request timed out.');
+    } on http.ClientException {
+      throw RecognitionApiException('Unable to reach the recognition backend.');
+    } on FormatException catch (e) {
+      throw RecognitionApiException(
+        'Recognition backend returned invalid JSON: $e',
+      );
     } catch (e) {
       if (e is RecognitionApiException) rethrow;
       throw RecognitionApiException('Failed to connect to proxy server: $e');
+    }
+  }
+
+  void close() {
+    if (_ownsHttpClient) {
+      _httpClient.close();
     }
   }
 }

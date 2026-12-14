@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../../domain/pipeline/contracts.dart';
 
@@ -6,12 +6,16 @@ class UncertaintyDialog extends StatelessWidget {
   final List<RouterCandidate> candidates;
   final ValueChanged<RecognitionDomain> onDomainSelected;
   final VoidCallback onCancel;
+  final VoidCallback? onGeneralDescription;
+  final bool showGeneralFallback;
 
   const UncertaintyDialog({
     super.key,
     required this.candidates,
     required this.onDomainSelected,
     required this.onCancel,
+    this.onGeneralDescription,
+    this.showGeneralFallback = false,
   });
 
   @override
@@ -88,6 +92,16 @@ class UncertaintyDialog extends StatelessWidget {
             );
           }),
           const SizedBox(height: 12),
+          if (showGeneralFallback && onGeneralDescription != null) ...[
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton(
+                onPressed: onGeneralDescription,
+                child: const Text('Use general description'),
+              ),
+            ),
+            const SizedBox(height: 8),
+          ],
           SizedBox(
             width: double.infinity,
             child: OutlinedButton(
