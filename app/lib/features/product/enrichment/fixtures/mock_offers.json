@@ -1,0 +1,10 @@
+[
+  {
+    "productIdentifier": "5449000000996",
+    "store": "Demo Store",
+    "price": 3.50,
+    "currency": "USD",
+    "url": "https://example.com/product",
+    "sourceId": "mock"
+  }
+]

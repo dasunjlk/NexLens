@@ -68,7 +68,7 @@ it shows its embedded snapshot).
 | T025 | SP02 | Dataset batch 2 (100 images, second annotator) | Ready | Dasun | 2 | T010 | `Task/T025-dataset-batch2` | Dataset and labelling |
 | T026 | SP02 | Product and publication pipeline | Review | Pawani | 3 | T011, T012, T014 | `Task/T026-product-pipeline` | Product data |
 | T027 | SP02 | Product cache, offline and failure handling | Review | Pawani | 3 | T026, T013 | `Task/T027-product-cache` | Product data |
-| T028 | SP02 | Offer enrichment prototype | Blocked | Pawani | 2 | T026 | `Task/T028-offer-prototype` | Product data |
+| T028 | SP02 | Offer enrichment prototype | Review | Pawani | 2 | T026 | `Task/T028-offer-prototype` | Product data |
 | T029 | SP02 | Text pipeline (transcribe, summarise, explain) | Review | Varminsiva | 3 | T014, T017 | `Task/T029-text-pipeline` | Text pipeline |
 | T030 | SP02 | Equation pipeline (parse, solve, explain steps) | Review | Varminsiva | 4 | T014, T016 | `Task/T030-equation-pipeline` | Equation pipeline |
 | T031 | SP02 | Recognize endpoint (router plus pipelines) | Review | Varminsiva | 2 | T029, T030, T023 | `Task/T031-recognize-endpoint` | Backend API |
