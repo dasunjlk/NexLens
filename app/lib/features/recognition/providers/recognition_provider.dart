@@ -1,13 +1,31 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_mlkit_barcode_scanning/google_mlkit_barcode_scanning.dart';
 
 import '../../../domain/pipeline/contracts.dart';
 import '../../auth/providers/auth_provider.dart';
+import '../../product/barcode/services/barcode_decoder_service.dart';
 import '../../router/uncertainty_policy.dart';
+import '../../text/ocr/services/on_device_ocr_service.dart';
 import '../data/recognition_api_client.dart';
 import '../domain/recognition_state.dart';
+
+final recognitionBarcodeDecoderProvider = Provider<BarcodeDecoderService>((
+  ref,
+) {
+  final decoder = BarcodeDecoderService();
+  ref.onDispose(() => unawaited(decoder.dispose()));
+  return decoder;
+});
+
+final recognitionOcrServiceProvider = Provider<OnDeviceOCRService>((ref) {
+  final service = OnDeviceOCRService();
+  ref.onDispose(() => unawaited(service.dispose()));
+  return service;
+});
 
 final recognitionApiClientProvider = Provider<RecognitionApiClient>((ref) {
   final backendBaseUrl = const String.fromEnvironment('BACKEND_BASE_URL');
@@ -55,26 +73,72 @@ class RecognitionNotifier extends Notifier<RecognitionState> {
         throw const FormatException('Captured image is empty.');
       }
 
+      final barcodes = await ref
+          .read(recognitionBarcodeDecoderProvider)
+          .decode(InputImage.fromFilePath(imagePath));
+      final ocrResult = await ref
+          .read(recognitionOcrServiceProvider)
+          .recognizeText(imagePath);
       final client = ref.read(recognitionApiClientProvider);
       final context = ContextEnvelope(
         sceneImageReference: imagePath,
+        textContext: ocrResult.text,
         metadata: {
           'image_base64': base64Encode(imageBytes),
           'image_mime_type': 'image/jpeg',
+          'barcodes': barcodes
+              .map(
+                (barcode) => {
+                  'value': barcode.value,
+                  'format': barcode.format,
+                  'is_valid': barcode.isValid,
+                },
+              )
+              .toList(growable: false),
+          'ocr': {'text': ocrResult.text, 'blocks': ocrResult.blocks},
         },
       );
       final input = PipelineInput(imageReference: imagePath, context: context);
-      final request = RecognizeRequest(
+      final prefilterRequest = RecognizeRequest(
         input: input,
+        strategyId: RouterStrategy.deterministicPrefilter.wireValue,
         overrideDomain: overrideDomain,
       );
 
-      final response = await client.recognize(request);
+      var response = await client.recognize(prefilterRequest);
+      if (overrideDomain == null &&
+          response.action == RoutingAction.generalDescriptionOnly) {
+        response = await client.recognize(
+          RecognizeRequest(
+            input: input,
+            strategyId: RouterStrategy.visionClassifier.wireValue,
+          ),
+        );
+      }
+
       UnifiedResult? activeResult;
 
-      if (response.action == RoutingAction.autoDispatch &&
-          response.results.isNotEmpty) {
-        activeResult = response.results.values.first;
+      if (response.action == RoutingAction.autoDispatch) {
+        if (response.results.isEmpty) {
+          final errors = response.errors.entries
+              .map((entry) => '${entry.key}: ${entry.value}')
+              .join('; ');
+          throw RecognitionApiException(
+            errors.isEmpty
+                ? 'Recognition completed without returning a result.'
+                : 'Recognition pipeline failed: $errors',
+          );
+        }
+
+        final result = response.results.values.first;
+        if (result.unresolved) {
+          final detail = result.warnings.isEmpty
+              ? result.label ??
+                    'The recognition pipeline could not resolve this image.'
+              : result.warnings.join(' ');
+          throw RecognitionApiException(detail);
+        }
+        activeResult = result;
       }
 
       state = state.copyWith(
