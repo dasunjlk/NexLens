@@ -1,17 +1,20 @@
-import '../../product/lookup/clients/open_food_facts.dart';
-import '../../product/lookup/models/food_product.dart';
+import '../clients/open_food_facts.dart';
 import '../interfaces/lookup_provider.dart';
+import '../models/food_product.dart';
 import '../models/lookup_result.dart';
 import '../models/lookup_type.dart';
+import '../repositories/cached_lookup_repository.dart';
 
 /// Resolves product barcodes through Open Food Facts.
 class ProductLookupProvider implements LookupProvider {
   ProductLookupProvider({
     OpenFoodFactsClient? client,
     OpenFoodFactsClient? openFoodFactsClient,
+    this.cachedLookupRepository,
   }) : _client = client ?? openFoodFactsClient ?? OpenFoodFactsClient();
 
   final OpenFoodFactsClient _client;
+  final CachedLookupRepository? cachedLookupRepository;
 
   @override
   Future<LookupResult?> lookup(String barcode) async {
@@ -20,9 +23,18 @@ class ProductLookupProvider implements LookupProvider {
       return null;
     }
 
-    final FoodProduct? product = await _client.getProductByBarcode(
-      normalizedBarcode,
-    );
+    final repository = cachedLookupRepository;
+    final FoodProduct? product;
+    if (repository != null) {
+      final outcome = await repository.lookup(
+        normalizedBarcode,
+        CachedLookupRepository.openFoodFactsProvider,
+      );
+      final data = outcome.data;
+      product = data is FoodProduct ? data : null;
+    } else {
+      product = await _client.getProductByBarcode(normalizedBarcode);
+    }
     if (product == null) {
       return null;
     }

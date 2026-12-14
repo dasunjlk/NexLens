@@ -1,8 +1,11 @@
+import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:http/http.dart' as http;
 
 import '../models/food_product.dart';
+import '../models/lookup_failure.dart';
 
 class OpenFoodFactsClient {
   static const defaultUserAgent =
@@ -20,6 +23,17 @@ class OpenFoodFactsClient {
   final Duration timeout;
 
   Future<FoodProduct?> getProductByBarcode(String barcode) async {
+    try {
+      final response = await getProductResponse(barcode);
+      return response == null ? null : FoodProduct.fromJson(response);
+    } on LookupFailure {
+      return null;
+    } on TypeError {
+      return null;
+    }
+  }
+
+  Future<Map<String, dynamic>?> getProductResponse(String barcode) async {
     final normalizedBarcode = barcode.trim();
     if (normalizedBarcode.isEmpty) {
       return null;
@@ -37,27 +51,54 @@ class OpenFoodFactsClient {
             headers: {'Accept': 'application/json', 'User-Agent': userAgent},
           )
           .timeout(timeout);
-
+      if (response.statusCode == 429) {
+        throw LookupFailure(
+          LookupFailureType.rateLimited,
+          statusCode: response.statusCode,
+        );
+      }
+      if (response.statusCode >= 500) {
+        throw LookupFailure(
+          LookupFailureType.serverError,
+          statusCode: response.statusCode,
+        );
+      }
       if (response.statusCode < 200 || response.statusCode >= 300) {
         return null;
       }
 
       final decoded = jsonDecode(response.body);
       if (decoded is! Map<String, dynamic>) {
-        return null;
+        throw const LookupFailure(
+          LookupFailureType.unknown,
+          message: 'Open Food Facts returned a non-object response.',
+        );
       }
-
       final status = decoded['status'];
-      final product = decoded['product'];
-      if (status != 1 || product is! Map<String, dynamic>) {
+      if (status == 0) {
         return null;
       }
-
-      return FoodProduct.fromJson(decoded);
-    } on Exception {
-      return null;
-    } on TypeError {
-      return null;
+      if (status != 1 || decoded['product'] is! Map<String, dynamic>) {
+        throw const LookupFailure(
+          LookupFailureType.unknown,
+          message: 'Open Food Facts returned an invalid product response.',
+        );
+      }
+      return decoded;
+    } on LookupFailure {
+      rethrow;
+    } on SocketException catch (error) {
+      throw LookupFailure(LookupFailureType.offline, message: error.message);
+    } on http.ClientException catch (error) {
+      throw LookupFailure(LookupFailureType.offline, message: error.message);
+    } on TimeoutException {
+      throw const LookupFailure(LookupFailureType.timeout);
+    } on FormatException catch (error) {
+      throw LookupFailure(LookupFailureType.unknown, message: error.message);
+    } on TypeError catch (error) {
+      throw LookupFailure(LookupFailureType.unknown, message: error.toString());
+    } on Exception catch (error) {
+      throw LookupFailure(LookupFailureType.unknown, message: error.toString());
     }
   }
 }

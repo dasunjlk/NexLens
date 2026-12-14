@@ -1,6 +1,6 @@
 import 'lookup_type.dart';
 
-/// A normalized result returned by the lookup pipeline.
+/// A normalized product or publication result returned by the lookup pipeline.
 class LookupResult {
   LookupResult({
     required this.barcode,

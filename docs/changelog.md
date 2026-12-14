@@ -34,6 +34,16 @@ also delivered with the APK [SRS §2.6 Release notes].
 ### Added
 - Product and publication pipeline (T026): implemented `LookupPipeline` (`CommonPipeline` for `RecognitionDomain.packagedProduct` with `PipelineRegistry` support, `UnifiedResult`, `SourceAttribution`, and `BarcodeDecoderService` fallback), `ProductLookupProvider`, `PublicationLookupProvider`, `LookupResult`, `LookupType`, optional `FoodProduct.nutrition`, and unit tests in `app/test/features/lookup/lookup_pipeline_test.dart`.
 
+## [Unreleased] — SP02 (T027)
+
+### Added
+- Added cache-first product and publication lookup coordination using the existing Drift `ApiCaches` table, with 7-day product and 30-day publication expiry policies.
+- Added stale-cache fallback and structured handling for offline, timeout, HTTP 429, server, invalid-response, and cache-miss outcomes.
+- Wired default `LookupPipeline` providers through `CachedLookupRepository` and added integration tests for cache hits, misses, cache updates, and stale fallback.
+
+### Changed
+- Consolidated the lookup pipeline, provider adapters, interfaces, and result models under `app/lib/features/product/lookup/`; removed unused provider re-export files.
+
 ## [Unreleased] — SP02 (T030, #43)
 
 ### Added

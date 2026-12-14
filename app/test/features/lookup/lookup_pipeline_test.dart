@@ -1,23 +1,26 @@
 import 'dart:convert';
 
+import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_mlkit_barcode_scanning/google_mlkit_barcode_scanning.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:nexlens/data/local/app_database.dart';
 import 'package:nexlens/domain/pipeline/contracts.dart';
 import 'package:nexlens/domain/pipeline/pipeline_registry.dart';
-import 'package:nexlens/features/lookup/interfaces/lookup_provider.dart';
-import 'package:nexlens/features/lookup/models/lookup_result.dart';
-import 'package:nexlens/features/lookup/models/lookup_type.dart';
-import 'package:nexlens/features/lookup/providers/product_lookup_provider.dart';
-import 'package:nexlens/features/lookup/providers/publication_lookup_provider.dart';
-import 'package:nexlens/features/lookup/services/lookup_pipeline.dart';
 import 'package:nexlens/features/product/barcode/models/barcode_results.dart';
 import 'package:nexlens/features/product/barcode/services/barcode_decoder_service.dart';
 import 'package:nexlens/features/product/lookup/clients/open_food_facts.dart';
 import 'package:nexlens/features/product/lookup/clients/open_library.dart';
+import 'package:nexlens/features/product/lookup/interfaces/lookup_provider.dart';
 import 'package:nexlens/features/product/lookup/models/book_info.dart';
 import 'package:nexlens/features/product/lookup/models/food_product.dart';
+import 'package:nexlens/features/product/lookup/models/lookup_result.dart';
+import 'package:nexlens/features/product/lookup/models/lookup_type.dart';
+import 'package:nexlens/features/product/lookup/providers/product_lookup_provider.dart';
+import 'package:nexlens/features/product/lookup/providers/publication_lookup_provider.dart';
+import 'package:nexlens/features/product/lookup/repositories/cached_lookup_repository.dart';
+import 'package:nexlens/features/product/lookup/services/lookup_pipeline.dart';
 
 class _RecordingProvider implements LookupProvider {
   _RecordingProvider(this.result);
@@ -277,5 +280,110 @@ void main() {
         expect(book.authors, ['Robert C. Martin']);
       },
     );
+  });
+
+  group('LookupPipeline cache integration', () {
+    const barcode = '1234567890128';
+    const cachedResponse = {
+      'status': 1,
+      'product': {'product_name': 'Cached Product'},
+    };
+    const freshResponse = {
+      'status': 1,
+      'product': {'product_name': 'Fresh Product'},
+    };
+
+    late AppDatabase database;
+
+    setUp(() {
+      database = AppDatabase(NativeDatabase.memory());
+    });
+
+    tearDown(() async {
+      await database.close();
+    });
+
+    LookupPipeline createPipeline(http.Client client) {
+      return LookupPipeline(
+        cachedLookupRepository: CachedLookupRepository(
+          database: database,
+          openFoodFactsClient: OpenFoodFactsClient(client: client),
+        ),
+      );
+    }
+
+    Future<void> cacheResponse(
+      Map<String, Object?> response, {
+      required DateTime expiresAt,
+    }) async {
+      await database.saveApiCache(
+        ApiCachesCompanion.insert(
+          cacheKey: barcode,
+          provider: CachedLookupRepository.openFoodFactsProvider,
+          responseJson: jsonEncode(response),
+          expiresAt: expiresAt,
+        ),
+      );
+    }
+
+    test('valid cache returns without calling the API', () async {
+      await cacheResponse(
+        cachedResponse,
+        expiresAt: DateTime.now().add(const Duration(days: 1)),
+      );
+      var requests = 0;
+      final pipeline = createPipeline(
+        MockClient((_) async {
+          requests++;
+          return http.Response('{}', 500);
+        }),
+      );
+
+      final result = await pipeline.lookup(barcode);
+
+      expect((result?.data as FoodProduct?)?.name, 'Cached Product');
+      expect(requests, 0);
+    });
+
+    test('missing cache calls the API', () async {
+      var requests = 0;
+      final pipeline = createPipeline(
+        MockClient((_) async {
+          requests++;
+          return http.Response(jsonEncode(freshResponse), 200);
+        }),
+      );
+
+      final result = await pipeline.lookup(barcode);
+
+      expect((result?.data as FoodProduct?)?.name, 'Fresh Product');
+      expect(requests, 1);
+    });
+
+    test('successful API response updates the cache', () async {
+      final pipeline = createPipeline(
+        MockClient((_) async => http.Response(jsonEncode(freshResponse), 200)),
+      );
+
+      await pipeline.lookup(barcode);
+
+      final cache = await database.getApiCache(barcode);
+      expect(cache, isNotNull);
+      expect(jsonDecode(cache!.responseJson), freshResponse);
+    });
+
+    test('API failure returns stale cache', () async {
+      await cacheResponse(
+        cachedResponse,
+        expiresAt: DateTime.now().subtract(const Duration(minutes: 1)),
+      );
+      final pipeline = createPipeline(
+        MockClient((_) async => http.Response('{}', 503)),
+      );
+
+      final result = await pipeline.lookup(barcode);
+
+      expect((result?.data as FoodProduct?)?.name, 'Cached Product');
+    });
   });
 }
