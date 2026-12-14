@@ -3,6 +3,16 @@
 App releases are tagged `v<sprint>` at sprint end [Sprint Plan §1]; release notes per release are
 also delivered with the APK [SRS §2.6 Release notes].
 
+## [Unreleased] — SP02 (T028)
+
+### Added
+- Added the replaceable offer model, result, provider contract, and dependency-injected enrichment service.
+- Added fixture-backed `MockOfferSource` data for barcode `5449000000996`, including successful empty results and explicit fixture-load failures.
+- Added tests for fixture matching, empty results, fixture errors, provider delegation, and provider failures.
+
+### Changed
+- Registered the offer fixture as a Flutter asset; product lookup and T027 cache behavior remain unchanged.
+
 ## [Unreleased] — SP02 (T031, #44)
 
 ### Added
