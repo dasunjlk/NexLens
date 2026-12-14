@@ -48,12 +48,15 @@ class RecognizeResponse {
 
   factory RecognizeResponse.fromJson(Map<String, Object?> json) {
     final rawAction = json['action'] as String?;
-    RoutingAction action = RoutingAction.autoDispatch;
+    RoutingAction? action;
     for (final candidate in RoutingAction.values) {
       if (candidate.wireValue == rawAction) {
         action = candidate;
         break;
       }
+    }
+    if (action == null) {
+      throw FormatException('Unknown routing action: $rawAction');
     }
 
     final routerOutput = RouterOutput.fromJson(
@@ -137,9 +140,14 @@ class RecognitionApiClient {
     String? authToken,
   }) async {
     final url = baseUri.resolve('/v1/recognize');
+    final providedToken = authToken?.trim();
     final token =
-        authToken?.trim() ?? (await accessTokenProvider?.call())?.trim();
-    if (token != null && token.isEmpty) {
+        providedToken ??
+        (accessTokenProvider != null
+            ? (await accessTokenProvider!.call())?.trim()
+            : null);
+    if ((authToken != null || accessTokenProvider != null) &&
+        (token == null || token.isEmpty)) {
       throw RecognitionApiException(
         'Authentication is required for recognition requests.',
         statusCode: 401,

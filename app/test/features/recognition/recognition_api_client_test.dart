@@ -106,5 +106,53 @@ void main() {
         throwsA(isA<RecognitionApiException>()),
       );
     });
+
+    test('recognize rejects unknown routing action', () async {
+      final mockClient = MockClient(
+        (request) async => http.Response('''{
+          "action": "unknown_action",
+          "router_output": {
+            "candidates": [],
+            "selected_domains": [],
+            "threshold": 0.5,
+            "unresolved": true
+          }
+        }''', 200),
+      );
+      final apiClient = RecognitionApiClient(httpClient: mockClient);
+
+      await expectLater(
+        apiClient.recognize(
+          RecognizeRequest(input: PipelineInput(imageReference: 'test.jpg')),
+        ),
+        throwsA(isA<RecognitionApiException>()),
+      );
+    });
+
+    test(
+      'recognize throws 401 when accessTokenProvider returns null',
+      () async {
+        final mockClient = MockClient(
+          (request) async => http.Response('{}', 200),
+        );
+        final apiClient = RecognitionApiClient(
+          httpClient: mockClient,
+          accessTokenProvider: () async => null,
+        );
+
+        await expectLater(
+          apiClient.recognize(
+            RecognizeRequest(input: PipelineInput(imageReference: 'test.jpg')),
+          ),
+          throwsA(
+            isA<RecognitionApiException>().having(
+              (error) => error.statusCode,
+              'statusCode',
+              401,
+            ),
+          ),
+        );
+      },
+    );
   });
 }

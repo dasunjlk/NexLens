@@ -25,6 +25,9 @@ class CaptureScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final captureState = ref.watch(captureProvider);
     final captureNotifier = ref.read(captureProvider.notifier);
+    final isRecognizing = ref.watch(
+      recognitionProvider.select((state) => state.isRecognizing),
+    );
 
     ref.listen<RecognitionState>(recognitionProvider, (previous, next) {
       if (next.errorMessage != null &&
@@ -37,11 +40,11 @@ class CaptureScreen extends ConsumerWidget {
           context: context,
           isScrollControlled: true,
           backgroundColor: Colors.transparent,
-          builder: (_) => UncertaintyDialog(
+          builder: (sheetContext) => UncertaintyDialog(
             candidates: next.response!.promptCandidates,
             showGeneralFallback: next.response!.generalDescriptionFallback,
             onDomainSelected: (domain) {
-              Navigator.pop(context);
+              Navigator.pop(sheetContext);
               if (next.capturedImagePath != null) {
                 ref
                     .read(recognitionProvider.notifier)
@@ -52,7 +55,7 @@ class CaptureScreen extends ConsumerWidget {
               }
             },
             onGeneralDescription: () {
-              Navigator.pop(context);
+              Navigator.pop(sheetContext);
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
                   content: Text(
@@ -61,7 +64,7 @@ class CaptureScreen extends ConsumerWidget {
                 ),
               );
             },
-            onCancel: () => Navigator.pop(context),
+            onCancel: () => Navigator.pop(sheetContext),
           ),
         );
       } else if (next.response?.action ==
@@ -107,39 +110,54 @@ class CaptureScreen extends ConsumerWidget {
         extendBody: true,
         extendBodyBehindAppBar: true,
         backgroundColor: CaptureColors.cameraBackground,
-        body: LayoutBuilder(
-          builder: (context, constraints) {
-            final windowSize = MediaQuery.sizeOf(context);
-            final availableSize = Size(
-              constraints.maxWidth.isFinite
-                  ? constraints.maxWidth
-                  : windowSize.width,
-              constraints.maxHeight.isFinite
-                  ? constraints.maxHeight
-                  : windowSize.height,
-            );
+        body: Stack(
+          children: [
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final windowSize = MediaQuery.sizeOf(context);
+                final availableSize = Size(
+                  constraints.maxWidth.isFinite
+                      ? constraints.maxWidth
+                      : windowSize.width,
+                  constraints.maxHeight.isFinite
+                      ? constraints.maxHeight
+                      : windowSize.height,
+                );
 
-            return OrientationBuilder(
-              builder: (context, orientation) {
-                final layout = resolveCaptureLayout(orientation);
-                final large =
-                    availableSize.shortestSide >= AppBreakpoints.compactMax;
+                return OrientationBuilder(
+                  builder: (context, orientation) {
+                    final layout = resolveCaptureLayout(orientation);
+                    final large =
+                        availableSize.shortestSide >= AppBreakpoints.compactMax;
 
-                return switch (layout) {
-                  CaptureLayoutKind.portrait => _PortraitLayout(
-                    state: captureState,
-                    notifier: captureNotifier,
-                    large: large,
-                  ),
-                  CaptureLayoutKind.landscape => _LandscapeLayout(
-                    state: captureState,
-                    notifier: captureNotifier,
-                    large: large,
-                  ),
-                };
+                    return switch (layout) {
+                      CaptureLayoutKind.portrait => _PortraitLayout(
+                        state: captureState,
+                        notifier: captureNotifier,
+                        large: large,
+                      ),
+                      CaptureLayoutKind.landscape => _LandscapeLayout(
+                        state: captureState,
+                        notifier: captureNotifier,
+                        large: large,
+                      ),
+                    };
+                  },
+                );
               },
-            );
-          },
+            ),
+            if (isRecognizing)
+              const Positioned.fill(
+                child: ColoredBox(
+                  color: Colors.black45,
+                  child: Center(
+                    child: CircularProgressIndicator(
+                      key: Key('recognition-loading-indicator'),
+                    ),
+                  ),
+                ),
+              ),
+          ],
         ),
       ),
     );
