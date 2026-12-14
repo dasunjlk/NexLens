@@ -1,16 +1,28 @@
 import 'package:google_mlkit_barcode_scanning/google_mlkit_barcode_scanning.dart';
 
-import '../../../domain/pipeline/contracts.dart';
-import '../../../domain/pipeline/pipeline.dart';
-import '../../product/barcode/services/barcode_decoder_service.dart';
-import '../../product/barcode/validators/checksum_validator.dart';
-import '../../product/lookup/models/book_info.dart';
-import '../../product/lookup/models/food_product.dart';
+import '../../../../domain/pipeline/contracts.dart';
+import '../../../../domain/pipeline/pipeline.dart';
+import '../../barcode/services/barcode_decoder_service.dart';
+import '../../barcode/validators/checksum_validator.dart';
 import '../interfaces/lookup_provider.dart';
+import '../models/book_info.dart';
+import '../models/food_product.dart';
 import '../models/lookup_result.dart';
 import '../models/lookup_type.dart';
 import '../providers/product_lookup_provider.dart';
 import '../providers/publication_lookup_provider.dart';
+import '../repositories/cached_lookup_repository.dart';
+
+CachedLookupRepository _requireCachedLookupRepository(
+  CachedLookupRepository? repository,
+) {
+  if (repository == null) {
+    throw ArgumentError(
+      'cachedLookupRepository is required when using default lookup providers.',
+    );
+  }
+  return repository;
+}
 
 /// Routes a barcode to the product or publication lookup provider and exposes
 /// the [CommonPipeline] interface for [PipelineRegistry] integration (T014, T026).
@@ -20,15 +32,26 @@ class LookupPipeline implements CommonPipeline {
     LookupProvider? publicationProvider,
     LookupProvider? productLookupProvider,
     LookupProvider? publicationLookupProvider,
+    CachedLookupRepository? cachedLookupRepository,
     this.barcodeDecoder,
     String pipelineId = 'product_publication_pipeline',
     String version = '0.1.0',
   }) : productProvider =
-           productProvider ?? productLookupProvider ?? ProductLookupProvider(),
+           productProvider ??
+           productLookupProvider ??
+           ProductLookupProvider(
+             cachedLookupRepository: _requireCachedLookupRepository(
+               cachedLookupRepository,
+             ),
+           ),
        publicationProvider =
            publicationProvider ??
            publicationLookupProvider ??
-           PublicationLookupProvider(),
+           PublicationLookupProvider(
+             cachedLookupRepository: _requireCachedLookupRepository(
+               cachedLookupRepository,
+             ),
+           ),
        _metadata = PipelineMetadata(
          pipelineId: pipelineId,
          supportedDomains: const [RecognitionDomain.packagedProduct],

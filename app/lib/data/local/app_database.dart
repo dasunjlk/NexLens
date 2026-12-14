@@ -77,4 +77,17 @@ class AppDatabase extends _$AppDatabase {
   Future<RecognitionResult?> getResultForCapture(int captureId) => (select(
     recognitionResults,
   )..where((r) => r.captureId.equals(captureId))).getSingleOrNull();
+
+  Future<ApiCache?> getApiCache(String cacheKey) => (select(
+    apiCaches,
+  )..where((cache) => cache.cacheKey.equals(cacheKey))).getSingleOrNull();
+
+  Future<int> saveApiCache(ApiCachesCompanion cache) =>
+      into(apiCaches).insertOnConflictUpdate(cache);
+
+  Future<int> deleteExpiredCaches() =>
+      (delete(apiCaches)..where(
+            (cache) => cache.expiresAt.isSmallerOrEqualValue(DateTime.now()),
+          ))
+          .go();
 }

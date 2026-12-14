@@ -1,8 +1,11 @@
+import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:http/http.dart' as http;
 
 import '../models/book_info.dart';
+import '../models/lookup_failure.dart';
 
 class OpenLibraryClient {
   static const defaultUserAgent =
@@ -20,6 +23,17 @@ class OpenLibraryClient {
   final Duration timeout;
 
   Future<BookInfo?> getBookByIsbn(String isbn) async {
+    try {
+      final response = await getBookResponse(isbn);
+      return response == null ? null : BookInfo.fromJson(response);
+    } on LookupFailure {
+      return null;
+    } on TypeError {
+      return null;
+    }
+  }
+
+  Future<Map<String, dynamic>?> getBookResponse(String isbn) async {
     final normalizedIsbn = isbn.trim();
     if (normalizedIsbn.isEmpty) {
       return null;
@@ -34,21 +48,44 @@ class OpenLibraryClient {
             headers: {'Accept': 'application/json', 'User-Agent': userAgent},
           )
           .timeout(timeout);
-
+      if (response.statusCode == 429) {
+        throw LookupFailure(
+          LookupFailureType.rateLimited,
+          statusCode: response.statusCode,
+        );
+      }
+      if (response.statusCode >= 500) {
+        throw LookupFailure(
+          LookupFailureType.serverError,
+          statusCode: response.statusCode,
+        );
+      }
       if (response.statusCode < 200 || response.statusCode >= 300) {
         return null;
       }
 
       final decoded = jsonDecode(response.body);
       if (decoded is! Map<String, dynamic>) {
-        return null;
+        throw const LookupFailure(
+          LookupFailureType.unknown,
+          message: 'Open Library returned a non-object response.',
+        );
       }
-
-      return BookInfo.fromJson(decoded);
-    } on Exception {
-      return null;
-    } on TypeError {
-      return null;
+      return decoded;
+    } on LookupFailure {
+      rethrow;
+    } on SocketException catch (error) {
+      throw LookupFailure(LookupFailureType.offline, message: error.message);
+    } on http.ClientException catch (error) {
+      throw LookupFailure(LookupFailureType.offline, message: error.message);
+    } on TimeoutException {
+      throw const LookupFailure(LookupFailureType.timeout);
+    } on FormatException catch (error) {
+      throw LookupFailure(LookupFailureType.unknown, message: error.message);
+    } on TypeError catch (error) {
+      throw LookupFailure(LookupFailureType.unknown, message: error.toString());
+    } on Exception catch (error) {
+      throw LookupFailure(LookupFailureType.unknown, message: error.toString());
     }
   }
 }
