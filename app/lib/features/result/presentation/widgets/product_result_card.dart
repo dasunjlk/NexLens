@@ -1,14 +1,23 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../domain/pipeline/contracts.dart';
 import '../../domain/mock_result_data.dart';
 
 class ProductResultCard extends StatelessWidget {
   final MockProductData data;
+  final UnifiedResult? result;
 
-  const ProductResultCard({super.key, this.data = MockProductData.sample});
+  const ProductResultCard({
+    super.key,
+    this.data = MockProductData.sample,
+    this.result,
+  });
 
   @override
   Widget build(BuildContext context) {
+    final liveData = result == null
+        ? data
+        : MockProductData.fromResult(result!);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -19,11 +28,16 @@ class ProductResultCard extends StatelessWidget {
           decoration: BoxDecoration(
             color: Colors.amber.shade100,
             borderRadius: BorderRadius.circular(16),
-            image: const DecorationImage(
-              image: AssetImage('assets/product_placeholder.png'),
-              fit: BoxFit.cover,
-              onError: _handleImageError,
-            ),
+            image: liveData.imageUrl?.isNotEmpty == true
+                ? DecorationImage(
+                    image: NetworkImage(liveData.imageUrl!),
+                    fit: BoxFit.cover,
+                  )
+                : const DecorationImage(
+                    image: AssetImage('assets/product_placeholder.png'),
+                    fit: BoxFit.cover,
+                    onError: _handleImageError,
+                  ),
           ),
           child: Container(
             alignment: Alignment.center,
@@ -38,7 +52,7 @@ class ProductResultCard extends StatelessWidget {
 
         // Product Title & Badges
         Text(
-          data.title,
+          liveData.title,
           style: const TextStyle(
             fontSize: 22,
             fontWeight: FontWeight.bold,
@@ -63,12 +77,12 @@ class ProductResultCard extends StatelessWidget {
         ),
         const SizedBox(height: 4),
         Text(
-          '${data.provider} · ${data.age}',
+          '${liveData.provider} · ${liveData.age}',
           style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
         ),
         const SizedBox(height: 4),
         Text(
-          '${data.brand} · ${data.barcode}',
+          '${liveData.brand} · ${liveData.barcode}',
           style: Theme.of(context).textTheme.bodyMedium,
         ),
         const SizedBox(height: 20),
@@ -79,13 +93,17 @@ class ProductResultCard extends StatelessWidget {
             if (constraints.maxWidth >= 500) {
               return Row(
                 children: [
-                  Expanded(child: _buildMetricBox('Energy', data.energyKcal)),
+                  Expanded(
+                    child: _buildMetricBox('Energy', liveData.energyKcal),
+                  ),
                   const SizedBox(width: 8),
-                  Expanded(child: _buildMetricBox('Sugar', data.sugarG)),
+                  Expanded(child: _buildMetricBox('Sugar', liveData.sugarG)),
                   const SizedBox(width: 8),
-                  Expanded(child: _buildMetricBox('Protein', data.proteinG)),
+                  Expanded(
+                    child: _buildMetricBox('Protein', liveData.proteinG),
+                  ),
                   const SizedBox(width: 8),
-                  Expanded(child: _buildMetricBox('Sodium', data.sodiumG)),
+                  Expanded(child: _buildMetricBox('Sodium', liveData.sodiumG)),
                 ],
               );
             }
@@ -93,17 +111,23 @@ class ProductResultCard extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    Expanded(child: _buildMetricBox('Energy', data.energyKcal)),
+                    Expanded(
+                      child: _buildMetricBox('Energy', liveData.energyKcal),
+                    ),
                     const SizedBox(width: 12),
-                    Expanded(child: _buildMetricBox('Sugar', data.sugarG)),
+                    Expanded(child: _buildMetricBox('Sugar', liveData.sugarG)),
                   ],
                 ),
                 const SizedBox(height: 12),
                 Row(
                   children: [
-                    Expanded(child: _buildMetricBox('Protein', data.proteinG)),
+                    Expanded(
+                      child: _buildMetricBox('Protein', liveData.proteinG),
+                    ),
                     const SizedBox(width: 12),
-                    Expanded(child: _buildMetricBox('Sodium', data.sodiumG)),
+                    Expanded(
+                      child: _buildMetricBox('Sodium', liveData.sodiumG),
+                    ),
                   ],
                 ),
               ],
@@ -112,54 +136,54 @@ class ProductResultCard extends StatelessWidget {
         ),
         const SizedBox(height: 24),
 
-        // Where To Buy Section
-        Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: Colors.grey.shade200),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'WHERE TO BUY',
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.bold,
-                  letterSpacing: 0.8,
-                  color: Colors.grey.shade600,
-                ),
-              ),
-              const SizedBox(height: 12),
-              ...data.prices.entries.map(
-                (e) => Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 4),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        e.key,
-                        style: const TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                      Text(
-                        e.value,
-                        style: const TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ],
+        if (liveData.prices.isNotEmpty)
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: Colors.grey.shade200),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'WHERE TO BUY',
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: 0.8,
+                    color: Colors.grey.shade600,
                   ),
                 ),
-              ),
-            ],
+                const SizedBox(height: 12),
+                ...liveData.prices.entries.map(
+                  (e) => Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 4),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          e.key,
+                          style: const TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                        Text(
+                          e.value,
+                          style: const TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
-        ),
       ],
     );
   }

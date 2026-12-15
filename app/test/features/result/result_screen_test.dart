@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nexlens/domain/pipeline/contracts.dart';
 import 'package:nexlens/features/result/presentation/result_screen.dart';
 
 void main() {
@@ -65,5 +66,98 @@ void main() {
 
     expect(find.text('Result'), findsOneWidget);
     expect(find.text('Oat Biscuits 200 g'), findsOneWidget);
+  });
+
+  testWidgets('ResultScreen binds live text, equation and product results', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(400, 800);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: ResultScreen(
+          result: UnifiedResult(
+            domain: RecognitionDomain.text,
+            label: 'Live OCR',
+            payload: const {
+              'transcription': 'Live transcription from OCR',
+              'detected_languages': ['English'],
+            },
+            confidence: 0.98,
+            dataSource: SourceAttribution(
+              sourceName: 'On-device OCR',
+              sourceType: 'on_device_ocr',
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Live transcription from OCR'), findsOneWidget);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: ResultScreen(
+          result: UnifiedResult(
+            domain: RecognitionDomain.equation,
+            label: 'x + 2 = 5',
+            payload: const {
+              'parsed_expression': 'x + 2 = 5',
+              'answer': 'x = 3',
+              'steps': [
+                {
+                  'title': 'Subtract 2',
+                  'detail': 'Subtract 2 from both sides.',
+                  'math': 'x = 3',
+                },
+              ],
+            },
+            confidence: 0.96,
+            dataSource: SourceAttribution(
+              sourceName: 'SymPy',
+              sourceType: 'symbolic_solver',
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('x + 2 = 5'), findsOneWidget);
+    expect(find.text('x = 3'), findsWidgets);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: ResultScreen(
+          result: UnifiedResult(
+            domain: RecognitionDomain.packagedProduct,
+            label: 'Live Product',
+            payload: const {
+              'lookup_type': 'product',
+              'barcode': '1234567890123',
+              'name': 'Live Product',
+              'brand': 'Live Brand',
+              'nutrition': {
+                'energy-kcal_100g': 250,
+                'sugars_100g': 12,
+                'proteins_100g': 8,
+                'sodium_100g': 0.2,
+              },
+            },
+            confidence: 0.95,
+            dataSource: SourceAttribution(
+              sourceName: 'Open Food Facts',
+              sourceType: 'database',
+              reference: 'https://example.test/product',
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Live Product'), findsOneWidget);
+    expect(find.text('Live Brand · 1234567890123'), findsOneWidget);
+    expect(find.text('250 kcal'), findsOneWidget);
   });
 }
