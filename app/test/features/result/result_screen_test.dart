@@ -83,6 +83,8 @@ void main() {
             label: 'Live OCR',
             payload: const {
               'transcription': 'Live transcription from OCR',
+              'summary': 'Live summary text',
+              'explanation': 'Live explanation text',
               'detected_languages': ['English'],
             },
             confidence: 0.98,
@@ -96,6 +98,12 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('Live transcription from OCR'), findsOneWidget);
+    await tester.tap(find.text('Summary'));
+    await tester.pumpAndSettle();
+    expect(find.text('Live summary text'), findsOneWidget);
+    await tester.tap(find.text('Explain'));
+    await tester.pumpAndSettle();
+    expect(find.text('Live explanation text'), findsOneWidget);
 
     await tester.pumpWidget(
       MaterialApp(
@@ -125,6 +133,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('x + 2 = 5'), findsOneWidget);
+    expect(find.text('Subtract 2 from both sides.'), findsOneWidget);
     expect(find.text('x = 3'), findsWidgets);
 
     await tester.pumpWidget(
@@ -157,7 +166,37 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('Live Product'), findsOneWidget);
+    expect(find.text('Packaged product'), findsOneWidget);
     expect(find.text('Live Brand · 1234567890123'), findsOneWidget);
     expect(find.text('250 kcal'), findsOneWidget);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: ResultScreen(
+          result: UnifiedResult(
+            domain: RecognitionDomain.packagedProduct,
+            label: 'Clean Code',
+            payload: const {
+              'lookup_type': 'publication',
+              'isbn': '9780132350884',
+              'title': 'Clean Code',
+              'authors': ['Robert C. Martin'],
+              'publish_date': '2008',
+            },
+            confidence: 0.94,
+            dataSource: SourceAttribution(
+              sourceName: 'Open Library',
+              sourceType: 'database',
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Clean Code'), findsOneWidget);
+    expect(find.text('Publication'), findsOneWidget);
+    expect(find.text('Open Library · 2008'), findsOneWidget);
+    expect(find.text('Robert C. Martin · 9780132350884'), findsOneWidget);
+    expect(find.text('Energy'), findsNothing);
   });
 }

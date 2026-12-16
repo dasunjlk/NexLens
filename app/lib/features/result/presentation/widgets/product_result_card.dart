@@ -25,28 +25,18 @@ class ProductResultCard extends StatelessWidget {
         Container(
           height: 180,
           width: double.infinity,
+          clipBehavior: Clip.antiAlias,
           decoration: BoxDecoration(
             color: Colors.amber.shade100,
             borderRadius: BorderRadius.circular(16),
-            image: liveData.imageUrl?.isNotEmpty == true
-                ? DecorationImage(
-                    image: NetworkImage(liveData.imageUrl!),
-                    fit: BoxFit.cover,
-                  )
-                : const DecorationImage(
-                    image: AssetImage('assets/product_placeholder.png'),
-                    fit: BoxFit.cover,
-                    onError: _handleImageError,
-                  ),
           ),
-          child: Container(
-            alignment: Alignment.center,
-            child: Icon(
-              Icons.inventory_2_outlined,
-              size: 64,
-              color: Colors.amber.shade800,
-            ),
-          ),
+          child: liveData.imageUrl?.isNotEmpty == true
+              ? Image.network(
+                  liveData.imageUrl!,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, _, _) => _buildPlaceholderBanner(),
+                )
+              : _buildPlaceholderBanner(),
         ),
         const SizedBox(height: 16),
 
@@ -67,7 +57,7 @@ class ProductResultCard extends StatelessWidget {
             borderRadius: BorderRadius.circular(12),
           ),
           child: Text(
-            'Packaged product',
+            liveData.isPublication ? 'Publication' : 'Packaged product',
             style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w500,
@@ -77,64 +67,74 @@ class ProductResultCard extends StatelessWidget {
         ),
         const SizedBox(height: 4),
         Text(
-          '${liveData.provider} · ${liveData.age}',
+          liveData.age.isNotEmpty && liveData.age != '-'
+              ? '${liveData.provider} · ${liveData.age}'
+              : liveData.provider,
           style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
         ),
         const SizedBox(height: 4),
         Text(
-          '${liveData.brand} · ${liveData.barcode}',
+          liveData.barcode.isNotEmpty
+              ? '${liveData.brand} · ${liveData.barcode}'
+              : liveData.brand,
           style: Theme.of(context).textTheme.bodyMedium,
         ),
         const SizedBox(height: 20),
 
-        // Nutrition Metrics (2x2 Grid on Mobile, 4-in-1 Row on Tablet)
-        LayoutBuilder(
-          builder: (context, constraints) {
-            if (constraints.maxWidth >= 500) {
-              return Row(
-                children: [
-                  Expanded(
-                    child: _buildMetricBox('Energy', liveData.energyKcal),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(child: _buildMetricBox('Sugar', liveData.sugarG)),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: _buildMetricBox('Protein', liveData.proteinG),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(child: _buildMetricBox('Sodium', liveData.sodiumG)),
-                ],
-              );
-            }
-            return Column(
-              children: [
-                Row(
+        if (!liveData.isPublication) ...[
+          // Nutrition Metrics (2x2 Grid on Mobile, 4-in-1 Row on Tablet)
+          LayoutBuilder(
+            builder: (context, constraints) {
+              if (constraints.maxWidth >= 500) {
+                return Row(
                   children: [
                     Expanded(
                       child: _buildMetricBox('Energy', liveData.energyKcal),
                     ),
-                    const SizedBox(width: 12),
+                    const SizedBox(width: 8),
                     Expanded(child: _buildMetricBox('Sugar', liveData.sugarG)),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                Row(
-                  children: [
+                    const SizedBox(width: 8),
                     Expanded(
                       child: _buildMetricBox('Protein', liveData.proteinG),
                     ),
-                    const SizedBox(width: 12),
+                    const SizedBox(width: 8),
                     Expanded(
                       child: _buildMetricBox('Sodium', liveData.sodiumG),
                     ),
                   ],
-                ),
-              ],
-            );
-          },
-        ),
-        const SizedBox(height: 24),
+                );
+              }
+              return Column(
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _buildMetricBox('Energy', liveData.energyKcal),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: _buildMetricBox('Sugar', liveData.sugarG),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _buildMetricBox('Protein', liveData.proteinG),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: _buildMetricBox('Sodium', liveData.sodiumG),
+                      ),
+                    ],
+                  ),
+                ],
+              );
+            },
+          ),
+          const SizedBox(height: 24),
+        ],
 
         if (liveData.prices.isNotEmpty)
           Container(
@@ -217,5 +217,14 @@ class ProductResultCard extends StatelessWidget {
     );
   }
 
-  static void _handleImageError(Object error, StackTrace? stackTrace) {}
+  Widget _buildPlaceholderBanner() {
+    return Container(
+      alignment: Alignment.center,
+      child: Icon(
+        Icons.inventory_2_outlined,
+        size: 64,
+        color: Colors.amber.shade800,
+      ),
+    );
+  }
 }

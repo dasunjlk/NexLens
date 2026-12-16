@@ -3,6 +3,14 @@
 App releases are tagged `v<sprint>` at sprint end [Sprint Plan §1]; release notes per release are
 also delivered with the APK [SRS §2.6 Release notes].
 
+## [Unreleased] — SP02 (T033, #46)
+
+### Changed
+- Connected `TextResultCard`, `EquationResultCard`, and `ProductResultCard` to `UnifiedResult` payloads via `MockTextData.fromResult`, `MockEquationData.fromResult`, and `MockProductData.fromResult` in `app/lib/features/result/domain/mock_result_data.dart`.
+- Updated `ProductResultCard` to render network product/cover images with error fallback, distinguish publication records from packaged products, and omit empty barcode/age separators.
+- Updated `EquationResultCard` to display step details and wrap long answer values, and updated `TextResultCard` to read optional `translation`/`summary`/`explanation` fields and use theme colors.
+- Added widget tests for live `text`, `equation`, `product`, and `publication` result rendering in `app/test/features/result/result_screen_test.dart`.
+
 ## [Unreleased] — SP02 (T028)
 
 ### Added

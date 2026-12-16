@@ -46,6 +46,17 @@ class RecognizeResponse {
   final Map<String, UnifiedResult> results;
   final Map<String, String> errors;
 
+  Map<String, Object?> toJson() => {
+    'action': action.wireValue,
+    'router_output': routerOutput.toJson(),
+    'prompt_candidates': promptCandidates
+        .map((candidate) => candidate.toJson())
+        .toList(),
+    'general_description_fallback': generalDescriptionFallback,
+    'results': results.map((key, value) => MapEntry(key, value.toJson())),
+    'errors': errors,
+  };
+
   factory RecognizeResponse.fromJson(Map<String, Object?> json) {
     final rawAction = json['action'] as String?;
     RoutingAction? action;

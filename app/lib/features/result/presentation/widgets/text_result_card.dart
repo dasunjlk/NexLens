@@ -150,16 +150,16 @@ class _TextResultCardState extends State<TextResultCard> {
           padding: const EdgeInsets.all(16),
           width: double.infinity,
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: surfaceColor,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: Colors.grey.shade200),
+            border: Border.all(color: dividerColor),
           ),
           child: Text(
             _contentForSelectedTab(data),
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 15,
               height: 1.5,
-              color: Colors.black87,
+              color: theme.colorScheme.onSurface,
             ),
           ),
         ),
@@ -169,24 +169,24 @@ class _TextResultCardState extends State<TextResultCard> {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: surfaceColor,
             borderRadius: BorderRadius.circular(24),
-            border: Border.all(color: Colors.grey.shade200),
+            border: Border.all(color: dividerColor),
           ),
           child: Row(
             children: [
               IconButton(
                 onPressed: () {},
-                icon: const Icon(
+                icon: Icon(
                   Icons.play_arrow_rounded,
-                  color: Color(0xFF5B4DFB),
+                  color: theme.colorScheme.primary,
                 ),
               ),
               Expanded(
                 child: Container(
                   height: 4,
                   decoration: BoxDecoration(
-                    color: Colors.grey.shade300,
+                    color: dividerColor,
                     borderRadius: BorderRadius.circular(2),
                   ),
                   child: FractionallySizedBox(
@@ -194,7 +194,7 @@ class _TextResultCardState extends State<TextResultCard> {
                     widthFactor: 0.33,
                     child: Container(
                       decoration: BoxDecoration(
-                        color: const Color(0xFF5B4DFB),
+                        color: theme.colorScheme.primary,
                         borderRadius: BorderRadius.circular(2),
                       ),
                     ),
@@ -204,12 +204,23 @@ class _TextResultCardState extends State<TextResultCard> {
               const SizedBox(width: 12),
               Text(
                 data.audioTimestamp,
-                style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+                style: TextStyle(
+                  fontSize: 12,
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
               ),
               const SizedBox(width: 8),
-              Icon(Icons.pause, size: 18, color: Colors.grey.shade700),
+              Icon(
+                Icons.pause,
+                size: 18,
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
               const SizedBox(width: 8),
-              Icon(Icons.stop, size: 18, color: Colors.grey.shade700),
+              Icon(
+                Icons.stop,
+                size: 18,
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
             ],
           ),
         ),
@@ -219,13 +230,14 @@ class _TextResultCardState extends State<TextResultCard> {
 
   Widget _buildTabPill(String label, int index) {
     final isSelected = _selectedTab == index;
+    final theme = Theme.of(context);
     return Expanded(
       child: GestureDetector(
         onTap: () => setState(() => _selectedTab = index),
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 8),
           decoration: BoxDecoration(
-            color: isSelected ? Colors.white : Colors.transparent,
+            color: isSelected ? theme.colorScheme.surface : Colors.transparent,
             borderRadius: BorderRadius.circular(20),
             boxShadow: isSelected
                 ? [
@@ -243,7 +255,9 @@ class _TextResultCardState extends State<TextResultCard> {
             style: TextStyle(
               fontSize: 13,
               fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-              color: isSelected ? Colors.black : Colors.grey.shade700,
+              color: isSelected
+                  ? theme.colorScheme.onSurface
+                  : theme.colorScheme.onSurfaceVariant,
             ),
           ),
         ),

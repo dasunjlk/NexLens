@@ -17,6 +17,7 @@ class MockProductData {
   final String sodiumG;
   final Map<String, String> prices;
   final String? imageUrl;
+  final bool isPublication;
 
   const MockProductData({
     required this.title,
@@ -30,6 +31,7 @@ class MockProductData {
     required this.sodiumG,
     required this.prices,
     this.imageUrl,
+    this.isPublication = false,
   });
 
   static const sample = MockProductData(
@@ -80,6 +82,7 @@ class MockProductData {
         sodiumG: '-',
         prices: const {},
         imageUrl: _string(payload['cover_url']),
+        isPublication: true,
       );
     }
 
@@ -151,9 +154,14 @@ class MockTextData {
       contentText: transcription,
       audioTimestamp: 'Live result',
       transcript: transcription,
-      translation: 'Translation unavailable for this result.',
-      summary: 'Summary unavailable for this result.',
-      explanation: 'Explanation unavailable for this result.',
+      translation:
+          _string(payload['translation']) ??
+          'Translation unavailable for this result.',
+      summary:
+          _string(payload['summary']) ?? 'Summary unavailable for this result.',
+      explanation:
+          _string(payload['explanation']) ??
+          'Explanation unavailable for this result.',
     );
   }
 }
@@ -205,6 +213,7 @@ class MockEquationData {
           final math = _string(step['math']);
           steps.add({
             'step': title ?? detail ?? 'Solution step',
+            'detail': title != null && detail != null ? detail : '',
             'math': math ?? '',
           });
         }
