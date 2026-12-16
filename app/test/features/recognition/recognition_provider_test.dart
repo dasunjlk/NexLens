@@ -4,13 +4,23 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_mlkit_barcode_scanning/google_mlkit_barcode_scanning.dart';
 import 'package:nexlens/domain/pipeline/contracts.dart';
+import 'package:nexlens/domain/pipeline/pipeline.dart';
 import 'package:nexlens/features/product/barcode/models/barcode_results.dart';
 import 'package:nexlens/features/product/barcode/services/barcode_decoder_service.dart';
+import 'package:nexlens/features/product/lookup/interfaces/lookup_provider.dart';
+import 'package:nexlens/features/product/lookup/models/lookup_result.dart';
+import 'package:nexlens/features/product/lookup/services/lookup_pipeline.dart';
 import 'package:nexlens/features/recognition/data/recognition_api_client.dart';
 import 'package:nexlens/features/recognition/providers/recognition_provider.dart';
 import 'package:nexlens/features/router/uncertainty_policy.dart';
 import 'package:nexlens/features/text/ocr/models/ocr_result.dart';
 import 'package:nexlens/features/text/ocr/services/on_device_ocr_service.dart';
+import 'package:nexlens/features/text/pipeline/models/explanation_result.dart';
+import 'package:nexlens/features/text/pipeline/models/summary_result.dart';
+import 'package:nexlens/features/text/pipeline/models/text_document.dart';
+import 'package:nexlens/features/text/pipeline/services/explanation_service.dart';
+import 'package:nexlens/features/text/pipeline/services/summarization_service.dart';
+import 'package:nexlens/features/text/pipeline/services/text_pipeline.dart';
 
 void main() {
   test(
@@ -138,11 +148,16 @@ void main() {
           action: RoutingAction.autoDispatch,
           routerOutput: RouterOutput(
             candidates: [
-              RouterCandidate(domain: RecognitionDomain.text, confidence: 0.85),
+              RouterCandidate(
+                domain: RecognitionDomain.equation,
+                confidence: 0.85,
+              ),
             ],
             threshold: 0.5,
           ),
-          errors: const {'text': 'No pipeline registered for domain text'},
+          errors: const {
+            'equation': 'No pipeline registered for domain equation',
+          },
         ),
       ],
     );
@@ -268,6 +283,150 @@ void main() {
       }
     },
   );
+  test(
+    'recognizeImage dispatches text locally when backend has no text pipeline',
+    () async {
+      final tempDir = await Directory.systemTemp.createTemp('nexlens-test');
+      final imageFile = await File('${tempDir.path}/capture.jpg').create();
+      await imageFile.writeAsBytes([1, 2, 3]);
+      final mockClient = _MockRecognitionApiClient(
+        responses: [
+          RecognizeResponse(
+            action: RoutingAction.autoDispatch,
+            routerOutput: RouterOutput(
+              candidates: [
+                RouterCandidate(
+                  domain: RecognitionDomain.text,
+                  confidence: 0.9,
+                ),
+              ],
+              selectedDomains: const [RecognitionDomain.text],
+              threshold: 0.5,
+            ),
+            errors: const {'text': "No pipeline registered for domain 'text'"},
+          ),
+        ],
+      );
+      final fakeTextPipeline = _FakeTextPipeline(
+        UnifiedResult(
+          domain: RecognitionDomain.text,
+          label: 'Transcribed text',
+          payload: const {'transcription': 'Hello NexLens'},
+          confidence: 1.0,
+          dataSource: SourceAttribution(
+            sourceName: 'On-device OCR',
+            sourceType: 'on_device_ocr',
+          ),
+        ),
+      );
+      final container = ProviderContainer(
+        overrides: [
+          recognitionApiClientProvider.overrideWithValue(mockClient),
+          recognitionBarcodeDecoderProvider.overrideWithValue(
+            _FakeBarcodeDecoder(const []),
+          ),
+          recognitionOcrServiceProvider.overrideWithValue(
+            _FakeOcrService(
+              OCRResult(text: 'Hello NexLens', blocks: ['Hello NexLens']),
+            ),
+          ),
+          recognitionTextPipelineProvider.overrideWithValue(fakeTextPipeline),
+        ],
+      );
+
+      try {
+        await container
+            .read(recognitionProvider.notifier)
+            .recognizeImage(imageFile.path);
+
+        final state = container.read(recognitionProvider);
+        expect(state.errorMessage, isNull);
+        expect(state.activeResult?.domain, RecognitionDomain.text);
+        expect(state.activeResult?.payload['transcription'], 'Hello NexLens');
+      } finally {
+        container.dispose();
+        await tempDir.delete(recursive: true);
+      }
+    },
+  );
+
+  test('recognizeImage dispatches packagedProduct locally when backend has no product pipeline', () async {
+    final tempDir = await Directory.systemTemp.createTemp('nexlens-test');
+    final imageFile = await File('${tempDir.path}/capture.jpg').create();
+    await imageFile.writeAsBytes([1, 2, 3]);
+    final mockClient = _MockRecognitionApiClient(
+      responses: [
+        RecognizeResponse(
+          action: RoutingAction.autoDispatch,
+          routerOutput: RouterOutput(
+            candidates: [
+              RouterCandidate(
+                domain: RecognitionDomain.packagedProduct,
+                confidence: 0.95,
+              ),
+            ],
+            selectedDomains: const [RecognitionDomain.packagedProduct],
+            threshold: 0.5,
+          ),
+          errors: const {
+            'packaged_product':
+                "No pipeline registered for domain 'packaged_product'",
+          },
+        ),
+      ],
+    );
+    final fakeLookupPipeline = _FakeLookupPipeline(
+      UnifiedResult(
+        domain: RecognitionDomain.packagedProduct,
+        entity: '4006381333931',
+        label: 'Oat Biscuits',
+        payload: const {
+          'lookup_type': 'product',
+          'barcode': '4006381333931',
+          'name': 'Oat Biscuits',
+        },
+        confidence: 0.95,
+        dataSource: SourceAttribution(
+          sourceName: 'Open Food Facts',
+          sourceType: 'database',
+        ),
+      ),
+    );
+    final container = ProviderContainer(
+      overrides: [
+        recognitionApiClientProvider.overrideWithValue(mockClient),
+        recognitionBarcodeDecoderProvider.overrideWithValue(
+          _FakeBarcodeDecoder([
+            BarcodeResult(
+              value: '4006381333931',
+              format: 'ean13',
+              isValid: true,
+            ),
+          ]),
+        ),
+        recognitionOcrServiceProvider.overrideWithValue(
+          _FakeOcrService(OCRResult.empty()),
+        ),
+        recognitionLookupPipelineProvider.overrideWith(
+          (ref) async => fakeLookupPipeline,
+        ),
+      ],
+    );
+
+    try {
+      await container
+          .read(recognitionProvider.notifier)
+          .recognizeImage(imageFile.path);
+
+      final state = container.read(recognitionProvider);
+      expect(state.errorMessage, isNull);
+      expect(state.activeResult?.domain, RecognitionDomain.packagedProduct);
+      expect(state.activeResult?.payload['name'], 'Oat Biscuits');
+    } finally {
+      container.dispose();
+      await tempDir.delete(recursive: true);
+    }
+  });
 }
 
 class _MockRecognitionApiClient extends RecognitionApiClient {
@@ -335,4 +494,75 @@ class _FakeOcrService implements OnDeviceOCRService {
 
   @override
   Future<void> dispose() async {}
+}
+
+class _FakeTextPipeline implements TextPipeline {
+  _FakeTextPipeline(this.result);
+
+  final UnifiedResult result;
+
+  @override
+  PipelineMetadata get metadata => PipelineMetadata(
+    pipelineId: 'fake_text',
+    supportedDomains: const [RecognitionDomain.text],
+    version: '0.1.0',
+  );
+
+  @override
+  Future<UnifiedResult> recognize(PipelineInput input) async => result;
+
+  @override
+  Future<void> dispose() async {}
+
+  @override
+  ExplanationService get explanationService => throw UnimplementedError();
+
+  @override
+  SummarizationService get summarizationService => throw UnimplementedError();
+
+  @override
+  TextDocument processText(OCRResult result) => throw UnimplementedError();
+
+  @override
+  Future<SummaryResult> summarize(TextDocument document) =>
+      throw UnimplementedError();
+
+  @override
+  Future<ExplanationResult> explain(TextDocument document) =>
+      throw UnimplementedError();
+}
+
+class _FakeLookupPipeline implements LookupPipeline {
+  _FakeLookupPipeline(this.result);
+
+  final UnifiedResult result;
+
+  @override
+  PipelineMetadata get metadata => PipelineMetadata(
+    pipelineId: 'fake_lookup',
+    supportedDomains: const [RecognitionDomain.packagedProduct],
+    version: '0.1.0',
+  );
+
+  @override
+  Future<UnifiedResult> recognize(PipelineInput input) async => result;
+
+  @override
+  BarcodeDecoderService? get barcodeDecoder => null;
+
+  @override
+  LookupProvider get productProvider => throw UnimplementedError();
+
+  @override
+  LookupProvider get publicationProvider => throw UnimplementedError();
+
+  @override
+  bool isIsbnBarcode(String barcode) => false;
+
+  @override
+  Future<LookupResult?> lookup(String barcode) => throw UnimplementedError();
+
+  @override
+  Future<LookupResult?> lookupBarcode(String barcode) =>
+      throw UnimplementedError();
 }

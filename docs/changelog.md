@@ -10,6 +10,7 @@ also delivered with the APK [SRS §2.6 Release notes].
 - Updated `ProductResultCard` to render network product/cover images with error fallback, distinguish publication records from packaged products, and omit empty barcode/age separators.
 - Updated `EquationResultCard` to display step details and wrap long answer values, and updated `TextResultCard` to read optional `translation`/`summary`/`explanation` fields and use theme colors.
 - Added widget tests for live `text`, `equation`, `product`, and `publication` result rendering in `app/test/features/result/result_screen_test.dart`.
+- Wired local `TextPipeline` and `LookupPipeline` execution into `RecognitionNotifier` (`app/lib/features/recognition/providers/recognition_provider.dart`) when `/v1/recognize` routes to `text` or `packaged_product`, with unit tests in `app/test/features/recognition/recognition_provider_test.dart`.
 
 ## [Unreleased] — SP02 (T028)
 

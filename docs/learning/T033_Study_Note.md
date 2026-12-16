@@ -33,6 +33,7 @@ interfaces: [I6, I7]
   - `EquationResultCard` displays step `detail` subtitles when present and wraps `answer` in `Flexible` to prevent horizontal overflow. [Implementation]
   - `TextResultCard` switches between Transcript/Translation/Summary/Explain tabs, copies the active tab's text via `Clipboard.setData`, and uses `Theme.of(context).colorScheme`. [Implementation]
 - `RecognizeResponse.toJson()` in `app/lib/features/recognition/data/recognition_api_client.dart`. [Implementation]
+- Local `TextPipeline` and `LookupPipeline` dispatch in `app/lib/features/recognition/providers/recognition_provider.dart` when `/v1/recognize` routes to `text` or `packaged_product`. [Implementation]
 - Widget tests in `app/test/features/result/result_screen_test.dart` covering live `text`, `equation`, `packagedProduct` (`product` and `publication`) rendering. [Test]
 
 ### Explicitly out of scope
