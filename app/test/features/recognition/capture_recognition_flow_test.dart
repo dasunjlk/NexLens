@@ -5,6 +5,7 @@ import 'package:nexlens/domain/pipeline/contracts.dart';
 import 'package:nexlens/features/capture/presentation/capture_screen.dart';
 import 'package:nexlens/features/recognition/data/recognition_api_client.dart';
 import 'package:nexlens/features/recognition/domain/recognition_state.dart';
+import 'package:nexlens/features/recognition/presentation/widgets/general_fallback_sheet.dart';
 import 'package:nexlens/features/recognition/presentation/widgets/uncertainty_dialog.dart';
 import 'package:nexlens/features/recognition/providers/recognition_provider.dart';
 import 'package:nexlens/features/result/presentation/result_screen.dart';
@@ -91,13 +92,15 @@ void main() {
   });
 
   testWidgets(
-    'CaptureScreen shows fallback AlertDialog on generalDescriptionOnly',
+    'CaptureScreen shows GeneralFallbackSheet on generalDescriptionOnly and opens manual chooser',
     (tester) async {
       final notifier = _TestRecognitionNotifier();
       await pumpCaptureWithNotifier(tester, notifier);
 
       notifier.emit(
         RecognitionState(
+          capturedImagePath: 'capture.jpg',
+          detectedTextPreview: 'Some blurry text',
           response: RecognizeResponse(
             action: RoutingAction.generalDescriptionOnly,
             routerOutput: RouterOutput(
@@ -110,10 +113,19 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Could not identify the subject'), findsOneWidget);
-      await tester.tap(find.text('OK'));
+      expect(find.byType(GeneralFallbackSheet), findsOneWidget);
+      expect(find.text('Some blurry text'), findsOneWidget);
+
+      await tester.tap(find.text('Choose a domain manually'));
       await tester.pumpAndSettle();
-      expect(find.text('Could not identify the subject'), findsNothing);
+
+      expect(find.byType(GeneralFallbackSheet), findsNothing);
+      expect(find.byType(UncertaintyDialog), findsOneWidget);
+      expect(find.text('Equation'), findsOneWidget);
+
+      await tester.tap(find.text('Equation'));
+      await tester.pumpAndSettle();
+      expect(notifier.lastRecognizeOverride, RecognitionDomain.equation);
     },
   );
 
@@ -142,8 +154,18 @@ void main() {
 }
 
 class _TestRecognitionNotifier extends RecognitionNotifier {
+  RecognitionDomain? lastRecognizeOverride;
+
   @override
   RecognitionState build() => const RecognitionState();
+
+  @override
+  Future<void> recognizeImage(
+    String imagePath, {
+    RecognitionDomain? overrideDomain,
+  }) async {
+    lastRecognizeOverride = overrideDomain;
+  }
 
   void emit(RecognitionState nextState) {
     state = nextState;

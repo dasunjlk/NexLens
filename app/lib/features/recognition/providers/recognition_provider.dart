@@ -86,6 +86,7 @@ class RecognitionNotifier extends Notifier<RecognitionState> {
       clearError: true,
       clearResponse: true,
       clearActiveResult: true,
+      clearDetectedText: true,
     );
 
     try {
@@ -165,10 +166,29 @@ class RecognitionNotifier extends Notifier<RecognitionState> {
         }
       }
 
+      final decisionLog = RoutingDecisionLog(
+        strategy: response.routerOutput.strategy,
+        topConfidence: response.routerOutput.candidates.isEmpty
+            ? null
+            : response.routerOutput.candidates.first.confidence,
+        threshold: response.routerOutput.threshold,
+        action: response.action,
+        selectedDomains: response.routerOutput.selectedDomains,
+        overridden:
+            overrideDomain != null ||
+            response.routerOutput.strategy == RouterStrategy.manualOverride,
+        latencyMs: response.routerOutput.latencyMs,
+      );
+
       state = state.copyWith(
         isRecognizing: false,
+        detectedTextPreview: ocrResult.text,
         response: response,
         activeResult: activeResult,
+        routingLogs: List<RoutingDecisionLog>.unmodifiable([
+          ...state.routingLogs,
+          decisionLog,
+        ]),
       );
     } catch (e) {
       state = state.copyWith(isRecognizing: false, errorMessage: e.toString());

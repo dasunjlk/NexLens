@@ -3,6 +3,17 @@
 App releases are tagged `v<sprint>` at sprint end [Sprint Plan §1]; release notes per release are
 also delivered with the APK [SRS §2.6 Release notes].
 
+## [Unreleased] — SP02 (T034, #47)
+
+### Added
+- Added `GeneralFallbackSheet` (`app/lib/features/recognition/presentation/widgets/general_fallback_sheet.dart`) for `RoutingAction.generalDescriptionOnly` and manual fallback transitions, with optional detected-text preview and manual domain selection.
+- Added local `RoutingDecisionLog` recording (`routingLogs`, `lastRoutingLog`) and `detectedTextPreview` to `RecognitionState` and `RecognitionNotifier`.
+- Added `docs/learning/T034_Study_Note.md` and expanded widget/unit tests in `app/test/features/recognition/uncertainty_dialog_test.dart`, `app/test/features/recognition/capture_recognition_flow_test.dart`, and `app/test/features/recognition/recognition_provider_test.dart`.
+
+### Changed
+- Enhanced `UncertaintyDialog` (`app/lib/features/recognition/presentation/widgets/uncertainty_dialog.dart`) with domain icons/colors, confidence badges, ambiguity-reason subtitles, an expandable `"Choose another domain"` section covering all five `RecognitionDomain` values, and responsive scrollable layout.
+- Updated `CaptureScreen` (`app/lib/features/capture/presentation/capture_screen.dart`) to wire `UncertaintyDialog` and `GeneralFallbackSheet` seamlessly.
+
 ## [Unreleased] — SP02 (T033, #46)
 
 ### Changed
