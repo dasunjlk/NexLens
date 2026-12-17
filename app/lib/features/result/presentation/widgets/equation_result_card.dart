@@ -1,17 +1,26 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../domain/pipeline/contracts.dart';
 import '../../domain/mock_result_data.dart';
 
 class EquationResultCard extends StatelessWidget {
   final MockEquationData data;
+  final UnifiedResult? result;
 
-  const EquationResultCard({super.key, this.data = MockEquationData.sample});
+  const EquationResultCard({
+    super.key,
+    this.data = MockEquationData.sample,
+    this.result,
+  });
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final outlineColor = colorScheme.outlineVariant;
+    final liveData = result == null
+        ? data
+        : MockEquationData.fromResult(result!);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -24,7 +33,7 @@ class EquationResultCard extends StatelessWidget {
             borderRadius: BorderRadius.circular(12),
           ),
           child: Text(
-            '${data.domainLabel}  ·  ${data.provider}',
+            '${liveData.domainLabel}  ·  ${liveData.provider}',
             style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w500,
@@ -54,7 +63,7 @@ class EquationResultCard extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               Text(
-                data.expression,
+                liveData.expression,
                 style: const TextStyle(
                   fontSize: 28,
                   fontWeight: FontWeight.bold,
@@ -120,7 +129,7 @@ class EquationResultCard extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 12),
-        ...data.solutionSteps.map(
+        ...liveData.solutionSteps.map(
           (s) => Container(
             margin: const EdgeInsets.only(bottom: 8),
             padding: const EdgeInsets.all(16),
@@ -132,12 +141,27 @@ class EquationResultCard extends StatelessWidget {
             child: Row(
               children: [
                 Expanded(
-                  child: Text(
-                    s['step'] ?? '',
-                    style: const TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w500,
-                    ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        s['step'] ?? '',
+                        style: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                      if ((s['detail'] ?? '').isNotEmpty) ...[
+                        const SizedBox(height: 4),
+                        Text(
+                          s['detail']!,
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ],
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -175,12 +199,16 @@ class EquationResultCard extends StatelessWidget {
                   color: colorScheme.onPrimaryContainer,
                 ),
               ),
-              Text(
-                data.answer,
-                style: TextStyle(
-                  fontSize: 24,
-                  fontWeight: FontWeight.bold,
-                  color: colorScheme.onPrimaryContainer,
+              const SizedBox(width: 12),
+              Flexible(
+                child: Text(
+                  liveData.answer,
+                  textAlign: TextAlign.end,
+                  style: TextStyle(
+                    fontSize: 24,
+                    fontWeight: FontWeight.bold,
+                    color: colorScheme.onPrimaryContainer,
+                  ),
                 ),
               ),
             ],

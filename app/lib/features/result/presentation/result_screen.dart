@@ -54,11 +54,11 @@ class ResultScreen extends StatelessWidget {
     if (activeDomain != null) {
       switch (activeDomain) {
         case RecognitionDomain.text:
-          return const TextResultCard();
+          return TextResultCard(result: result);
         case RecognitionDomain.equation:
-          return const EquationResultCard();
+          return EquationResultCard(result: result);
         case RecognitionDomain.packagedProduct:
-          return const ProductResultCard();
+          return ProductResultCard(result: result);
         case RecognitionDomain.preparedFood:
           return const FoodResultCard();
         case RecognitionDomain.floraFauna:

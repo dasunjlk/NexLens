@@ -5,11 +5,16 @@ import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_mlkit_barcode_scanning/google_mlkit_barcode_scanning.dart';
 
+import '../../../data/local/app_database.dart';
 import '../../../domain/pipeline/contracts.dart';
 import '../../auth/providers/auth_provider.dart';
 import '../../product/barcode/services/barcode_decoder_service.dart';
+import '../../product/lookup/repositories/cached_lookup_repository.dart';
+import '../../product/lookup/services/lookup_pipeline.dart';
 import '../../router/uncertainty_policy.dart';
 import '../../text/ocr/services/on_device_ocr_service.dart';
+import '../../text/pipeline/providers/text_pipeline_providers.dart';
+import '../../text/pipeline/services/text_pipeline.dart';
 import '../data/recognition_api_client.dart';
 import '../domain/recognition_state.dart';
 
@@ -42,6 +47,22 @@ final recognitionApiClientProvider = Provider<RecognitionApiClient>((ref) {
   );
   ref.onDispose(client.close);
   return client;
+});
+
+final recognitionTextPipelineProvider = Provider<TextPipeline>(
+  (ref) => ref.watch(textPipelineProvider),
+);
+
+final recognitionLookupPipelineProvider = FutureProvider<LookupPipeline>((
+  ref,
+) async {
+  final database = await AppDatabase.create();
+  ref.onDispose(() => unawaited(database.close()));
+  final repository = CachedLookupRepository(database: database);
+  return LookupPipeline(
+    cachedLookupRepository: repository,
+    barcodeDecoder: ref.read(recognitionBarcodeDecoderProvider),
+  );
 });
 
 final recognitionProvider =
@@ -119,26 +140,29 @@ class RecognitionNotifier extends Notifier<RecognitionState> {
       UnifiedResult? activeResult;
 
       if (response.action == RoutingAction.autoDispatch) {
-        if (response.results.isEmpty) {
-          final errors = response.errors.entries
-              .map((entry) => '${entry.key}: ${entry.value}')
-              .join('; ');
-          throw RecognitionApiException(
-            errors.isEmpty
-                ? 'Recognition completed without returning a result.'
-                : 'Recognition pipeline failed: $errors',
-          );
+        if (response.results.isNotEmpty) {
+          final result = response.results.values.first;
+          if (result.unresolved) {
+            final detail = result.warnings.isEmpty
+                ? result.label ??
+                      'The recognition pipeline could not resolve this image.'
+                : result.warnings.join(' ');
+            throw RecognitionApiException(detail);
+          }
+          activeResult = result;
+        } else {
+          activeResult = await _runLocalPipeline(response, input);
+          if (activeResult == null) {
+            final errors = response.errors.entries
+                .map((entry) => '${entry.key}: ${entry.value}')
+                .join('; ');
+            throw RecognitionApiException(
+              errors.isEmpty
+                  ? 'Recognition completed without returning a result.'
+                  : 'Recognition pipeline failed: $errors',
+            );
+          }
         }
-
-        final result = response.results.values.first;
-        if (result.unresolved) {
-          final detail = result.warnings.isEmpty
-              ? result.label ??
-                    'The recognition pipeline could not resolve this image.'
-              : result.warnings.join(' ');
-          throw RecognitionApiException(detail);
-        }
-        activeResult = result;
       }
 
       state = state.copyWith(
@@ -149,6 +173,41 @@ class RecognitionNotifier extends Notifier<RecognitionState> {
     } catch (e) {
       state = state.copyWith(isRecognizing: false, errorMessage: e.toString());
     }
+  }
+
+  Future<UnifiedResult?> _runLocalPipeline(
+    RecognizeResponse response,
+    PipelineInput input,
+  ) async {
+    for (final domain in response.routerOutput.selectedDomains) {
+      if (domain == RecognitionDomain.text) {
+        final result = await ref
+            .read(recognitionTextPipelineProvider)
+            .recognize(input);
+        if (!result.unresolved) {
+          return result;
+        }
+        final detail = result.warnings.isEmpty
+            ? result.label ?? 'No text was detected in the input.'
+            : result.warnings.join(' ');
+        throw RecognitionApiException(detail);
+      }
+
+      if (domain == RecognitionDomain.packagedProduct) {
+        final lookupPipeline = await ref.read(
+          recognitionLookupPipelineProvider.future,
+        );
+        final result = await lookupPipeline.recognize(input);
+        if (!result.unresolved) {
+          return result;
+        }
+        final detail = result.warnings.isEmpty
+            ? result.label ?? 'No product or publication record found.'
+            : result.warnings.join(' ');
+        throw RecognitionApiException(detail);
+      }
+    }
+    return null;
   }
 
   void reset() {
