@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/app_breakpoints.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../recognition/domain/recognition_state.dart';
+import '../../recognition/presentation/widgets/general_fallback_sheet.dart';
 import '../../recognition/presentation/widgets/uncertainty_dialog.dart';
 import '../../recognition/providers/recognition_provider.dart';
 import '../../result/presentation/result_screen.dart';
@@ -36,55 +37,11 @@ class CaptureScreen extends ConsumerWidget {
             .showSnackBar(SnackBar(content: Text(next.errorMessage!)));
       } else if (next.response?.action == RoutingAction.askUser &&
           previous?.response != next.response) {
-        showModalBottomSheet(
-          context: context,
-          isScrollControlled: true,
-          backgroundColor: Colors.transparent,
-          builder: (sheetContext) => UncertaintyDialog(
-            candidates: next.response!.promptCandidates,
-            showGeneralFallback: next.response!.generalDescriptionFallback,
-            onDomainSelected: (domain) {
-              Navigator.pop(sheetContext);
-              if (next.capturedImagePath != null) {
-                ref
-                    .read(recognitionProvider.notifier)
-                    .recognizeImage(
-                      next.capturedImagePath!,
-                      overrideDomain: domain,
-                    );
-              }
-            },
-            onGeneralDescription: () {
-              Navigator.pop(sheetContext);
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text(
-                    'General description fallback is not available yet.',
-                  ),
-                ),
-              );
-            },
-            onCancel: () => Navigator.pop(sheetContext),
-          ),
-        );
+        _showUncertaintyChooser(context, ref, next);
       } else if (next.response?.action ==
               RoutingAction.generalDescriptionOnly &&
           previous?.response != next.response) {
-        showDialog<void>(
-          context: context,
-          builder: (dialogContext) => AlertDialog(
-            title: const Text('Could not identify the subject'),
-            content: const Text(
-              'A general description fallback is not available for this capture yet.',
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(dialogContext),
-                child: const Text('OK'),
-              ),
-            ],
-          ),
-        );
+        _showGeneralFallbackSheet(context, ref, next);
       } else if (next.activeResult != null &&
           previous?.activeResult != next.activeResult) {
         Navigator.push(
@@ -159,6 +116,74 @@ class CaptureScreen extends ConsumerWidget {
               ),
           ],
         ),
+      ),
+    );
+  }
+
+  void _showUncertaintyChooser(
+    BuildContext context,
+    WidgetRef ref,
+    RecognitionState state, {
+    bool forceAllDomains = false,
+  }) {
+    final response = state.response;
+    if (response == null) {
+      return;
+    }
+
+    final candidates = forceAllDomains ? const [] : response.promptCandidates;
+    final routerOutput = response.routerOutput;
+    final reason =
+        routerOutput.candidates.length >= 2 &&
+            routerOutput.candidates.first.confidence >= routerOutput.threshold
+        ? 'ambiguous_margin'
+        : 'below_threshold';
+
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (sheetContext) => UncertaintyDialog(
+        candidates: List.unmodifiable(candidates),
+        showGeneralFallback:
+            !forceAllDomains && response.generalDescriptionFallback,
+        reason: reason,
+        onDomainSelected: (domain) {
+          Navigator.pop(sheetContext);
+          if (state.capturedImagePath != null) {
+            ref
+                .read(recognitionProvider.notifier)
+                .recognizeImage(
+                  state.capturedImagePath!,
+                  overrideDomain: domain,
+                );
+          }
+        },
+        onGeneralDescription: () {
+          Navigator.pop(sheetContext);
+          _showGeneralFallbackSheet(context, ref, state);
+        },
+        onCancel: () => Navigator.pop(sheetContext),
+      ),
+    );
+  }
+
+  void _showGeneralFallbackSheet(
+    BuildContext context,
+    WidgetRef ref,
+    RecognitionState state,
+  ) {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (sheetContext) => GeneralFallbackSheet(
+        detectedTextPreview: state.detectedTextPreview,
+        onChooseDomain: () {
+          Navigator.pop(sheetContext);
+          _showUncertaintyChooser(context, ref, state, forceAllDomains: true);
+        },
+        onDismiss: () => Navigator.pop(sheetContext),
       ),
     );
   }
