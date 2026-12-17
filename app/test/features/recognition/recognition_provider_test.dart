@@ -514,100 +514,91 @@ void main() {
     }
   });
 
-  test(
-    'recognizeImage records routingLogs and detectedTextPreview across override',
-    () async {
-      final tempDir = await Directory.systemTemp.createTemp('nexlens-test');
-      final imageFile = await File('${tempDir.path}/capture.jpg').create();
-      await imageFile.writeAsBytes([1, 2, 3]);
-      final mockClient = _MockRecognitionApiClient(
-        responses: [
-          RecognizeResponse(
-            action: RoutingAction.askUser,
-            routerOutput: RouterOutput(
-              strategy: RouterStrategy.visionClassifier,
-              candidates: [
-                RouterCandidate(
-                  domain: RecognitionDomain.text,
-                  confidence: 0.42,
-                ),
-              ],
-              threshold: 0.5,
-              unresolved: true,
-              latencyMs: 120.0,
-            ),
-            promptCandidates: [
+  test('recognizeImage records routingLogs and detectedTextPreview across override', () async {
+    final tempDir = await Directory.systemTemp.createTemp('nexlens-test');
+    final imageFile = await File('${tempDir.path}/capture.jpg').create();
+    await imageFile.writeAsBytes([1, 2, 3]);
+    final mockClient = _MockRecognitionApiClient(
+      responses: [
+        RecognizeResponse(
+          action: RoutingAction.askUser,
+          routerOutput: RouterOutput(
+            strategy: RouterStrategy.visionClassifier,
+            candidates: [
+              RouterCandidate(domain: RecognitionDomain.text, confidence: 0.42),
+            ],
+            threshold: 0.5,
+            unresolved: true,
+            latencyMs: 120.0,
+          ),
+          promptCandidates: [
+            RouterCandidate(domain: RecognitionDomain.text, confidence: 0.42),
+          ],
+        ),
+        RecognizeResponse(
+          action: RoutingAction.autoDispatch,
+          routerOutput: RouterOutput(
+            strategy: RouterStrategy.manualOverride,
+            candidates: [
               RouterCandidate(
-                domain: RecognitionDomain.text,
-                confidence: 0.42,
+                domain: RecognitionDomain.equation,
+                confidence: 1.0,
               ),
             ],
+            selectedDomains: const [RecognitionDomain.equation],
+            threshold: 0.5,
+            unresolved: false,
           ),
-          RecognizeResponse(
-            action: RoutingAction.autoDispatch,
-            routerOutput: RouterOutput(
-              strategy: RouterStrategy.manualOverride,
-              candidates: [
-                RouterCandidate(
-                  domain: RecognitionDomain.equation,
-                  confidence: 1.0,
-                ),
-              ],
-              selectedDomains: const [RecognitionDomain.equation],
-              threshold: 0.5,
-              unresolved: false,
-            ),
-            results: {
-              'equation': UnifiedResult(
-                domain: RecognitionDomain.equation,
-                confidence: 0.9,
-                dataSource: SourceAttribution(
-                  sourceName: 'SymPy',
-                  sourceType: 'solver',
-                ),
+          results: {
+            'equation': UnifiedResult(
+              domain: RecognitionDomain.equation,
+              confidence: 0.9,
+              dataSource: SourceAttribution(
+                sourceName: 'SymPy',
+                sourceType: 'solver',
               ),
-            },
-          ),
-        ],
-      );
-      final container = ProviderContainer(
-        overrides: [
-          recognitionApiClientProvider.overrideWithValue(mockClient),
-          recognitionBarcodeDecoderProvider.overrideWithValue(
-            _FakeBarcodeDecoder(const []),
-          ),
-          recognitionOcrServiceProvider.overrideWithValue(
-            _FakeOcrService(OCRResult(text: 'x + 1 = 2', blocks: ['x + 1 = 2'])),
-          ),
-        ],
-      );
+            ),
+          },
+        ),
+      ],
+    );
+    final container = ProviderContainer(
+      overrides: [
+        recognitionApiClientProvider.overrideWithValue(mockClient),
+        recognitionBarcodeDecoderProvider.overrideWithValue(
+          _FakeBarcodeDecoder(const []),
+        ),
+        recognitionOcrServiceProvider.overrideWithValue(
+          _FakeOcrService(OCRResult(text: 'x + 1 = 2', blocks: ['x + 1 = 2'])),
+        ),
+      ],
+    );
 
-      try {
-        final notifier = container.read(recognitionProvider.notifier);
-        await notifier.recognizeImage(imageFile.path);
-        var state = container.read(recognitionProvider);
-        expect(state.detectedTextPreview, 'x + 1 = 2');
-        expect(state.routingLogs, hasLength(1));
-        expect(state.lastRoutingLog?.action, RoutingAction.askUser);
-        expect(state.lastRoutingLog?.overridden, isFalse);
+    try {
+      final notifier = container.read(recognitionProvider.notifier);
+      await notifier.recognizeImage(imageFile.path);
+      var state = container.read(recognitionProvider);
+      expect(state.detectedTextPreview, 'x + 1 = 2');
+      expect(state.routingLogs, hasLength(1));
+      expect(state.lastRoutingLog?.action, RoutingAction.askUser);
+      expect(state.lastRoutingLog?.overridden, isFalse);
 
-        await notifier.recognizeImage(
-          imageFile.path,
-          overrideDomain: RecognitionDomain.equation,
-        );
-        state = container.read(recognitionProvider);
-        expect(state.routingLogs, hasLength(2));
-        expect(state.lastRoutingLog?.action, RoutingAction.autoDispatch);
-        expect(state.lastRoutingLog?.overridden, isTrue);
-        expect(state.lastRoutingLog?.selectedDomains, [
-          RecognitionDomain.equation,
-        ]);
-      } finally {
-        container.dispose();
-        await tempDir.delete(recursive: true);
-      }
-    },
-  );
+      await notifier.recognizeImage(
+        imageFile.path,
+        overrideDomain: RecognitionDomain.equation,
+      );
+      state = container.read(recognitionProvider);
+      expect(state.routingLogs, hasLength(2));
+      expect(state.lastRoutingLog?.action, RoutingAction.autoDispatch);
+      expect(state.lastRoutingLog?.overridden, isTrue);
+      expect(state.lastRoutingLog?.selectedDomains, [
+        RecognitionDomain.equation,
+      ]);
+    } finally {
+      container.dispose();
+      await tempDir.delete(recursive: true);
+    }
+  });
 }
 
 class _MockRecognitionApiClient extends RecognitionApiClient {
