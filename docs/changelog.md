@@ -3,6 +3,18 @@
 App releases are tagged `v<sprint>` at sprint end [Sprint Plan §1]; release notes per release are
 also delivered with the APK [SRS §2.6 Release notes].
 
+## [Unreleased] — SP02 (T035)
+
+### Added
+- Added `RoutingDecisionLogs` table (`app/lib/data/local/tables.dart`) and bumped `AppDatabase` (`app/lib/data/local/app_database.dart`) to `schemaVersion` 2 with migration, user-scoped history join queries (`getHistoryForUser`), and transactional cascade deletion (`deleteCaptureAndRelated`).
+- Added shared `appDatabaseProvider` (`app/lib/data/local/database_provider.dart`).
+- Added `HistoryItem`, `HistoryRepository` (`resolveLocalUserId` with JWT `sub` extraction + email/local fallback), and `HistoryNotifier` (`app/lib/features/history/`).
+- Added responsive `HistoryScreen` and `HistoryItemCard` (`app/lib/features/history/presentation/`), wired to `/history` in `app/lib/main.dart` and `AppNavigation` tab index `1` in `app/lib/features/capture/presentation/capture_screen.dart`.
+- Added unit and widget tests in `app/test/data/local/app_database_test.dart`, `app/test/features/history/history_repository_test.dart`, and `app/test/features/history/history_screen_test.dart`, plus `docs/learning/T035_Study_Note.md`.
+
+### Changed
+- Updated `RecognitionNotifier` (`app/lib/features/recognition/providers/recognition_provider.dart`) to persist resolved `Capture` + `RecognitionResult` records and `RoutingDecisionLog` entries to `AppDatabase`, and updated `recognitionLookupPipelineProvider` to reuse `appDatabaseProvider`.
+
 ## [Unreleased] — SP02 (T034, #47)
 
 ### Added
