@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_breakpoints.dart';
 import '../../../core/theme/app_spacing.dart';
+import '../../history/presentation/history_screen.dart';
 import '../../recognition/domain/recognition_state.dart';
 import '../../recognition/presentation/widgets/general_fallback_sheet.dart';
 import '../../recognition/presentation/widgets/uncertainty_dialog.dart';
@@ -248,7 +249,10 @@ class _PortraitLayout extends StatelessWidget {
             ),
           ),
         ),
-        CaptureBottomNav(selectedIndex: 0, onTabSelected: (_) {}),
+        CaptureBottomNav(
+          selectedIndex: 0,
+          onTabSelected: (index) => _onNavTabSelected(context, index),
+        ),
       ],
     );
   }
@@ -282,7 +286,7 @@ class _LandscapeLayout extends StatelessWidget {
       children: [
         AppNavigation.rail(
           selectedIndex: 0,
-          onTabSelected: (_) {},
+          onTabSelected: (index) => _onNavTabSelected(context, index),
           compact: true,
           railMinWidth: sidePanelWidth,
         ),
@@ -500,5 +504,14 @@ Future<void> _capturePhoto(
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(error.message)));
     }
+  }
+}
+
+void _onNavTabSelected(BuildContext context, int index) {
+  if (index == 1) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const HistoryScreen()),
+    );
   }
 }
