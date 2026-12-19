@@ -2838,6 +2838,723 @@ class ConsentRecordsCompanion extends UpdateCompanion<ConsentRecord> {
   }
 }
 
+class $RoutingDecisionLogsTable extends RoutingDecisionLogs
+    with TableInfo<$RoutingDecisionLogsTable, RoutingDecisionLog> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $RoutingDecisionLogsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _captureIdMeta = const VerificationMeta(
+    'captureId',
+  );
+  @override
+  late final GeneratedColumn<int> captureId = GeneratedColumn<int>(
+    'capture_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES captures (id)',
+    ),
+  );
+  static const VerificationMeta _userIdMeta = const VerificationMeta('userId');
+  @override
+  late final GeneratedColumn<String> userId = GeneratedColumn<String>(
+    'user_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _strategyMeta = const VerificationMeta(
+    'strategy',
+  );
+  @override
+  late final GeneratedColumn<String> strategy = GeneratedColumn<String>(
+    'strategy',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _topConfidenceMeta = const VerificationMeta(
+    'topConfidence',
+  );
+  @override
+  late final GeneratedColumn<double> topConfidence = GeneratedColumn<double>(
+    'top_confidence',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _thresholdMeta = const VerificationMeta(
+    'threshold',
+  );
+  @override
+  late final GeneratedColumn<double> threshold = GeneratedColumn<double>(
+    'threshold',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _actionMeta = const VerificationMeta('action');
+  @override
+  late final GeneratedColumn<String> action = GeneratedColumn<String>(
+    'action',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _selectedDomainsJsonMeta =
+      const VerificationMeta('selectedDomainsJson');
+  @override
+  late final GeneratedColumn<String> selectedDomainsJson =
+      GeneratedColumn<String>(
+        'selected_domains_json',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      );
+  static const VerificationMeta _overriddenMeta = const VerificationMeta(
+    'overridden',
+  );
+  @override
+  late final GeneratedColumn<bool> overridden = GeneratedColumn<bool>(
+    'overridden',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("overridden" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _latencyMsMeta = const VerificationMeta(
+    'latencyMs',
+  );
+  @override
+  late final GeneratedColumn<double> latencyMs = GeneratedColumn<double>(
+    'latency_ms',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _costUsdMeta = const VerificationMeta(
+    'costUsd',
+  );
+  @override
+  late final GeneratedColumn<double> costUsd = GeneratedColumn<double>(
+    'cost_usd',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    captureId,
+    userId,
+    strategy,
+    topConfidence,
+    threshold,
+    action,
+    selectedDomainsJson,
+    overridden,
+    latencyMs,
+    costUsd,
+    createdAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'routing_decision_logs';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<RoutingDecisionLog> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('capture_id')) {
+      context.handle(
+        _captureIdMeta,
+        captureId.isAcceptableOrUnknown(data['capture_id']!, _captureIdMeta),
+      );
+    }
+    if (data.containsKey('user_id')) {
+      context.handle(
+        _userIdMeta,
+        userId.isAcceptableOrUnknown(data['user_id']!, _userIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_userIdMeta);
+    }
+    if (data.containsKey('strategy')) {
+      context.handle(
+        _strategyMeta,
+        strategy.isAcceptableOrUnknown(data['strategy']!, _strategyMeta),
+      );
+    }
+    if (data.containsKey('top_confidence')) {
+      context.handle(
+        _topConfidenceMeta,
+        topConfidence.isAcceptableOrUnknown(
+          data['top_confidence']!,
+          _topConfidenceMeta,
+        ),
+      );
+    }
+    if (data.containsKey('threshold')) {
+      context.handle(
+        _thresholdMeta,
+        threshold.isAcceptableOrUnknown(data['threshold']!, _thresholdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_thresholdMeta);
+    }
+    if (data.containsKey('action')) {
+      context.handle(
+        _actionMeta,
+        action.isAcceptableOrUnknown(data['action']!, _actionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_actionMeta);
+    }
+    if (data.containsKey('selected_domains_json')) {
+      context.handle(
+        _selectedDomainsJsonMeta,
+        selectedDomainsJson.isAcceptableOrUnknown(
+          data['selected_domains_json']!,
+          _selectedDomainsJsonMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_selectedDomainsJsonMeta);
+    }
+    if (data.containsKey('overridden')) {
+      context.handle(
+        _overriddenMeta,
+        overridden.isAcceptableOrUnknown(data['overridden']!, _overriddenMeta),
+      );
+    }
+    if (data.containsKey('latency_ms')) {
+      context.handle(
+        _latencyMsMeta,
+        latencyMs.isAcceptableOrUnknown(data['latency_ms']!, _latencyMsMeta),
+      );
+    }
+    if (data.containsKey('cost_usd')) {
+      context.handle(
+        _costUsdMeta,
+        costUsd.isAcceptableOrUnknown(data['cost_usd']!, _costUsdMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  RoutingDecisionLog map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return RoutingDecisionLog(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      captureId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}capture_id'],
+      ),
+      userId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}user_id'],
+      )!,
+      strategy: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}strategy'],
+      ),
+      topConfidence: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}top_confidence'],
+      ),
+      threshold: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}threshold'],
+      )!,
+      action: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}action'],
+      )!,
+      selectedDomainsJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}selected_domains_json'],
+      )!,
+      overridden: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}overridden'],
+      )!,
+      latencyMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}latency_ms'],
+      ),
+      costUsd: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}cost_usd'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $RoutingDecisionLogsTable createAlias(String alias) {
+    return $RoutingDecisionLogsTable(attachedDatabase, alias);
+  }
+}
+
+class RoutingDecisionLog extends DataClass
+    implements Insertable<RoutingDecisionLog> {
+  final int id;
+  final int? captureId;
+  final String userId;
+  final String? strategy;
+  final double? topConfidence;
+  final double threshold;
+  final String action;
+  final String selectedDomainsJson;
+  final bool overridden;
+  final double? latencyMs;
+  final double? costUsd;
+  final DateTime createdAt;
+  const RoutingDecisionLog({
+    required this.id,
+    this.captureId,
+    required this.userId,
+    this.strategy,
+    this.topConfidence,
+    required this.threshold,
+    required this.action,
+    required this.selectedDomainsJson,
+    required this.overridden,
+    this.latencyMs,
+    this.costUsd,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    if (!nullToAbsent || captureId != null) {
+      map['capture_id'] = Variable<int>(captureId);
+    }
+    map['user_id'] = Variable<String>(userId);
+    if (!nullToAbsent || strategy != null) {
+      map['strategy'] = Variable<String>(strategy);
+    }
+    if (!nullToAbsent || topConfidence != null) {
+      map['top_confidence'] = Variable<double>(topConfidence);
+    }
+    map['threshold'] = Variable<double>(threshold);
+    map['action'] = Variable<String>(action);
+    map['selected_domains_json'] = Variable<String>(selectedDomainsJson);
+    map['overridden'] = Variable<bool>(overridden);
+    if (!nullToAbsent || latencyMs != null) {
+      map['latency_ms'] = Variable<double>(latencyMs);
+    }
+    if (!nullToAbsent || costUsd != null) {
+      map['cost_usd'] = Variable<double>(costUsd);
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    return map;
+  }
+
+  RoutingDecisionLogsCompanion toCompanion(bool nullToAbsent) {
+    return RoutingDecisionLogsCompanion(
+      id: Value(id),
+      captureId: captureId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(captureId),
+      userId: Value(userId),
+      strategy: strategy == null && nullToAbsent
+          ? const Value.absent()
+          : Value(strategy),
+      topConfidence: topConfidence == null && nullToAbsent
+          ? const Value.absent()
+          : Value(topConfidence),
+      threshold: Value(threshold),
+      action: Value(action),
+      selectedDomainsJson: Value(selectedDomainsJson),
+      overridden: Value(overridden),
+      latencyMs: latencyMs == null && nullToAbsent
+          ? const Value.absent()
+          : Value(latencyMs),
+      costUsd: costUsd == null && nullToAbsent
+          ? const Value.absent()
+          : Value(costUsd),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory RoutingDecisionLog.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return RoutingDecisionLog(
+      id: serializer.fromJson<int>(json['id']),
+      captureId: serializer.fromJson<int?>(json['captureId']),
+      userId: serializer.fromJson<String>(json['userId']),
+      strategy: serializer.fromJson<String?>(json['strategy']),
+      topConfidence: serializer.fromJson<double?>(json['topConfidence']),
+      threshold: serializer.fromJson<double>(json['threshold']),
+      action: serializer.fromJson<String>(json['action']),
+      selectedDomainsJson: serializer.fromJson<String>(
+        json['selectedDomainsJson'],
+      ),
+      overridden: serializer.fromJson<bool>(json['overridden']),
+      latencyMs: serializer.fromJson<double?>(json['latencyMs']),
+      costUsd: serializer.fromJson<double?>(json['costUsd']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'captureId': serializer.toJson<int?>(captureId),
+      'userId': serializer.toJson<String>(userId),
+      'strategy': serializer.toJson<String?>(strategy),
+      'topConfidence': serializer.toJson<double?>(topConfidence),
+      'threshold': serializer.toJson<double>(threshold),
+      'action': serializer.toJson<String>(action),
+      'selectedDomainsJson': serializer.toJson<String>(selectedDomainsJson),
+      'overridden': serializer.toJson<bool>(overridden),
+      'latencyMs': serializer.toJson<double?>(latencyMs),
+      'costUsd': serializer.toJson<double?>(costUsd),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  RoutingDecisionLog copyWith({
+    int? id,
+    Value<int?> captureId = const Value.absent(),
+    String? userId,
+    Value<String?> strategy = const Value.absent(),
+    Value<double?> topConfidence = const Value.absent(),
+    double? threshold,
+    String? action,
+    String? selectedDomainsJson,
+    bool? overridden,
+    Value<double?> latencyMs = const Value.absent(),
+    Value<double?> costUsd = const Value.absent(),
+    DateTime? createdAt,
+  }) => RoutingDecisionLog(
+    id: id ?? this.id,
+    captureId: captureId.present ? captureId.value : this.captureId,
+    userId: userId ?? this.userId,
+    strategy: strategy.present ? strategy.value : this.strategy,
+    topConfidence: topConfidence.present
+        ? topConfidence.value
+        : this.topConfidence,
+    threshold: threshold ?? this.threshold,
+    action: action ?? this.action,
+    selectedDomainsJson: selectedDomainsJson ?? this.selectedDomainsJson,
+    overridden: overridden ?? this.overridden,
+    latencyMs: latencyMs.present ? latencyMs.value : this.latencyMs,
+    costUsd: costUsd.present ? costUsd.value : this.costUsd,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  RoutingDecisionLog copyWithCompanion(RoutingDecisionLogsCompanion data) {
+    return RoutingDecisionLog(
+      id: data.id.present ? data.id.value : this.id,
+      captureId: data.captureId.present ? data.captureId.value : this.captureId,
+      userId: data.userId.present ? data.userId.value : this.userId,
+      strategy: data.strategy.present ? data.strategy.value : this.strategy,
+      topConfidence: data.topConfidence.present
+          ? data.topConfidence.value
+          : this.topConfidence,
+      threshold: data.threshold.present ? data.threshold.value : this.threshold,
+      action: data.action.present ? data.action.value : this.action,
+      selectedDomainsJson: data.selectedDomainsJson.present
+          ? data.selectedDomainsJson.value
+          : this.selectedDomainsJson,
+      overridden: data.overridden.present
+          ? data.overridden.value
+          : this.overridden,
+      latencyMs: data.latencyMs.present ? data.latencyMs.value : this.latencyMs,
+      costUsd: data.costUsd.present ? data.costUsd.value : this.costUsd,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('RoutingDecisionLog(')
+          ..write('id: $id, ')
+          ..write('captureId: $captureId, ')
+          ..write('userId: $userId, ')
+          ..write('strategy: $strategy, ')
+          ..write('topConfidence: $topConfidence, ')
+          ..write('threshold: $threshold, ')
+          ..write('action: $action, ')
+          ..write('selectedDomainsJson: $selectedDomainsJson, ')
+          ..write('overridden: $overridden, ')
+          ..write('latencyMs: $latencyMs, ')
+          ..write('costUsd: $costUsd, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    captureId,
+    userId,
+    strategy,
+    topConfidence,
+    threshold,
+    action,
+    selectedDomainsJson,
+    overridden,
+    latencyMs,
+    costUsd,
+    createdAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is RoutingDecisionLog &&
+          other.id == this.id &&
+          other.captureId == this.captureId &&
+          other.userId == this.userId &&
+          other.strategy == this.strategy &&
+          other.topConfidence == this.topConfidence &&
+          other.threshold == this.threshold &&
+          other.action == this.action &&
+          other.selectedDomainsJson == this.selectedDomainsJson &&
+          other.overridden == this.overridden &&
+          other.latencyMs == this.latencyMs &&
+          other.costUsd == this.costUsd &&
+          other.createdAt == this.createdAt);
+}
+
+class RoutingDecisionLogsCompanion extends UpdateCompanion<RoutingDecisionLog> {
+  final Value<int> id;
+  final Value<int?> captureId;
+  final Value<String> userId;
+  final Value<String?> strategy;
+  final Value<double?> topConfidence;
+  final Value<double> threshold;
+  final Value<String> action;
+  final Value<String> selectedDomainsJson;
+  final Value<bool> overridden;
+  final Value<double?> latencyMs;
+  final Value<double?> costUsd;
+  final Value<DateTime> createdAt;
+  const RoutingDecisionLogsCompanion({
+    this.id = const Value.absent(),
+    this.captureId = const Value.absent(),
+    this.userId = const Value.absent(),
+    this.strategy = const Value.absent(),
+    this.topConfidence = const Value.absent(),
+    this.threshold = const Value.absent(),
+    this.action = const Value.absent(),
+    this.selectedDomainsJson = const Value.absent(),
+    this.overridden = const Value.absent(),
+    this.latencyMs = const Value.absent(),
+    this.costUsd = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  });
+  RoutingDecisionLogsCompanion.insert({
+    this.id = const Value.absent(),
+    this.captureId = const Value.absent(),
+    required String userId,
+    this.strategy = const Value.absent(),
+    this.topConfidence = const Value.absent(),
+    required double threshold,
+    required String action,
+    required String selectedDomainsJson,
+    this.overridden = const Value.absent(),
+    this.latencyMs = const Value.absent(),
+    this.costUsd = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  }) : userId = Value(userId),
+       threshold = Value(threshold),
+       action = Value(action),
+       selectedDomainsJson = Value(selectedDomainsJson);
+  static Insertable<RoutingDecisionLog> custom({
+    Expression<int>? id,
+    Expression<int>? captureId,
+    Expression<String>? userId,
+    Expression<String>? strategy,
+    Expression<double>? topConfidence,
+    Expression<double>? threshold,
+    Expression<String>? action,
+    Expression<String>? selectedDomainsJson,
+    Expression<bool>? overridden,
+    Expression<double>? latencyMs,
+    Expression<double>? costUsd,
+    Expression<DateTime>? createdAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (captureId != null) 'capture_id': captureId,
+      if (userId != null) 'user_id': userId,
+      if (strategy != null) 'strategy': strategy,
+      if (topConfidence != null) 'top_confidence': topConfidence,
+      if (threshold != null) 'threshold': threshold,
+      if (action != null) 'action': action,
+      if (selectedDomainsJson != null)
+        'selected_domains_json': selectedDomainsJson,
+      if (overridden != null) 'overridden': overridden,
+      if (latencyMs != null) 'latency_ms': latencyMs,
+      if (costUsd != null) 'cost_usd': costUsd,
+      if (createdAt != null) 'created_at': createdAt,
+    });
+  }
+
+  RoutingDecisionLogsCompanion copyWith({
+    Value<int>? id,
+    Value<int?>? captureId,
+    Value<String>? userId,
+    Value<String?>? strategy,
+    Value<double?>? topConfidence,
+    Value<double>? threshold,
+    Value<String>? action,
+    Value<String>? selectedDomainsJson,
+    Value<bool>? overridden,
+    Value<double?>? latencyMs,
+    Value<double?>? costUsd,
+    Value<DateTime>? createdAt,
+  }) {
+    return RoutingDecisionLogsCompanion(
+      id: id ?? this.id,
+      captureId: captureId ?? this.captureId,
+      userId: userId ?? this.userId,
+      strategy: strategy ?? this.strategy,
+      topConfidence: topConfidence ?? this.topConfidence,
+      threshold: threshold ?? this.threshold,
+      action: action ?? this.action,
+      selectedDomainsJson: selectedDomainsJson ?? this.selectedDomainsJson,
+      overridden: overridden ?? this.overridden,
+      latencyMs: latencyMs ?? this.latencyMs,
+      costUsd: costUsd ?? this.costUsd,
+      createdAt: createdAt ?? this.createdAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (captureId.present) {
+      map['capture_id'] = Variable<int>(captureId.value);
+    }
+    if (userId.present) {
+      map['user_id'] = Variable<String>(userId.value);
+    }
+    if (strategy.present) {
+      map['strategy'] = Variable<String>(strategy.value);
+    }
+    if (topConfidence.present) {
+      map['top_confidence'] = Variable<double>(topConfidence.value);
+    }
+    if (threshold.present) {
+      map['threshold'] = Variable<double>(threshold.value);
+    }
+    if (action.present) {
+      map['action'] = Variable<String>(action.value);
+    }
+    if (selectedDomainsJson.present) {
+      map['selected_domains_json'] = Variable<String>(
+        selectedDomainsJson.value,
+      );
+    }
+    if (overridden.present) {
+      map['overridden'] = Variable<bool>(overridden.value);
+    }
+    if (latencyMs.present) {
+      map['latency_ms'] = Variable<double>(latencyMs.value);
+    }
+    if (costUsd.present) {
+      map['cost_usd'] = Variable<double>(costUsd.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('RoutingDecisionLogsCompanion(')
+          ..write('id: $id, ')
+          ..write('captureId: $captureId, ')
+          ..write('userId: $userId, ')
+          ..write('strategy: $strategy, ')
+          ..write('topConfidence: $topConfidence, ')
+          ..write('threshold: $threshold, ')
+          ..write('action: $action, ')
+          ..write('selectedDomainsJson: $selectedDomainsJson, ')
+          ..write('overridden: $overridden, ')
+          ..write('latencyMs: $latencyMs, ')
+          ..write('costUsd: $costUsd, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -2850,6 +3567,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $ApiCachesTable apiCaches = $ApiCachesTable(this);
   late final $CostLogsTable costLogs = $CostLogsTable(this);
   late final $ConsentRecordsTable consentRecords = $ConsentRecordsTable(this);
+  late final $RoutingDecisionLogsTable routingDecisionLogs =
+      $RoutingDecisionLogsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -2862,6 +3581,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     apiCaches,
     costLogs,
     consentRecords,
+    routingDecisionLogs,
   ];
 }
 
@@ -3125,6 +3845,30 @@ final class $$CapturesTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<
+    $RoutingDecisionLogsTable,
+    List<RoutingDecisionLog>
+  >
+  _routingDecisionLogsRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.routingDecisionLogs,
+        aliasName: 'captures__id__routing_decision_logs__capture_id',
+      );
+
+  $$RoutingDecisionLogsTableProcessedTableManager get routingDecisionLogsRefs {
+    final manager = $$RoutingDecisionLogsTableTableManager(
+      $_db,
+      $_db.routingDecisionLogs,
+    ).filter((f) => f.captureId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _routingDecisionLogsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$CapturesTableFilterComposer
@@ -3212,6 +3956,31 @@ class $$CapturesTableFilterComposer
           }) => $$ConversationMessagesTableFilterComposer(
             $db: $db,
             $table: $db.conversationMessages,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> routingDecisionLogsRefs(
+    Expression<bool> Function($$RoutingDecisionLogsTableFilterComposer f) f,
+  ) {
+    final $$RoutingDecisionLogsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.routingDecisionLogs,
+      getReferencedColumn: (t) => t.captureId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RoutingDecisionLogsTableFilterComposer(
+            $db: $db,
+            $table: $db.routingDecisionLogs,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -3350,6 +4119,32 @@ class $$CapturesTableAnnotationComposer
         );
     return f(composer);
   }
+
+  Expression<T> routingDecisionLogsRefs<T extends Object>(
+    Expression<T> Function($$RoutingDecisionLogsTableAnnotationComposer a) f,
+  ) {
+    final $$RoutingDecisionLogsTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.routingDecisionLogs,
+          getReferencedColumn: (t) => t.captureId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$RoutingDecisionLogsTableAnnotationComposer(
+                $db: $db,
+                $table: $db.routingDecisionLogs,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
 }
 
 class $$CapturesTableTableManager
@@ -3368,6 +4163,7 @@ class $$CapturesTableTableManager
           PrefetchHooks Function({
             bool recognitionResultsRefs,
             bool conversationMessagesRefs,
+            bool routingDecisionLogsRefs,
           })
         > {
   $$CapturesTableTableManager(_$AppDatabase db, $CapturesTable table)
@@ -3429,12 +4225,14 @@ class $$CapturesTableTableManager
               ({
                 recognitionResultsRefs = false,
                 conversationMessagesRefs = false,
+                routingDecisionLogsRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
                   explicitlyWatchedTables: [
                     if (recognitionResultsRefs) db.recognitionResults,
                     if (conversationMessagesRefs) db.conversationMessages,
+                    if (routingDecisionLogsRefs) db.routingDecisionLogs,
                   ],
                   addJoins: null,
                   getPrefetchedDataCallback: (items) async {
@@ -3479,6 +4277,26 @@ class $$CapturesTableTableManager
                           referencedColumn: 'capture_id',
                           typedResults: items,
                         ),
+                      if (routingDecisionLogsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          Capture,
+                          $CapturesTable,
+                          RoutingDecisionLog,
+                          $RoutingDecisionLogsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$CapturesTableReferences
+                              ._routingDecisionLogsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$CapturesTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).routingDecisionLogsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'capture_id',
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -3502,6 +4320,7 @@ typedef $$CapturesTableProcessedTableManager =
       PrefetchHooks Function({
         bool recognitionResultsRefs,
         bool conversationMessagesRefs,
+        bool routingDecisionLogsRefs,
       })
     >;
 typedef $$RecognitionResultsTableCreateCompanionBuilder =
@@ -4884,6 +5703,473 @@ typedef $$ConsentRecordsTableProcessedTableManager =
       ConsentRecord,
       PrefetchHooks Function()
     >;
+typedef $$RoutingDecisionLogsTableCreateCompanionBuilder =
+    RoutingDecisionLogsCompanion Function({
+      Value<int> id,
+      Value<int?> captureId,
+      required String userId,
+      Value<String?> strategy,
+      Value<double?> topConfidence,
+      required double threshold,
+      required String action,
+      required String selectedDomainsJson,
+      Value<bool> overridden,
+      Value<double?> latencyMs,
+      Value<double?> costUsd,
+      Value<DateTime> createdAt,
+    });
+typedef $$RoutingDecisionLogsTableUpdateCompanionBuilder =
+    RoutingDecisionLogsCompanion Function({
+      Value<int> id,
+      Value<int?> captureId,
+      Value<String> userId,
+      Value<String?> strategy,
+      Value<double?> topConfidence,
+      Value<double> threshold,
+      Value<String> action,
+      Value<String> selectedDomainsJson,
+      Value<bool> overridden,
+      Value<double?> latencyMs,
+      Value<double?> costUsd,
+      Value<DateTime> createdAt,
+    });
+
+final class $$RoutingDecisionLogsTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $RoutingDecisionLogsTable,
+          RoutingDecisionLog
+        > {
+  $$RoutingDecisionLogsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $CapturesTable _captureIdTable(_$AppDatabase db) => db.captures
+      .createAlias('routing_decision_logs__capture_id__captures__id');
+
+  $$CapturesTableProcessedTableManager? get captureId {
+    final $_column = $_itemColumn<int>('capture_id');
+    if ($_column == null) return null;
+    final manager = $$CapturesTableTableManager(
+      $_db,
+      $_db.captures,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_captureIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$RoutingDecisionLogsTableFilterComposer
+    extends Composer<_$AppDatabase, $RoutingDecisionLogsTable> {
+  $$RoutingDecisionLogsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get strategy => $composableBuilder(
+    column: $table.strategy,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get topConfidence => $composableBuilder(
+    column: $table.topConfidence,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get threshold => $composableBuilder(
+    column: $table.threshold,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get action => $composableBuilder(
+    column: $table.action,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get selectedDomainsJson => $composableBuilder(
+    column: $table.selectedDomainsJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get overridden => $composableBuilder(
+    column: $table.overridden,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get latencyMs => $composableBuilder(
+    column: $table.latencyMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get costUsd => $composableBuilder(
+    column: $table.costUsd,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$CapturesTableFilterComposer get captureId {
+    final $$CapturesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.captureId,
+      referencedTable: $db.captures,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CapturesTableFilterComposer(
+            $db: $db,
+            $table: $db.captures,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$RoutingDecisionLogsTableOrderingComposer
+    extends Composer<_$AppDatabase, $RoutingDecisionLogsTable> {
+  $$RoutingDecisionLogsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get strategy => $composableBuilder(
+    column: $table.strategy,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get topConfidence => $composableBuilder(
+    column: $table.topConfidence,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get threshold => $composableBuilder(
+    column: $table.threshold,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get action => $composableBuilder(
+    column: $table.action,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get selectedDomainsJson => $composableBuilder(
+    column: $table.selectedDomainsJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get overridden => $composableBuilder(
+    column: $table.overridden,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get latencyMs => $composableBuilder(
+    column: $table.latencyMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get costUsd => $composableBuilder(
+    column: $table.costUsd,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$CapturesTableOrderingComposer get captureId {
+    final $$CapturesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.captureId,
+      referencedTable: $db.captures,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CapturesTableOrderingComposer(
+            $db: $db,
+            $table: $db.captures,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$RoutingDecisionLogsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $RoutingDecisionLogsTable> {
+  $$RoutingDecisionLogsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get userId =>
+      $composableBuilder(column: $table.userId, builder: (column) => column);
+
+  GeneratedColumn<String> get strategy =>
+      $composableBuilder(column: $table.strategy, builder: (column) => column);
+
+  GeneratedColumn<double> get topConfidence => $composableBuilder(
+    column: $table.topConfidence,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get threshold =>
+      $composableBuilder(column: $table.threshold, builder: (column) => column);
+
+  GeneratedColumn<String> get action =>
+      $composableBuilder(column: $table.action, builder: (column) => column);
+
+  GeneratedColumn<String> get selectedDomainsJson => $composableBuilder(
+    column: $table.selectedDomainsJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get overridden => $composableBuilder(
+    column: $table.overridden,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get latencyMs =>
+      $composableBuilder(column: $table.latencyMs, builder: (column) => column);
+
+  GeneratedColumn<double> get costUsd =>
+      $composableBuilder(column: $table.costUsd, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  $$CapturesTableAnnotationComposer get captureId {
+    final $$CapturesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.captureId,
+      referencedTable: $db.captures,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CapturesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.captures,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$RoutingDecisionLogsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $RoutingDecisionLogsTable,
+          RoutingDecisionLog,
+          $$RoutingDecisionLogsTableFilterComposer,
+          $$RoutingDecisionLogsTableOrderingComposer,
+          $$RoutingDecisionLogsTableAnnotationComposer,
+          $$RoutingDecisionLogsTableCreateCompanionBuilder,
+          $$RoutingDecisionLogsTableUpdateCompanionBuilder,
+          (RoutingDecisionLog, $$RoutingDecisionLogsTableReferences),
+          RoutingDecisionLog,
+          PrefetchHooks Function({bool captureId})
+        > {
+  $$RoutingDecisionLogsTableTableManager(
+    _$AppDatabase db,
+    $RoutingDecisionLogsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$RoutingDecisionLogsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$RoutingDecisionLogsTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$RoutingDecisionLogsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int?> captureId = const Value.absent(),
+                Value<String> userId = const Value.absent(),
+                Value<String?> strategy = const Value.absent(),
+                Value<double?> topConfidence = const Value.absent(),
+                Value<double> threshold = const Value.absent(),
+                Value<String> action = const Value.absent(),
+                Value<String> selectedDomainsJson = const Value.absent(),
+                Value<bool> overridden = const Value.absent(),
+                Value<double?> latencyMs = const Value.absent(),
+                Value<double?> costUsd = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+              }) => RoutingDecisionLogsCompanion(
+                id: id,
+                captureId: captureId,
+                userId: userId,
+                strategy: strategy,
+                topConfidence: topConfidence,
+                threshold: threshold,
+                action: action,
+                selectedDomainsJson: selectedDomainsJson,
+                overridden: overridden,
+                latencyMs: latencyMs,
+                costUsd: costUsd,
+                createdAt: createdAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int?> captureId = const Value.absent(),
+                required String userId,
+                Value<String?> strategy = const Value.absent(),
+                Value<double?> topConfidence = const Value.absent(),
+                required double threshold,
+                required String action,
+                required String selectedDomainsJson,
+                Value<bool> overridden = const Value.absent(),
+                Value<double?> latencyMs = const Value.absent(),
+                Value<double?> costUsd = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+              }) => RoutingDecisionLogsCompanion.insert(
+                id: id,
+                captureId: captureId,
+                userId: userId,
+                strategy: strategy,
+                topConfidence: topConfidence,
+                threshold: threshold,
+                action: action,
+                selectedDomainsJson: selectedDomainsJson,
+                overridden: overridden,
+                latencyMs: latencyMs,
+                costUsd: costUsd,
+                createdAt: createdAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$RoutingDecisionLogsTable, RoutingDecisionLog>(
+                    table,
+                  ),
+                  $$RoutingDecisionLogsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({captureId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (captureId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.captureId,
+                        referencedTable: $$RoutingDecisionLogsTableReferences
+                            ._captureIdTable(db),
+                        referencedColumn: $$RoutingDecisionLogsTableReferences
+                            ._captureIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$RoutingDecisionLogsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $RoutingDecisionLogsTable,
+      RoutingDecisionLog,
+      $$RoutingDecisionLogsTableFilterComposer,
+      $$RoutingDecisionLogsTableOrderingComposer,
+      $$RoutingDecisionLogsTableAnnotationComposer,
+      $$RoutingDecisionLogsTableCreateCompanionBuilder,
+      $$RoutingDecisionLogsTableUpdateCompanionBuilder,
+      (RoutingDecisionLog, $$RoutingDecisionLogsTableReferences),
+      RoutingDecisionLog,
+      PrefetchHooks Function({bool captureId})
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -4902,4 +6188,6 @@ class $AppDatabaseManager {
       $$CostLogsTableTableManager(_db, _db.costLogs);
   $$ConsentRecordsTableTableManager get consentRecords =>
       $$ConsentRecordsTableTableManager(_db, _db.consentRecords);
+  $$RoutingDecisionLogsTableTableManager get routingDecisionLogs =>
+      $$RoutingDecisionLogsTableTableManager(_db, _db.routingDecisionLogs);
 }
