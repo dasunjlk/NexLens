@@ -3,7 +3,7 @@
 App releases are tagged `v<sprint>` at sprint end [Sprint Plan §1]; release notes per release are
 also delivered with the APK [SRS §2.6 Release notes].
 
-## [Unreleased] — SP02 (T035)
+## [Unreleased] — SP02 (T035, #48)
 
 ### Added
 - Added `RoutingDecisionLogs` table (`app/lib/data/local/tables.dart`) and bumped `AppDatabase` (`app/lib/data/local/app_database.dart`) to `schemaVersion` 2 with migration, user-scoped history join queries (`getHistoryForUser`), and transactional cascade deletion (`deleteCaptureAndRelated`).
@@ -35,7 +35,7 @@ also delivered with the APK [SRS §2.6 Release notes].
 - Added widget tests for live `text`, `equation`, `product`, and `publication` result rendering in `app/test/features/result/result_screen_test.dart`.
 - Wired local `TextPipeline` and `LookupPipeline` execution into `RecognitionNotifier` (`app/lib/features/recognition/providers/recognition_provider.dart`) when `/v1/recognize` routes to `text` or `packaged_product`, with unit tests in `app/test/features/recognition/recognition_provider_test.dart`.
 
-## [Unreleased] — SP02 (T028)
+## [Unreleased] — SP02 (T028, #41)
 
 ### Added
 - Added the replaceable offer model, result, provider contract, and dependency-injected enrichment service.
@@ -44,6 +44,11 @@ also delivered with the APK [SRS §2.6 Release notes].
 
 ### Changed
 - Registered the offer fixture as a Flutter asset; product lookup and T027 cache behavior remain unchanged.
+
+## [Unreleased] — SP02 (T032, #45)
+
+### Added
+- Wired camera capture, on-device barcode/OCR perception, `/v1/recognize` routing (with `vision_classifier` fallback), `UncertaintyDialog` disambiguation, and `ResultScreen` navigation in the Flutter app (`app/lib/features/recognition/`, `app/lib/features/capture/presentation/capture_screen.dart`, `app/lib/features/result/presentation/result_screen.dart`), with unit/widget tests in `app/test/features/recognition/` and `docs/learning/T032_Study_Note.md`.
 
 ## [Unreleased] — SP02 (T031, #44)
 
@@ -76,7 +81,7 @@ also delivered with the APK [SRS §2.6 Release notes].
 ### Added
 - Product and publication pipeline (T026): implemented `LookupPipeline` (`CommonPipeline` for `RecognitionDomain.packagedProduct` with `PipelineRegistry` support, `UnifiedResult`, `SourceAttribution`, and `BarcodeDecoderService` fallback), `ProductLookupProvider`, `PublicationLookupProvider`, `LookupResult`, `LookupType`, optional `FoodProduct.nutrition`, and unit tests in `app/test/features/lookup/lookup_pipeline_test.dart`.
 
-## [Unreleased] — SP02 (T027)
+## [Unreleased] — SP02 (T027, #40)
 
 ### Added
 - Added cache-first product and publication lookup coordination using the existing Drift `ApiCaches` table, with 7-day product and 30-day publication expiry policies.
