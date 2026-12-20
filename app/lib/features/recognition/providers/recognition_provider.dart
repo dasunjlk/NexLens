@@ -5,9 +5,10 @@ import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_mlkit_barcode_scanning/google_mlkit_barcode_scanning.dart';
 
-import '../../../data/local/app_database.dart';
+import '../../../data/local/database_provider.dart';
 import '../../../domain/pipeline/contracts.dart';
 import '../../auth/providers/auth_provider.dart';
+import '../../history/providers/history_provider.dart';
 import '../../product/barcode/services/barcode_decoder_service.dart';
 import '../../product/lookup/repositories/cached_lookup_repository.dart';
 import '../../product/lookup/services/lookup_pipeline.dart';
@@ -56,8 +57,7 @@ final recognitionTextPipelineProvider = Provider<TextPipeline>(
 final recognitionLookupPipelineProvider = FutureProvider<LookupPipeline>((
   ref,
 ) async {
-  final database = await AppDatabase.create();
-  ref.onDispose(() => unawaited(database.close()));
+  final database = await ref.watch(appDatabaseProvider.future);
   final repository = CachedLookupRepository(database: database);
   return LookupPipeline(
     cachedLookupRepository: repository,
@@ -180,6 +180,12 @@ class RecognitionNotifier extends Notifier<RecognitionState> {
         latencyMs: response.routerOutput.latencyMs,
       );
 
+      await _persistRecognition(
+        imagePath: imagePath,
+        activeResult: activeResult,
+        decisionLog: decisionLog,
+      );
+
       state = state.copyWith(
         isRecognizing: false,
         detectedTextPreview: ocrResult.text,
@@ -192,6 +198,34 @@ class RecognitionNotifier extends Notifier<RecognitionState> {
       );
     } catch (e) {
       state = state.copyWith(isRecognizing: false, errorMessage: e.toString());
+    }
+  }
+
+  Future<void> _persistRecognition({
+    required String imagePath,
+    required UnifiedResult? activeResult,
+    required RoutingDecisionLog decisionLog,
+  }) async {
+    try {
+      final repository = await ref.read(historyRepositoryProvider.future);
+      final userId = ref.read(historyUserIdProvider);
+      int? captureId;
+      if (activeResult != null) {
+        captureId = await repository.saveRecognition(
+          userId: userId,
+          imagePath: imagePath,
+          result: activeResult,
+        );
+        ref.invalidate(historyProvider);
+      }
+      await repository.saveRoutingDecisionLog(
+        userId: userId,
+        log: decisionLog,
+        captureId: captureId,
+      );
+    } catch (_) {
+      // Local persistence is best-effort so transient storage errors never
+      // discard a live recognition result.
     }
   }
 

@@ -28,13 +28,23 @@ String _generateSecure256BitKey() {
     ApiCaches,
     CostLogs,
     ConsentRecords,
+    RoutingDecisionLogs,
   ],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.e);
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+    onUpgrade: (m, from, to) async {
+      if (from < 2) {
+        await m.createTable(routingDecisionLogs);
+      }
+    },
+  );
 
   static Future<AppDatabase> create({
     FlutterSecureStorage storage = const FlutterSecureStorage(),
@@ -90,4 +100,69 @@ class AppDatabase extends _$AppDatabase {
             (cache) => cache.expiresAt.isSmallerOrEqualValue(DateTime.now()),
           ))
           .go();
+
+  Future<int> insertRoutingDecisionLog(RoutingDecisionLogsCompanion entry) =>
+      into(routingDecisionLogs).insert(entry);
+
+  Future<List<RoutingDecisionLog>> getRoutingDecisionLogsForUser(
+    String userId,
+  ) =>
+      (select(routingDecisionLogs)
+            ..where((log) => log.userId.equals(userId))
+            ..orderBy([
+              (log) => OrderingTerm.desc(log.createdAt),
+              (log) => OrderingTerm.desc(log.id),
+            ]))
+          .get();
+
+  Future<List<({Capture capture, RecognitionResult result})>> getHistoryForUser(
+    String userId,
+  ) async {
+    final query =
+        select(captures).join([
+            innerJoin(
+              recognitionResults,
+              recognitionResults.captureId.equalsExp(captures.id),
+            ),
+          ])
+          ..where(captures.userId.equals(userId))
+          ..orderBy([
+            OrderingTerm.desc(captures.createdAt),
+            OrderingTerm.desc(captures.id),
+          ]);
+
+    final rows = await query.get();
+    return rows
+        .map(
+          (row) => (
+            capture: row.readTable(captures),
+            result: row.readTable(recognitionResults),
+          ),
+        )
+        .toList(growable: false);
+  }
+
+  Future<void> deleteCaptureAndRelated(int captureId, String userId) {
+    return transaction(() async {
+      final owned =
+          await (select(
+                captures,
+              )..where((c) => c.id.equals(captureId) & c.userId.equals(userId)))
+              .getSingleOrNull();
+      if (owned == null) {
+        return;
+      }
+
+      await (delete(
+        conversationMessages,
+      )..where((m) => m.captureId.equals(captureId))).go();
+      await (delete(
+        recognitionResults,
+      )..where((r) => r.captureId.equals(captureId))).go();
+      await (delete(
+        routingDecisionLogs,
+      )..where((l) => l.captureId.equals(captureId))).go();
+      await (delete(captures)..where((c) => c.id.equals(captureId))).go();
+    });
+  }
 }

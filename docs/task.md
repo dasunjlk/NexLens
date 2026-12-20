@@ -75,7 +75,7 @@ it shows its embedded snapshot).
 | T032 | SP02 | Recognition flow in the app | Review | Isira | 2 | T031, T019 | `Task/T032-recognition-flow` | Mobile app flow |
 | T033 | SP02 | Live text, equation and product result screens | Review | Isira | 3 | T032, T026, T029, T030, T020 | `Task/T033-live-result-ui` | Mobile UI |
 | T034 | SP02 | Uncertainty UI (domain chooser) | Review | Isira | 2 | T032, T024 (SS) | `Task/T034-uncertainty-ui` | Mobile UI |
-| T035 | SP02 | History screen | Blocked | Isira | 2 | T032, T013 | `Task/T035-history-screen` | Mobile local data |
+| T035 | SP02 | History screen | Review | Isira | 2 | T032, T013 | `Task/T035-history-screen` | Mobile local data |
 | T036 | SP03 | Router baseline evaluation run 1 | Blocked | Dasun | 2 | T022, T023, T024, T025, T009 | `Task/T036-router-eval-run1` | Evaluation |
 | T037 | SP03 | Training data preparation and augmentation | Blocked | Dasun | 2 | T025, T044 | `Task/T037-training-data-prep` | AI models |
 | T038 | SP03 | Domain classifier v0 | Blocked | Dasun | 3 | T025, T037 (SS) | `Task/T038-classifier-v0` | AI models |
