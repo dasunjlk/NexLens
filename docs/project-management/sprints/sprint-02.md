@@ -4,14 +4,14 @@ owner: Team Leader
 status: draft
 version: 0.1
 last_updated: 2026-11-23
-related: [../NexLens_Sprint_Plan.md, ../../diagrams/02.svg]
+related: [../NexLens_Sprint_Plan.md, ../../diagrams/sp02.svg]
 ---
 
 # Sprint SP02: Router v1 and First Lanes
 
 Extracted from the task plan of record
 ([../NexLens_Sprint_Plan.md](../NexLens_Sprint_Plan.md)); that file governs if they diverge.
-Task-dependency diagram: [../../diagrams/02.svg](../../diagrams/02.svg).
+Task-dependency diagram: [../../diagrams/sp02.svg](../../diagrams/sp02.svg).
 
 **Goal:** Router v1 with an uncertainty path; text, equation and product lanes working end to end, with the UI wired to live data.
 
@@ -34,12 +34,7 @@ Task-dependency diagram: [../../diagrams/02.svg](../../diagrams/02.svg).
 
 **Task dependencies (SP02)** — edges run from dependency → task; dashed = (SS) start-together contract; muted chips = dependency tasks from earlier sprints; `N IN` badges show fan-in.
 
-![SP02 task dependency diagram](../diagrams/sp02.svg)
-
-
-**Task dependencies (SP02)** — edges run from dependency → task; dashed = (SS) start-together contract; muted chips = dependency tasks from earlier sprints; `N IN` badges show fan-in.
-
-![SP02 task dependency diagram](../diagrams/02.svg)
+![SP02 task dependency diagram](../../diagrams/sp02.svg)
 
 ## Status
 
