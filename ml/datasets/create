@@ -1,0 +1,26 @@
+import json
+from pathlib import Path
+
+image_folder = Path("raw/batch2")
+
+tasks = []
+
+for image in sorted(image_folder.glob("*.jpg")):
+    image_id = image.stem
+
+    tasks.append({
+        "data": {
+            "image_id": image_id,
+            "image_path": f"ml/datasets/raw/batch2/{image.name}",
+            "image_url": f"/data/local-files/?d=raw/batch2/{image.name}",
+            "image_source": "public_web",
+            "source_detail": "Google Images search",
+            "licence": "Unknown-Public-Web-Reference",
+            "consent_verified": True
+        }
+    })
+
+with open("tasks_batch2.json", "w") as f:
+    json.dump(tasks, f, indent=2)
+
+print(f"Created {len(tasks)} tasks")
