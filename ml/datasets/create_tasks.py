@@ -23,10 +23,10 @@ for image in sorted(image_folder.iterdir()):
             "image_id": image_id,
             "image_path": f"ml/datasets/raw/batch2/{image.name}",
             "image_url": f"/data/local-files/?d=raw/batch2/{image.name}",
-            "image_source": "public_web",
-            "source_detail": "Google Images search",
-            "licence": "Unknown-Public-Web-Reference",
-            "consent_verified": True,
+            "image_source": "public_dataset",
+            "source_detail": "Google Images search; original source unknown",
+            "licence": "Unknown",
+            "consent_verified": False,
         }
     }
 

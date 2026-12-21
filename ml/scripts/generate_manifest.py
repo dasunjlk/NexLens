@@ -29,16 +29,16 @@ for image in sorted(IMAGE_DIR.iterdir()):
         [
             image.stem,  # image_id
             image.name,  # original_filename
-            "",  # source
-            "",  # capturer
-            "",  # date_taken
-            "",  # licence_consent
-            "",  # domain
+            "Google Images search; original source unknown",  # source
+            "Unknown",  # capturer
+            "Unknown",  # date_taken
+            "Unknown (licence and consent not verified)",  # licence_consent
+            "Unknown",  # domain
         ]
     )
 
 with open(MANIFEST, "w", newline="", encoding="utf-8") as f:
-    writer = csv.writer(f)
+    writer = csv.writer(f, lineterminator="\n")
     writer.writerow(HEADER)
     writer.writerows(rows)
 
