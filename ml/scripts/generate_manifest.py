@@ -25,15 +25,17 @@ for image in sorted(IMAGE_DIR.iterdir()):
     if image.suffix.lower() not in EXTENSIONS:
         continue
 
-    rows.append([
-        image.stem,          # image_id
-        image.name,          # original_filename
-        "",                  # source
-        "",                  # capturer
-        "",                  # date_taken
-        "",                  # licence_consent
-        "",                  # domain
-    ])
+    rows.append(
+        [
+            image.stem,  # image_id
+            image.name,  # original_filename
+            "",  # source
+            "",  # capturer
+            "",  # date_taken
+            "",  # licence_consent
+            "",  # domain
+        ]
+    )
 
 with open(MANIFEST, "w", newline="", encoding="utf-8") as f:
     writer = csv.writer(f)

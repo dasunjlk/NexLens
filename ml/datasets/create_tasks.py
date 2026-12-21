@@ -26,7 +26,7 @@ for image in sorted(image_folder.iterdir()):
             "image_source": "public_web",
             "source_detail": "Google Images search",
             "licence": "Unknown-Public-Web-Reference",
-            "consent_verified": True
+            "consent_verified": True,
         }
     }
 
@@ -38,4 +38,3 @@ with open("tasks_batch2.json", "w", encoding="utf-8") as f:
 
 
 print(f"Created {len(tasks)} tasks")
-           
