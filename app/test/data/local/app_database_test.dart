@@ -143,4 +143,178 @@ void main() {
       }
     },
   );
+
+  test('getHistoryForUser isolates users, orders newest first, and deletes cascade', () async {
+    final db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+
+    final c1 = await db.insertCapture(
+      CapturesCompanion.insert(
+        userId: 'user-a',
+        imagePath: '/tmp/a1.jpg',
+        createdAt: Value(DateTime.utc(2026, 12, 1, 10, 0)),
+      ),
+    );
+    await db.insertResult(
+      RecognitionResultsCompanion.insert(
+        captureId: c1,
+        domain: 'text',
+        confidence: 0.9,
+        payloadJson: '{}',
+      ),
+    );
+
+    final c2 = await db.insertCapture(
+      CapturesCompanion.insert(
+        userId: 'user-a',
+        imagePath: '/tmp/a2.jpg',
+        createdAt: Value(DateTime.utc(2026, 12, 2, 10, 0)),
+      ),
+    );
+    await db.insertResult(
+      RecognitionResultsCompanion.insert(
+        captureId: c2,
+        domain: 'equation',
+        confidence: 0.88,
+        payloadJson: '{}',
+      ),
+    );
+    await db
+        .into(db.conversationMessages)
+        .insert(
+          ConversationMessagesCompanion.insert(
+            captureId: c2,
+            role: 'user',
+            message: 'Explain step 1',
+          ),
+        );
+    await db.insertRoutingDecisionLog(
+      RoutingDecisionLogsCompanion.insert(
+        captureId: Value(c2),
+        userId: 'user-a',
+        strategy: const Value('deterministic_prefilter'),
+        topConfidence: const Value(0.88),
+        threshold: 0.5,
+        action: 'auto_dispatch',
+        selectedDomainsJson: '["equation"]',
+      ),
+    );
+
+    final otherCapture = await db.insertCapture(
+      CapturesCompanion.insert(userId: 'user-b', imagePath: '/tmp/b1.jpg'),
+    );
+    await db.insertResult(
+      RecognitionResultsCompanion.insert(
+        captureId: otherCapture,
+        domain: 'packaged_product',
+        confidence: 0.95,
+        payloadJson: '{}',
+      ),
+    );
+
+    final userAHistory = await db.getHistoryForUser('user-a');
+    expect(userAHistory.map((row) => row.capture.id), equals([c2, c1]));
+
+    final userALogs = await db.getRoutingDecisionLogsForUser('user-a');
+    expect(userALogs.length, equals(1));
+    expect(userALogs.first.captureId, equals(c2));
+
+    // Deleting as wrong user does nothing
+    await db.deleteCaptureAndRelated(c2, 'user-b');
+    expect((await db.getHistoryForUser('user-a')).length, equals(2));
+
+    // Deleting as owner removes capture, result, message, and routing log
+    await db.deleteCaptureAndRelated(c2, 'user-a');
+    final remaining = await db.getHistoryForUser('user-a');
+    expect(remaining.map((row) => row.capture.id), equals([c1]));
+    expect(await db.select(db.conversationMessages).get(), isEmpty);
+    expect(await db.getRoutingDecisionLogsForUser('user-a'), isEmpty);
+  });
+
+  test('getHistoryForUser isolates users, orders newest first, and deletes cascade', () async {
+    final db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+
+    final c1 = await db.insertCapture(
+      CapturesCompanion.insert(
+        userId: 'user-a',
+        imagePath: '/tmp/a1.jpg',
+        createdAt: Value(DateTime.utc(2026, 12, 1, 10, 0)),
+      ),
+    );
+    await db.insertResult(
+      RecognitionResultsCompanion.insert(
+        captureId: c1,
+        domain: 'text',
+        confidence: 0.9,
+        payloadJson: '{}',
+      ),
+    );
+
+    final c2 = await db.insertCapture(
+      CapturesCompanion.insert(
+        userId: 'user-a',
+        imagePath: '/tmp/a2.jpg',
+        createdAt: Value(DateTime.utc(2026, 12, 2, 10, 0)),
+      ),
+    );
+    await db.insertResult(
+      RecognitionResultsCompanion.insert(
+        captureId: c2,
+        domain: 'equation',
+        confidence: 0.88,
+        payloadJson: '{}',
+      ),
+    );
+    await db
+        .into(db.conversationMessages)
+        .insert(
+          ConversationMessagesCompanion.insert(
+            captureId: c2,
+            role: 'user',
+            message: 'Explain step 1',
+          ),
+        );
+    await db.insertRoutingDecisionLog(
+      RoutingDecisionLogsCompanion.insert(
+        captureId: Value(c2),
+        userId: 'user-a',
+        strategy: const Value('deterministic_prefilter'),
+        topConfidence: const Value(0.88),
+        threshold: 0.5,
+        action: 'auto_dispatch',
+        selectedDomainsJson: '["equation"]',
+      ),
+    );
+
+    final otherCapture = await db.insertCapture(
+      CapturesCompanion.insert(userId: 'user-b', imagePath: '/tmp/b1.jpg'),
+    );
+    await db.insertResult(
+      RecognitionResultsCompanion.insert(
+        captureId: otherCapture,
+        domain: 'packaged_product',
+        confidence: 0.95,
+        payloadJson: '{}',
+      ),
+    );
+
+    final userAHistory = await db.getHistoryForUser('user-a');
+    expect(userAHistory.map((row) => row.capture.id), equals([c2, c1]));
+
+    final userALogs = await db.getRoutingDecisionLogsForUser('user-a');
+    expect(userALogs.length, equals(1));
+    expect(userALogs.first.captureId, equals(c2));
+
+    // Deleting as wrong user does nothing
+    await db.deleteCaptureAndRelated(c2, 'user-b');
+    expect((await db.getHistoryForUser('user-a')).length, equals(2));
+
+    // Deleting as owner removes capture, result, message, and routing log
+    await db.deleteCaptureAndRelated(c2, 'user-a');
+    final remaining = await db.getHistoryForUser('user-a');
+    expect(remaining.map((row) => row.capture.id), equals([c1]));
+    expect(await db.select(db.conversationMessages).get(), isEmpty);
+    expect(await db.getRoutingDecisionLogsForUser('user-a'), isEmpty);
+  });
 }

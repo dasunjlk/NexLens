@@ -1,24 +1,53 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../domain/pipeline/contracts.dart';
 import '../../domain/mock_result_data.dart';
 
 class TextResultCard extends StatefulWidget {
   final MockTextData data;
+  final UnifiedResult? result;
 
-  const TextResultCard({super.key, this.data = MockTextData.sample});
+  const TextResultCard({
+    super.key,
+    this.data = MockTextData.sample,
+    this.result,
+  });
 
   @override
   State<TextResultCard> createState() => _TextResultCardState();
 }
 
 class _TextResultCardState extends State<TextResultCard> {
-  int _selectedTab = 1; // 0: Transcript, 1: Translation, 2: Summary
+  int _selectedTab = 0; // 0: Transcript, 1: Translation, 2: Summary
+
+  String _contentForSelectedTab(MockTextData data) {
+    switch (_selectedTab) {
+      case 0:
+        return data.transcript.isNotEmpty ? data.transcript : data.contentText;
+      case 1:
+        return data.translation.isNotEmpty
+            ? data.translation
+            : data.contentText;
+      case 2:
+        return data.summary.isNotEmpty ? data.summary : data.contentText;
+      case 3:
+        return data.explanation.isNotEmpty
+            ? data.explanation
+            : data.contentText;
+      default:
+        return data.contentText;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final surfaceColor = theme.colorScheme.surface;
     final dividerColor = theme.colorScheme.outlineVariant;
+    final data = widget.result == null
+        ? widget.data
+        : MockTextData.fromResult(widget.result!);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -31,7 +60,7 @@ class _TextResultCardState extends State<TextResultCard> {
             borderRadius: BorderRadius.circular(12),
           ),
           child: Text(
-            'Text  ·  ${widget.data.provider}',
+            'Text  ·  ${data.provider}',
             style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w500,
@@ -78,7 +107,7 @@ class _TextResultCardState extends State<TextResultCard> {
                   children: [
                     Flexible(
                       child: Text(
-                        widget.data.selectedLanguagePair,
+                        data.selectedLanguagePair,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                           fontSize: 13,
@@ -94,7 +123,11 @@ class _TextResultCardState extends State<TextResultCard> {
             ),
             const SizedBox(width: 8),
             OutlinedButton.icon(
-              onPressed: () {},
+              onPressed: () async {
+                await Clipboard.setData(
+                  ClipboardData(text: _contentForSelectedTab(data)),
+                );
+              },
               icon: Icon(
                 Icons.copy,
                 size: 16,
@@ -117,16 +150,16 @@ class _TextResultCardState extends State<TextResultCard> {
           padding: const EdgeInsets.all(16),
           width: double.infinity,
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: surfaceColor,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: Colors.grey.shade200),
+            border: Border.all(color: dividerColor),
           ),
           child: Text(
-            widget.data.contentText,
-            style: const TextStyle(
+            _contentForSelectedTab(data),
+            style: TextStyle(
               fontSize: 15,
               height: 1.5,
-              color: Colors.black87,
+              color: theme.colorScheme.onSurface,
             ),
           ),
         ),
@@ -136,24 +169,24 @@ class _TextResultCardState extends State<TextResultCard> {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: surfaceColor,
             borderRadius: BorderRadius.circular(24),
-            border: Border.all(color: Colors.grey.shade200),
+            border: Border.all(color: dividerColor),
           ),
           child: Row(
             children: [
               IconButton(
                 onPressed: () {},
-                icon: const Icon(
+                icon: Icon(
                   Icons.play_arrow_rounded,
-                  color: Color(0xFF5B4DFB),
+                  color: theme.colorScheme.primary,
                 ),
               ),
               Expanded(
                 child: Container(
                   height: 4,
                   decoration: BoxDecoration(
-                    color: Colors.grey.shade300,
+                    color: dividerColor,
                     borderRadius: BorderRadius.circular(2),
                   ),
                   child: FractionallySizedBox(
@@ -161,7 +194,7 @@ class _TextResultCardState extends State<TextResultCard> {
                     widthFactor: 0.33,
                     child: Container(
                       decoration: BoxDecoration(
-                        color: const Color(0xFF5B4DFB),
+                        color: theme.colorScheme.primary,
                         borderRadius: BorderRadius.circular(2),
                       ),
                     ),
@@ -170,13 +203,24 @@ class _TextResultCardState extends State<TextResultCard> {
               ),
               const SizedBox(width: 12),
               Text(
-                widget.data.audioTimestamp,
-                style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+                data.audioTimestamp,
+                style: TextStyle(
+                  fontSize: 12,
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
               ),
               const SizedBox(width: 8),
-              Icon(Icons.pause, size: 18, color: Colors.grey.shade700),
+              Icon(
+                Icons.pause,
+                size: 18,
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
               const SizedBox(width: 8),
-              Icon(Icons.stop, size: 18, color: Colors.grey.shade700),
+              Icon(
+                Icons.stop,
+                size: 18,
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
             ],
           ),
         ),
@@ -186,13 +230,14 @@ class _TextResultCardState extends State<TextResultCard> {
 
   Widget _buildTabPill(String label, int index) {
     final isSelected = _selectedTab == index;
+    final theme = Theme.of(context);
     return Expanded(
       child: GestureDetector(
         onTap: () => setState(() => _selectedTab = index),
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 8),
           decoration: BoxDecoration(
-            color: isSelected ? Colors.white : Colors.transparent,
+            color: isSelected ? theme.colorScheme.surface : Colors.transparent,
             borderRadius: BorderRadius.circular(20),
             boxShadow: isSelected
                 ? [
@@ -210,7 +255,9 @@ class _TextResultCardState extends State<TextResultCard> {
             style: TextStyle(
               fontSize: 13,
               fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-              color: isSelected ? Colors.black : Colors.grey.shade700,
+              color: isSelected
+                  ? theme.colorScheme.onSurface
+                  : theme.colorScheme.onSurfaceVariant,
             ),
           ),
         ),

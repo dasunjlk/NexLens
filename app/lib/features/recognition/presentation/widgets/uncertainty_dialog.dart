@@ -1,0 +1,336 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../../../core/theme/app_breakpoints.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_spacing.dart';
+import '../../../../domain/pipeline/contracts.dart';
+
+class _DomainDisplayMeta {
+  final String label;
+  final String description;
+  final IconData icon;
+  final Color color;
+
+  const _DomainDisplayMeta({
+    required this.label,
+    required this.description,
+    required this.icon,
+    required this.color,
+  });
+}
+
+const Map<RecognitionDomain, _DomainDisplayMeta> _domainMetaMap = {
+  RecognitionDomain.text: _DomainDisplayMeta(
+    label: 'Text',
+    description: 'Printed notes, documents, signs',
+    icon: Icons.text_fields_rounded,
+    color: AppColors.textDomain,
+  ),
+  RecognitionDomain.packagedProduct: _DomainDisplayMeta(
+    label: 'Packaged Product',
+    description: 'Barcodes, groceries, books',
+    icon: Icons.inventory_2_outlined,
+    color: AppColors.productDomain,
+  ),
+  RecognitionDomain.preparedFood: _DomainDisplayMeta(
+    label: 'Prepared Food',
+    description: 'Plated dishes, meals, recipes',
+    icon: Icons.restaurant_outlined,
+    color: AppColors.foodDomain,
+  ),
+  RecognitionDomain.floraFauna: _DomainDisplayMeta(
+    label: 'Flora & Fauna',
+    description: 'Plants, flowers, animals',
+    icon: Icons.eco_outlined,
+    color: AppColors.floraFaunaDomain,
+  ),
+  RecognitionDomain.equation: _DomainDisplayMeta(
+    label: 'Equation',
+    description: 'Printed math expressions',
+    icon: Icons.functions_rounded,
+    color: AppColors.equationDomain,
+  ),
+};
+
+/// Modal bottom sheet prompting the user to pick a recognition domain when
+/// router confidence is below threshold or ambiguous (T034; design.md §5.3).
+class UncertaintyDialog extends StatefulWidget {
+  final List<RouterCandidate> candidates;
+  final ValueChanged<RecognitionDomain> onDomainSelected;
+  final VoidCallback onCancel;
+  final VoidCallback? onGeneralDescription;
+  final bool showGeneralFallback;
+  final String? reason;
+
+  const UncertaintyDialog({
+    super.key,
+    required this.candidates,
+    required this.onDomainSelected,
+    required this.onCancel,
+    this.onGeneralDescription,
+    this.showGeneralFallback = false,
+    this.reason,
+  });
+
+  @override
+  State<UncertaintyDialog> createState() => _UncertaintyDialogState();
+}
+
+class _UncertaintyDialogState extends State<UncertaintyDialog> {
+  bool _showAllDomains = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final candidateDomains = widget.candidates.map((c) => c.domain).toSet();
+    final otherDomains = RecognitionDomain.values
+        .where((domain) => !candidateDomains.contains(domain))
+        .toList(growable: false);
+    final hasCandidates = widget.candidates.isNotEmpty;
+
+    return SafeArea(
+      top: false,
+      child: Center(
+        heightFactor: 1.0,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(
+            maxWidth: AppBreakpoints.contentMaxWidth,
+          ),
+          child: Material(
+            color: theme.colorScheme.surface,
+            borderRadius: const BorderRadius.vertical(
+              top: Radius.circular(AppRadii.large + 8),
+            ),
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.lg,
+                AppSpacing.sm + 4,
+                AppSpacing.lg,
+                AppSpacing.lg,
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Center(
+                    child: Container(
+                      width: 40,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: theme.colorScheme.outlineVariant,
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  Row(
+                    children: [
+                      const Icon(
+                        Icons.help_outline_rounded,
+                        color: AppColors.uncertainty,
+                      ),
+                      const SizedBox(width: AppSpacing.sm),
+                      Expanded(
+                        child: Text(
+                          'What are we looking at?',
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.xs + 2),
+                  Text(
+                    _subtitleText(hasCandidates),
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  if (hasCandidates) ...[
+                    ...widget.candidates.map((candidate) {
+                      final meta = _domainMetaMap[candidate.domain]!;
+                      final confidencePct = (candidate.confidence * 100)
+                          .round();
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                        child: ListTile(
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(
+                              AppRadii.medium,
+                            ),
+                            side: BorderSide(
+                              color: theme.colorScheme.outlineVariant,
+                            ),
+                          ),
+                          leading: Container(
+                            width: 40,
+                            height: 40,
+                            decoration: BoxDecoration(
+                              color: meta.color.withValues(alpha: 0.12),
+                              borderRadius: BorderRadius.circular(
+                                AppRadii.small + 2,
+                              ),
+                            ),
+                            child: Icon(meta.icon, color: meta.color, size: 22),
+                          ),
+                          title: Text(
+                            meta.label,
+                            style: theme.textTheme.titleSmall?.copyWith(
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          subtitle: Text(
+                            candidate.rationale?.trim().isNotEmpty == true
+                                ? candidate.rationale!
+                                : meta.description,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                          trailing: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: AppSpacing.sm,
+                              vertical: AppSpacing.xs,
+                            ),
+                            decoration: BoxDecoration(
+                              color: meta.color.withValues(alpha: 0.12),
+                              borderRadius: BorderRadius.circular(
+                                AppRadii.small,
+                              ),
+                            ),
+                            child: Text(
+                              '$confidencePct%',
+                              style: theme.textTheme.labelMedium?.copyWith(
+                                color: meta.color,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
+                          onTap: () =>
+                              widget.onDomainSelected(candidate.domain),
+                        ),
+                      );
+                    }),
+                  ] else ...[
+                    _DomainGrid(
+                      domains: RecognitionDomain.values,
+                      onDomainSelected: widget.onDomainSelected,
+                    ),
+                  ],
+                  if (hasCandidates && otherDomains.isNotEmpty) ...[
+                    const SizedBox(height: AppSpacing.xs),
+                    InkWell(
+                      borderRadius: BorderRadius.circular(AppRadii.small),
+                      onTap: () {
+                        setState(() {
+                          _showAllDomains = !_showAllDomains;
+                        });
+                      },
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          vertical: AppSpacing.xs + 2,
+                        ),
+                        child: Row(
+                          children: [
+                            Text(
+                              _showAllDomains
+                                  ? 'Hide other domains'
+                                  : 'Choose another domain',
+                              style: theme.textTheme.labelLarge?.copyWith(
+                                color: theme.colorScheme.primary,
+                              ),
+                            ),
+                            const SizedBox(width: AppSpacing.xs),
+                            Icon(
+                              _showAllDomains
+                                  ? Icons.expand_less_rounded
+                                  : Icons.expand_more_rounded,
+                              size: 20,
+                              color: theme.colorScheme.primary,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    if (_showAllDomains) ...[
+                      const SizedBox(height: AppSpacing.sm),
+                      _DomainGrid(
+                        domains: otherDomains,
+                        onDomainSelected: widget.onDomainSelected,
+                      ),
+                    ],
+                  ],
+                  const SizedBox(height: AppSpacing.md),
+                  if (widget.showGeneralFallback &&
+                      widget.onGeneralDescription != null) ...[
+                    SizedBox(
+                      width: double.infinity,
+                      child: OutlinedButton.icon(
+                        onPressed: widget.onGeneralDescription,
+                        icon: const Icon(Icons.auto_awesome_outlined, size: 18),
+                        label: const Text('Use general description'),
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                  ],
+                  SizedBox(
+                    width: double.infinity,
+                    child: TextButton(
+                      onPressed: widget.onCancel,
+                      child: const Text('Cancel'),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  String _subtitleText(bool hasCandidates) {
+    if (!hasCandidates) {
+      return 'No domain matched automatically. Pick a subject type or use a general description:';
+    }
+    if (widget.reason == 'ambiguous_margin') {
+      return 'Multiple subject types look plausible. Confirm the best match:';
+    }
+    return 'Domain confidence is low. Please choose the subject type:';
+  }
+}
+
+class _DomainGrid extends StatelessWidget {
+  final List<RecognitionDomain> domains;
+  final ValueChanged<RecognitionDomain> onDomainSelected;
+
+  const _DomainGrid({required this.domains, required this.onDomainSelected});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Wrap(
+      spacing: AppSpacing.sm,
+      runSpacing: AppSpacing.sm,
+      children: domains
+          .map((domain) {
+            final meta = _domainMetaMap[domain]!;
+            return ActionChip(
+              avatar: Icon(meta.icon, size: 18, color: meta.color),
+              label: Text(
+                meta.label,
+                style: theme.textTheme.labelLarge?.copyWith(
+                  color: theme.colorScheme.onSurface,
+                ),
+              ),
+              side: BorderSide(color: meta.color.withValues(alpha: 0.4)),
+              backgroundColor: meta.color.withValues(alpha: 0.08),
+              onPressed: () => onDomainSelected(domain),
+            );
+          })
+          .toList(growable: false),
+    );
+  }
+}

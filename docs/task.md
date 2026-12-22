@@ -2,7 +2,7 @@
 
 Project completion target: 28 February 2027. Sprints are 14 days (weekends included).
 
-Statuses below are the snapshot of 2026-12-06 (SP00 and SP01 done; unblocked SP02 tasks ready).
+Statuses below are the snapshot of 2026-12-20 (SP00, SP01, and completed SP02 tasks done; T025 in progress).
 
 **Interactive view:** open [task.html](task.html) in a browser — it renders this board as a
 visual task map with dependency chains, search and status filters (serve `docs/` over a local
@@ -61,21 +61,21 @@ it shows its embedded snapshot).
 | T019 | SP01 | Camera capture screen | Done | Isira | 2 | T018 | `Task/T019-capture-screen` | Mobile capture |
 | T020 | SP01 | Result layouts (mock data) and auth screens | Done | Isira | 2 | T018 | `Task/T020-result-auth-ui` | Mobile UI |
 | T021 | SP01 | Chat shell with mock responses | Done | Isira | 2 | T018, T020 | `Task/T021-chat-shell` | Mobile UI |
-| T020.3 | SP02 | Auth wiring (Supabase sign-in and secure session storage) | Review | Isira | 2 | T015, T020 | `Task/T020.3-auth-wiring` | Mobile UI |
-| T022 | SP02 | Deterministic pre-filter router strategy | Ready | Dasun | 2 | T007, T011, T017 | `Task/T022-router-prefilter` | Router |
-| T023 | SP02 | Vision-model classifier router strategy | Ready | Dasun | 3 | T007, T016 | `Task/T023-router-vlm` | Router |
-| T024 | SP02 | Confidence threshold and ask-user fallback policy | Blocked | Dasun | 2 | T022, T023, T009 | `Task/T024-uncertainty-policy` | Router |
-| T025 | SP02 | Dataset batch 2 (100 images, second annotator) | Ready | Dasun | 2 | T010 | `Task/T025-dataset-batch2` | Dataset and labelling |
-| T026 | SP02 | Product and publication pipeline | Ready | Pawani | 3 | T011, T012, T014 | `Task/T026-product-pipeline` | Product data |
-| T027 | SP02 | Product cache, offline and failure handling | Blocked | Pawani | 3 | T026, T013 | `Task/T027-product-cache` | Product data |
-| T028 | SP02 | Offer enrichment prototype | Blocked | Pawani | 2 | T026 | `Task/T028-offer-prototype` | Product data |
-| T029 | SP02 | Text pipeline (transcribe, summarise, explain) | Ready | Varminsiva | 3 | T014, T017 | `Task/T029-text-pipeline` | Text pipeline |
-| T030 | SP02 | Equation pipeline (parse, solve, explain steps) | Ready | Varminsiva | 4 | T014, T016 | `Task/T030-equation-pipeline` | Equation pipeline |
-| T031 | SP02 | Recognize endpoint (router plus pipelines) | Blocked | Varminsiva | 2 | T029, T030, T023 | `Task/T031-recognize-endpoint` | Backend API |
-| T032 | SP02 | Recognition flow in the app | Blocked | Isira | 2 | T031, T019 | `Task/T032-recognition-flow` | Mobile app flow |
-| T033 | SP02 | Live text, equation and product result screens | Blocked | Isira | 3 | T032, T026, T029, T030, T020 | `Task/T033-live-result-ui` | Mobile UI |
-| T034 | SP02 | Uncertainty UI (domain chooser) | Blocked | Isira | 2 | T032, T024 (SS) | `Task/T034-uncertainty-ui` | Mobile UI |
-| T035 | SP02 | History screen | Blocked | Isira | 2 | T032, T013 | `Task/T035-history-screen` | Mobile local data |
+| T020.3 | SP02 | Auth wiring (Supabase sign-in and secure session storage) | Done | Isira | 2 | T015, T020 | `Task/T020.3-auth-wiring` | Mobile UI |
+| T022 | SP02 | Deterministic pre-filter router strategy | Done | Dasun | 2 | T007, T011, T017 | `Task/T022-router-prefilter` | Router |
+| T023 | SP02 | Vision-model classifier router strategy | Done | Dasun | 3 | T007, T016 | `Task/T023-router-vlm` | Router |
+| T024 | SP02 | Confidence threshold and ask-user fallback policy | Done | Dasun | 2 | T022, T023, T009 | `Task/T024-uncertainty-policy` | Router |
+| T025 | SP02 | Dataset batch 2 (100 images, second annotator) | Review | Dasun | 2 | T010 | `Task/T025-dataset-batch2` | Dataset and labelling |
+| T026 | SP02 | Product and publication pipeline | Done | Pawani | 3 | T011, T012, T014 | `Task/T026-product-pipeline` | Product data |
+| T027 | SP02 | Product cache, offline and failure handling | Done | Pawani | 3 | T026, T013 | `Task/T027-product-cache` | Product data |
+| T028 | SP02 | Offer enrichment prototype | Done | Pawani | 2 | T026 | `Task/T028-offer-prototype` | Product data |
+| T029 | SP02 | Text pipeline (transcribe, summarise, explain) | Done | Varminsiva | 3 | T014, T017 | `Task/T029-text-pipeline` | Text pipeline |
+| T030 | SP02 | Equation pipeline (parse, solve, explain steps) | Done | Varminsiva | 4 | T014, T016 | `Task/T030-equation-pipeline` | Equation pipeline |
+| T031 | SP02 | Recognize endpoint (router plus pipelines) | Done | Varminsiva | 2 | T029, T030, T023 | `Task/T031-recognize-endpoint` | Backend API |
+| T032 | SP02 | Recognition flow in the app | Done | Isira | 2 | T031, T019 | `Task/T032-recognition-flow` | Mobile app flow |
+| T033 | SP02 | Live text, equation and product result screens | Done | Isira | 3 | T032, T026, T029, T030, T020 | `Task/T033-live-result-ui` | Mobile UI |
+| T034 | SP02 | Uncertainty UI (domain chooser) | Done | Isira | 2 | T032, T024 (SS) | `Task/T034-uncertainty-ui` | Mobile UI |
+| T035 | SP02 | History screen | Done | Isira | 2 | T032, T013 | `Task/T035-history-screen` | Mobile local data |
 | T036 | SP03 | Router baseline evaluation run 1 | Blocked | Dasun | 2 | T022, T023, T024, T025, T009 | `Task/T036-router-eval-run1` | Evaluation |
 | T037 | SP03 | Training data preparation and augmentation | Blocked | Dasun | 2 | T025, T044 | `Task/T037-training-data-prep` | AI models |
 | T038 | SP03 | Domain classifier v0 | Blocked | Dasun | 3 | T025, T037 (SS) | `Task/T038-classifier-v0` | AI models |

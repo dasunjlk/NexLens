@@ -5,6 +5,14 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
+from app.schemas.contracts import (
+    PipelineInput,
+    RecognitionDomain,
+    RouterCandidate,
+    RouterOutput,
+    UnifiedResult,
+)
+
 
 class ProxyErrorCode(str, Enum):
     INVALID_REQUEST = "invalid_request"
@@ -76,3 +84,26 @@ class GeminiGenerateResponse(BaseModel):
     model: str = Field(min_length=1)
     finish_reason: str = Field(min_length=1)
     usage: GeminiUsage = Field(default_factory=GeminiUsage)
+
+
+from app.services.uncertainty_policy import RoutingAction
+
+
+class RecognizeRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    input: PipelineInput
+    strategy_id: str | None = Field(default=None, min_length=1)
+    threshold: float | None = Field(default=None, ge=0.0, le=1.0)
+    override_domain: RecognitionDomain | None = None
+
+
+class RecognizeResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    action: RoutingAction
+    router_output: RouterOutput
+    prompt_candidates: list[RouterCandidate] = Field(default_factory=list)
+    general_description_fallback: bool = True
+    results: dict[str, UnifiedResult] = Field(default_factory=dict)
+    errors: dict[str, str] = Field(default_factory=dict)

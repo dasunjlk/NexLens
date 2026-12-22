@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/widgets/responsive_layout.dart';
+import '../../../domain/pipeline/contracts.dart';
 import 'widgets/bottom_chat_bar.dart';
 import 'widgets/equation_result_card.dart';
 import 'widgets/flora_fauna_result_card.dart';
@@ -13,8 +14,13 @@ enum ResultDomain { product, text, equation, food, flora }
 
 class ResultScreen extends StatelessWidget {
   final ResultDomain domain;
+  final UnifiedResult? result;
 
-  const ResultScreen({super.key, this.domain = ResultDomain.product});
+  const ResultScreen({
+    super.key,
+    this.domain = ResultDomain.product,
+    this.result,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -44,6 +50,22 @@ class ResultScreen extends StatelessWidget {
   }
 
   Widget _buildActiveDomainCard() {
+    final activeDomain = result?.domain;
+    if (activeDomain != null) {
+      switch (activeDomain) {
+        case RecognitionDomain.text:
+          return TextResultCard(result: result);
+        case RecognitionDomain.equation:
+          return EquationResultCard(result: result);
+        case RecognitionDomain.packagedProduct:
+          return ProductResultCard(result: result);
+        case RecognitionDomain.preparedFood:
+          return const FoodResultCard();
+        case RecognitionDomain.floraFauna:
+          return const FloraFaunaResultCard();
+      }
+    }
+
     switch (domain) {
       case ResultDomain.product:
         return const ProductResultCard();

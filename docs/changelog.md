@@ -3,6 +3,114 @@
 App releases are tagged `v<sprint>` at sprint end [Sprint Plan §1]; release notes per release are
 also delivered with the APK [SRS §2.6 Release notes].
 
+## [Unreleased] — SP02 (T035, #48)
+
+### Added
+- Added `RoutingDecisionLogs` table (`app/lib/data/local/tables.dart`) and bumped `AppDatabase` (`app/lib/data/local/app_database.dart`) to `schemaVersion` 2 with migration, user-scoped history join queries (`getHistoryForUser`), and transactional cascade deletion (`deleteCaptureAndRelated`).
+- Added shared `appDatabaseProvider` (`app/lib/data/local/database_provider.dart`).
+- Added `HistoryItem`, `HistoryRepository` (`resolveLocalUserId` with JWT `sub` extraction + email/local fallback), and `HistoryNotifier` (`app/lib/features/history/`).
+- Added responsive `HistoryScreen` and `HistoryItemCard` (`app/lib/features/history/presentation/`), wired to `/history` in `app/lib/main.dart` and `AppNavigation` tab index `1` in `app/lib/features/capture/presentation/capture_screen.dart`.
+- Added unit and widget tests in `app/test/data/local/app_database_test.dart`, `app/test/features/history/history_repository_test.dart`, and `app/test/features/history/history_screen_test.dart`, plus `docs/learning/T035_Study_Note.md`.
+
+### Changed
+- Updated `RecognitionNotifier` (`app/lib/features/recognition/providers/recognition_provider.dart`) to persist resolved `Capture` + `RecognitionResult` records and `RoutingDecisionLog` entries to `AppDatabase`, and updated `recognitionLookupPipelineProvider` to reuse `appDatabaseProvider`.
+
+## [Unreleased] — SP02 (T034, #47)
+
+### Added
+- Added `GeneralFallbackSheet` (`app/lib/features/recognition/presentation/widgets/general_fallback_sheet.dart`) for `RoutingAction.generalDescriptionOnly` and manual fallback transitions, with optional detected-text preview and manual domain selection.
+- Added local `RoutingDecisionLog` recording (`routingLogs`, `lastRoutingLog`) and `detectedTextPreview` to `RecognitionState` and `RecognitionNotifier`.
+- Added `docs/learning/T034_Study_Note.md` and expanded widget/unit tests in `app/test/features/recognition/uncertainty_dialog_test.dart`, `app/test/features/recognition/capture_recognition_flow_test.dart`, and `app/test/features/recognition/recognition_provider_test.dart`.
+
+### Changed
+- Enhanced `UncertaintyDialog` (`app/lib/features/recognition/presentation/widgets/uncertainty_dialog.dart`) with domain icons/colors, confidence badges, ambiguity-reason subtitles, an expandable `"Choose another domain"` section covering all five `RecognitionDomain` values, and responsive scrollable layout.
+- Updated `CaptureScreen` (`app/lib/features/capture/presentation/capture_screen.dart`) to wire `UncertaintyDialog` and `GeneralFallbackSheet` seamlessly.
+
+## [Unreleased] — SP02 (T033, #46)
+
+### Changed
+- Connected `TextResultCard`, `EquationResultCard`, and `ProductResultCard` to `UnifiedResult` payloads via `MockTextData.fromResult`, `MockEquationData.fromResult`, and `MockProductData.fromResult` in `app/lib/features/result/domain/mock_result_data.dart`.
+- Updated `ProductResultCard` to render network product/cover images with error fallback, distinguish publication records from packaged products, and omit empty barcode/age separators.
+- Updated `EquationResultCard` to display step details and wrap long answer values, and updated `TextResultCard` to read optional `translation`/`summary`/`explanation` fields and use theme colors.
+- Added widget tests for live `text`, `equation`, `product`, and `publication` result rendering in `app/test/features/result/result_screen_test.dart`.
+- Wired local `TextPipeline` and `LookupPipeline` execution into `RecognitionNotifier` (`app/lib/features/recognition/providers/recognition_provider.dart`) when `/v1/recognize` routes to `text` or `packaged_product`, with unit tests in `app/test/features/recognition/recognition_provider_test.dart`.
+
+## [Unreleased] — SP02 (T028, #41)
+
+### Added
+- Added the replaceable offer model, result, provider contract, and dependency-injected enrichment service.
+- Added fixture-backed `MockOfferSource` data for barcode `5449000000996`, including successful empty results and explicit fixture-load failures.
+- Added tests for fixture matching, empty results, fixture errors, provider delegation, and provider failures.
+
+### Changed
+- Registered the offer fixture as a Flutter asset; product lookup and T027 cache behavior remain unchanged.
+
+## [Unreleased] — SP02 (T032, #45)
+
+### Added
+- Wired camera capture, on-device barcode/OCR perception, `/v1/recognize` routing (with `vision_classifier` fallback), `UncertaintyDialog` disambiguation, and `ResultScreen` navigation in the Flutter app (`app/lib/features/recognition/`, `app/lib/features/capture/presentation/capture_screen.dart`, `app/lib/features/result/presentation/result_screen.dart`), with unit/widget tests in `app/test/features/recognition/` and `docs/learning/T032_Study_Note.md`.
+
+## [Unreleased] — SP02 (T031, #44)
+
+### Added
+- Implemented `POST /v1/recognize` endpoint orchestration (`backend/app/routers/recognize.py`) and endpoint unit tests (`backend/tests/test_recognize_endpoint.py`).
+- Wired `router_registry`, `pipeline_registry` (with `EquationPipeline` receiving `gemini_client`), and `uncertainty_policy` in `create_app()`.
+
+### Changed
+- Updated `RecognizeRequest` validation in `backend/app/schemas/proxy.py` to allow standard JSON payload coercion into nested schema models.
+
+## [Unreleased] — SP02 (T029, #42)
+
+### Added
+- Implemented T029 text processing pipeline for OCR-based text understanding.
+- Added reading order processing to organize extracted OCR text using text block positioning.
+- Added transcription service to convert OCR output into clean readable text.
+- Added summarization and explanation services using the existing backend Gemini integration.
+- Added on-demand AI processing so summaries and explanations are generated only when requested by the user.
+- Added common text pipeline models for transcription, summaries, and explanations.
+
+### Changed
+- Extended text processing architecture to support post-OCR analysis workflows.
+
+### Notes
+- Reading order processing uses available OCR block-level bounding box information.
+- Gemini API calls are handled through the existing backend service; no direct Gemini integration is added to the Flutter client.
+
+## [Unreleased] — SP02 (T026, #39)
+
+### Added
+- Product and publication pipeline (T026): implemented `LookupPipeline` (`CommonPipeline` for `RecognitionDomain.packagedProduct` with `PipelineRegistry` support, `UnifiedResult`, `SourceAttribution`, and `BarcodeDecoderService` fallback), `ProductLookupProvider`, `PublicationLookupProvider`, `LookupResult`, `LookupType`, optional `FoodProduct.nutrition`, and unit tests in `app/test/features/lookup/lookup_pipeline_test.dart`.
+
+## [Unreleased] — SP02 (T027, #40)
+
+### Added
+- Added cache-first product and publication lookup coordination using the existing Drift `ApiCaches` table, with 7-day product and 30-day publication expiry policies.
+- Added stale-cache fallback and structured handling for offline, timeout, HTTP 429, server, invalid-response, and cache-miss outcomes.
+- Wired default `LookupPipeline` providers through `CachedLookupRepository` and added integration tests for cache hits, misses, cache updates, and stale fallback.
+
+### Changed
+- Consolidated the lookup pipeline, provider adapters, interfaces, and result models under `app/lib/features/product/lookup/`; removed unused provider re-export files.
+
+## [Unreleased] — SP02 (T030, #43)
+
+### Added
+- Equation pipeline (T030): implemented `EquationPipeline` in `backend/app/services/equation_pipeline.py` (inheriting `BasePipeline` for `RecognitionDomain.EQUATION`) with expression extraction via `text_context`, `metadata["expression"]`, custom `parser_fn`, or `GeminiClient` (including `image_base64` + `image_mime_type` forwarding and `EQUATION_EXTRACTION_SCHEMA`), SymPy symbolic parsing/solving/simplification (`sympy>=1.13,<2.0`), step-by-step explanations with confirmation prompts, and unit tests in `backend/tests/test_equation_pipeline.py`.
+
+## [Unreleased] — SP02 (T024, #37)
+
+### Added
+- Confidence threshold and ask-user fallback policy (T024): implemented `UncertaintyPolicy`, `UncertaintyPolicyConfig`, `UncertaintyDecision`, `RoutingAction`, and `RoutingDecisionLog` in both `backend/app/services/uncertainty_policy.py` and `app/lib/features/router/uncertainty_policy.dart`, added env-backed `uncertainty_*` settings in `backend/app/config/settings.py`, shared fixtures (`backend/tests/fixtures/uncertainty_policy_cases.json`), and cross-language unit tests.
+
+## [Unreleased] — SP02 (T023, #36)
+
+### Added
+- Vision-model classifier router strategy (T023): implemented `VisionClassifierStrategy`, `VlmRouterConfig`, `calibrate_confidence`, and `register_vlm_strategy` in `backend/app/services/vlm_router.py` backed by `GeminiClient` (T016) with `Draft202012` JSON `response_schema`, env-backed `vlm_router_*` settings in `backend/app/config/settings.py`, recorded fixtures (`backend/tests/fixtures/vlm_router_cases.json`), and unit tests (`backend/tests/test_vlm_router.py`).
+
+## [Unreleased] — SP02 (T022, #35)
+
+### Added
+- Deterministic pre-filter router strategy (T022): implemented `DeterministicPrefilterRouter`, `PrefilterConfig`, and `BaseRouterStrategy` / `RouterStrategyRegistry` in `app/lib/features/router/` wrapping `BarcodeDecoderService` (T011) and `OnDeviceOCRService` (T017), plus `DeterministicPrefilterStrategy` in `backend/app/services/prefilter_router.py`, env-backed pre-filter settings in `backend/app/config/settings.py`, shared fixtures (`backend/tests/fixtures/prefilter_router_cases.json`), and unit tests.
+
 ## [Unreleased] — SP02 (T019.1, #141)
 
 ### Added

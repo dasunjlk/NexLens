@@ -1,0 +1,173 @@
+import base64
+import json
+
+import httpx
+import pytest
+from pydantic import SecretStr
+
+from app.config.settings import ProxySettings
+from app.schemas.contracts import ContextEnvelope, PipelineInput, RecognitionDomain
+from app.services.equation_pipeline import EquationPipeline
+from app.services.gemini_client import GeminiClient
+from app.services.pipeline import PipelineRegistry
+
+
+def test_equation_pipeline_solves_linear_equation_with_steps() -> None:
+    pipeline = EquationPipeline()
+    pipeline_input = PipelineInput(
+        image_reference="eq_sample_1.png",
+        context=ContextEnvelope(text_context="2*x + 4 = 10"),
+    )
+
+    result = pipeline.recognize(pipeline_input)
+
+    assert result.unresolved is False
+    assert result.domain is RecognitionDomain.EQUATION
+    assert result.data_source is not None
+    assert 0.0 <= result.confidence <= 1.0
+    assert result.payload["parsed_expression"] == "2*x + 4 = 10"
+    assert "x = 3" in result.payload["answer"]
+    assert len(result.payload["steps"]) >= 3
+
+
+def test_equation_pipeline_evaluates_expression_and_registers_in_registry() -> None:
+    registry = PipelineRegistry()
+    pipeline = EquationPipeline()
+    registry.register(pipeline)
+
+    pipeline_input = PipelineInput(
+        image_reference="eq_sample_2.png",
+        context=ContextEnvelope(text_context="2^3 + 1"),
+    )
+    result = registry.execute(
+        RecognitionDomain.EQUATION,
+        pipeline.metadata.pipeline_id,
+        pipeline_input,
+    )
+
+    assert result.domain is RecognitionDomain.EQUATION
+    assert result.payload["answer"] == "9"
+    assert len(result.payload["steps"]) == 3
+
+
+def test_equation_pipeline_solves_quadratic_and_uses_custom_parser() -> None:
+    async def mock_parser(_: PipelineInput) -> tuple[str, float]:
+        return "x**2 - 5*x + 6 = 0", 0.88
+
+    pipeline = EquationPipeline(parser_fn=mock_parser)
+    pipeline_input = PipelineInput(image_reference="quadratic_crop.png")
+
+    result = pipeline.recognize(pipeline_input)
+
+    assert result.unresolved is False
+    assert result.domain is RecognitionDomain.EQUATION
+    assert result.confidence == pytest.approx(0.88)
+    assert result.payload["parsed_expression"] == "x**2 - 5*x + 6 = 0"
+    assert "2" in result.payload["solutions"]
+    assert "3" in result.payload["solutions"]
+
+
+def test_equation_pipeline_returns_unresolved_when_missing_expression() -> None:
+    pipeline = EquationPipeline()
+    pipeline_input = PipelineInput(image_reference="blank_image.png")
+
+    result = pipeline.recognize(pipeline_input)
+
+    assert result.unresolved is True
+    assert result.domain is None
+
+
+def test_equation_pipeline_handles_malformed_expression_gracefully() -> None:
+    pipeline = EquationPipeline()
+    pipeline_input = PipelineInput(
+        image_reference="bad_eq.png",
+        context=ContextEnvelope(text_context="x = = 5"),
+    )
+
+    result = pipeline.recognize(pipeline_input)
+
+    assert result.unresolved is False
+    assert result.domain is RecognitionDomain.EQUATION
+    assert result.payload["answer"] is None
+    assert len(result.warnings) >= 1
+
+
+def _make_gemini_client(
+    response_payload: dict | None = None,
+    *,
+    status_code: int = 200,
+    captured_bodies: list[dict] | None = None,
+) -> GeminiClient:
+    def handler(request: httpx.Request) -> httpx.Response:
+        if captured_bodies is not None:
+            captured_bodies.append(json.loads(request.content.decode("utf-8")))
+        if status_code != 200:
+            return httpx.Response(status_code=status_code, json={"error": "upstream"})
+        return httpx.Response(
+            status_code=200,
+            json={
+                "candidates": [
+                    {
+                        "content": {
+                            "parts": [{"text": json.dumps(response_payload)}],
+                        },
+                        "finishReason": "STOP",
+                    }
+                ],
+                "modelVersion": "gemini-2.5-flash",
+            },
+        )
+
+    settings = ProxySettings(
+        gemini_api_key=SecretStr("test-key"),
+        gemini_max_retries=0,
+    )
+    return GeminiClient(
+        settings=settings,
+        transport_factory=lambda: httpx.MockTransport(handler),
+    )
+
+
+def test_equation_pipeline_extracts_from_gemini_with_image_and_solves() -> None:
+    sample_b64 = base64.b64encode(b"\xff\xd8\xff\xe0equation-jpeg").decode("ascii")
+    captured_bodies: list[dict] = []
+    client = _make_gemini_client(
+        {"expression": "3*x - 5 = 7", "confidence": 0.92},
+        captured_bodies=captured_bodies,
+    )
+    pipeline = EquationPipeline(gemini_client=client)
+    pipeline_input = PipelineInput(
+        image_reference="eq_camera.jpg",
+        context=ContextEnvelope(
+            metadata={
+                "image_base64": sample_b64,
+                "image_mime_type": "image/jpeg",
+            }
+        ),
+    )
+
+    result = pipeline.recognize(pipeline_input)
+
+    assert len(captured_bodies) == 1
+    parts = captured_bodies[0]["contents"][0]["parts"]
+    assert parts[1]["inline_data"] == {
+        "mime_type": "image/jpeg",
+        "data": sample_b64,
+    }
+    assert result.unresolved is False
+    assert result.domain is RecognitionDomain.EQUATION
+    assert result.tier_used == "gemini_vision_plus_sympy"
+    assert result.confidence == pytest.approx(0.92)
+    assert result.payload["answer"] == "x = 4"
+
+
+def test_equation_pipeline_degrades_fail_soft_on_gemini_error() -> None:
+    client = _make_gemini_client(status_code=503)
+    pipeline = EquationPipeline(gemini_client=client)
+    pipeline_input = PipelineInput(image_reference="eq_camera_err.jpg")
+
+    result = pipeline.recognize(pipeline_input)
+
+    assert result.unresolved is True
+    assert result.domain is None
+    assert any("Gemini parse failed" in w for w in result.warnings)

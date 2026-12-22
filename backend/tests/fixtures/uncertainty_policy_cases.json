@@ -1,0 +1,55 @@
+{
+  "auto_dispatch_clear": {
+    "strategy": "vision_classifier",
+    "threshold": 0.5,
+    "min_margin": 0.0,
+    "candidates": [
+      { "domain": "prepared_food", "confidence": 0.88, "label": "pasta" },
+      { "domain": "text", "confidence": 0.25, "label": "menu" }
+    ],
+    "expected_action": "auto_dispatch",
+    "expected_selected_domains": ["prepared_food"],
+    "expected_prompt_domains": [],
+    "expected_unresolved": false,
+    "expected_reason": "above_threshold"
+  },
+  "ask_user_below_threshold": {
+    "strategy": "vision_classifier",
+    "threshold": 0.6,
+    "min_margin": 0.0,
+    "candidates": [
+      { "domain": "prepared_food", "confidence": 0.48, "label": "dish" },
+      { "domain": "flora_fauna", "confidence": 0.31, "label": "herb" }
+    ],
+    "expected_action": "ask_user",
+    "expected_selected_domains": [],
+    "expected_prompt_domains": ["prepared_food", "flora_fauna"],
+    "expected_unresolved": true,
+    "expected_reason": "below_threshold"
+  },
+  "ask_user_ambiguous_margin": {
+    "strategy": "vision_classifier",
+    "threshold": 0.5,
+    "min_margin": 0.15,
+    "candidates": [
+      { "domain": "text", "confidence": 0.68, "label": "sign" },
+      { "domain": "packaged_product", "confidence": 0.60, "label": "box" }
+    ],
+    "expected_action": "ask_user",
+    "expected_selected_domains": [],
+    "expected_prompt_domains": ["text", "packaged_product"],
+    "expected_unresolved": true,
+    "expected_reason": "ambiguous_margin"
+  },
+  "general_description_no_candidates": {
+    "strategy": "deterministic_prefilter",
+    "threshold": 0.5,
+    "min_margin": 0.0,
+    "candidates": [],
+    "expected_action": "general_description_only",
+    "expected_selected_domains": [],
+    "expected_prompt_domains": [],
+    "expected_unresolved": true,
+    "expected_reason": "no_candidates"
+  }
+}

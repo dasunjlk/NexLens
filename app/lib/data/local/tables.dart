@@ -76,3 +76,19 @@ class ConsentRecords extends Table {
   TextColumn get scope => text()(); // e.g. training_data_contribution
   DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
 }
+
+// 8. Routing Decision Logs Table (T034 / T035)
+class RoutingDecisionLogs extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get captureId => integer().nullable().references(Captures, #id)();
+  TextColumn get userId => text()();
+  TextColumn get strategy => text().nullable()();
+  RealColumn get topConfidence => real().nullable()();
+  RealColumn get threshold => real()();
+  TextColumn get action => text()();
+  TextColumn get selectedDomainsJson => text()();
+  BoolColumn get overridden => boolean().withDefault(const Constant(false))();
+  RealColumn get latencyMs => real().nullable()();
+  RealColumn get costUsd => real().nullable()();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+}

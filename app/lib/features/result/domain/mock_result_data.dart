@@ -1,3 +1,10 @@
+import '../../../domain/pipeline/contracts.dart';
+
+String? _string(Object? value) {
+  if (value is String && value.trim().isNotEmpty) return value.trim();
+  return null;
+}
+
 class MockProductData {
   final String title;
   final String brand;
@@ -9,6 +16,8 @@ class MockProductData {
   final String proteinG;
   final String sodiumG;
   final Map<String, String> prices;
+  final String? imageUrl;
+  final bool isPublication;
 
   const MockProductData({
     required this.title,
@@ -21,6 +30,8 @@ class MockProductData {
     required this.proteinG,
     required this.sodiumG,
     required this.prices,
+    this.imageUrl,
+    this.isPublication = false,
   });
 
   static const sample = MockProductData(
@@ -35,6 +46,64 @@ class MockProductData {
     sodiumG: '0.4 g',
     prices: {'Keells': 'Rs 380', 'Cargills': 'Rs 395'},
   );
+
+  factory MockProductData.fromResult(UnifiedResult result) {
+    final payload = result.payload;
+    final isPublication = payload['lookup_type'] == 'publication';
+    final nutrition = payload['nutrition'];
+    final nutritionMap = nutrition is Map
+        ? Map<String, Object?>.from(nutrition)
+        : null;
+
+    String nutritionValue(String key, String suffix) {
+      final value = nutritionMap?[key];
+      if (value == null) return '-';
+      return '$value$suffix';
+    }
+
+    if (isPublication) {
+      final authors = payload['authors'];
+      final authorText = authors is List
+          ? authors.whereType<String>().join(', ')
+          : null;
+      return MockProductData(
+        title:
+            _string(payload['title']) ??
+            result.label ??
+            result.entity ??
+            'Publication',
+        brand: authorText ?? '-',
+        barcode: _string(payload['isbn']) ?? '',
+        provider: result.dataSource?.sourceName ?? 'Unknown source',
+        age: _string(payload['publish_date']) ?? '-',
+        energyKcal: '-',
+        sugarG: '-',
+        proteinG: '-',
+        sodiumG: '-',
+        prices: const {},
+        imageUrl: _string(payload['cover_url']),
+        isPublication: true,
+      );
+    }
+
+    return MockProductData(
+      title:
+          _string(payload['name']) ??
+          result.label ??
+          result.entity ??
+          'Packaged product',
+      brand: _string(payload['brand']) ?? '-',
+      barcode: _string(payload['barcode']) ?? result.entity ?? '',
+      provider: result.dataSource?.sourceName ?? 'Unknown source',
+      age: '-',
+      energyKcal: nutritionValue('energy-kcal_100g', ' kcal'),
+      sugarG: nutritionValue('sugars_100g', ' g'),
+      proteinG: nutritionValue('proteins_100g', ' g'),
+      sodiumG: nutritionValue('sodium_100g', ' g'),
+      prices: const {},
+      imageUrl: _string(payload['image_url']),
+    );
+  }
 }
 
 class MockTextData {
@@ -43,6 +112,10 @@ class MockTextData {
   final String selectedLanguagePair;
   final String contentText;
   final String audioTimestamp;
+  final String transcript;
+  final String translation;
+  final String summary;
+  final String explanation;
 
   const MockTextData({
     required this.domainLabel,
@@ -50,6 +123,10 @@ class MockTextData {
     required this.selectedLanguagePair,
     required this.contentText,
     required this.audioTimestamp,
+    this.transcript = '',
+    this.translation = '',
+    this.summary = '',
+    this.explanation = '',
   });
 
   static const sample = MockTextData(
@@ -59,6 +136,34 @@ class MockTextData {
     contentText: 'Notice to all residents: the water supply will be interrupted on Saturday, 14 November, between 9:00 and 15:00 for maintenance on the main pipeline. Please store enough water in advance. Thank you for your cooperation.',
     audioTimestamp: '0:08 / 0:24',
   );
+
+  factory MockTextData.fromResult(UnifiedResult result) {
+    final payload = result.payload;
+    final transcription =
+        _string(payload['transcription']) ?? result.label ?? 'No text detected';
+    final languages = payload['detected_languages'];
+    final languagePair = languages is List
+        ? languages.whereType<String>().join(' / ')
+        : null;
+    return MockTextData(
+      domainLabel: 'Text',
+      provider: result.dataSource?.sourceName ?? 'On-device OCR',
+      selectedLanguagePair: languagePair?.isNotEmpty == true
+          ? languagePair!
+          : 'Detected text',
+      contentText: transcription,
+      audioTimestamp: 'Live result',
+      transcript: transcription,
+      translation:
+          _string(payload['translation']) ??
+          'Translation unavailable for this result.',
+      summary:
+          _string(payload['summary']) ?? 'Summary unavailable for this result.',
+      explanation:
+          _string(payload['explanation']) ??
+          'Explanation unavailable for this result.',
+    );
+  }
 }
 
 class MockEquationData {
@@ -86,6 +191,47 @@ class MockEquationData {
     ],
     answer: '9',
   );
+
+  factory MockEquationData.fromResult(UnifiedResult result) {
+    final payload = result.payload;
+    final expression =
+        _string(payload['parsed_expression']) ??
+        _string(payload['raw_expression']) ??
+        result.label ??
+        result.entity ??
+        'Expression unavailable';
+    final rawSteps = payload['steps'];
+    final steps = <Map<String, String>>[];
+    if (rawSteps is List) {
+      for (final rawStep in rawSteps) {
+        if (rawStep is Map) {
+          final step = Map<String, Object?>.from(rawStep);
+          final title =
+              _string(step['title']) ??
+              (_string(step['step']) == null ? null : 'Step ${step['step']}');
+          final detail = _string(step['detail']);
+          final math = _string(step['math']);
+          steps.add({
+            'step': title ?? detail ?? 'Solution step',
+            'detail': title != null && detail != null ? detail : '',
+            'math': math ?? '',
+          });
+        }
+      }
+    }
+    final answer = payload['answer'];
+    return MockEquationData(
+      domainLabel: 'Equation',
+      provider: result.dataSource?.sourceName ?? 'Symbolic solver',
+      expression: expression,
+      solutionSteps: steps.isEmpty
+          ? const [
+              {'step': 'No solution steps returned', 'math': ''},
+            ]
+          : steps,
+      answer: answer == null ? '-' : answer.toString(),
+    );
+  }
 }
 
 class MockFoodData {

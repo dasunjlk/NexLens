@@ -26,6 +26,11 @@ AGENTS.md]. Third-party keys exist only on the proxy as Cloud Run secrets [HLD �
 endpoints, model versions and thresholds are stored separately from application code [SRS §2.4.3;
 FR-77].
 
+The Flutter text summarization and explanation services call the authenticated backend proxy at
+`/v1/gemini/generate`; configure its origin with
+`--dart-define=BACKEND_BASE_URL=https://<proxy-host>`. The app uses the current Supabase access
+token for proxy authentication. Gemini credentials remain on the backend [HLD §7.6; T016, T029].
+
 ## Commands
 
 Effective once T006 (scaffold) and T002 (CI) land [Sprint Plan §3; HLD §8.4]:

@@ -1,0 +1,53 @@
+{
+  "valid_barcode_ean13": {
+    "barcodes": [
+      { "value": "4006381333931", "format": "ean13", "is_valid": true }
+    ],
+    "ocr": { "text": "", "blocks": [] },
+    "expected_selected_domains": ["packaged_product"],
+    "expected_unresolved": false
+  },
+  "invalid_barcode_only": {
+    "barcodes": [
+      { "value": "12345", "format": "code128", "is_valid": false }
+    ],
+    "ocr": { "text": "", "blocks": [] },
+    "expected_selected_domains": [],
+    "expected_unresolved": true
+  },
+  "printed_prose_text": {
+    "barcodes": [],
+    "ocr": {
+      "text": "The quick brown fox jumps over the lazy dog.",
+      "blocks": ["The quick brown fox jumps over the lazy dog."]
+    },
+    "expected_selected_domains": ["text"],
+    "expected_unresolved": false
+  },
+  "math_equation": {
+    "barcodes": [],
+    "ocr": {
+      "text": "2x + 3 = 11",
+      "blocks": ["2x + 3 = 11"]
+    },
+    "expected_selected_domains": ["equation"],
+    "expected_unresolved": false
+  },
+  "barcode_and_text_multilabel": {
+    "barcodes": [
+      { "value": "012345678905", "format": "upca", "is_valid": true }
+    ],
+    "ocr": {
+      "text": "Nutrition Facts Serving Size 1 cup",
+      "blocks": ["Nutrition Facts Serving Size 1 cup"]
+    },
+    "expected_selected_domains": ["packaged_product", "text"],
+    "expected_unresolved": false
+  },
+  "empty_signals_unresolved": {
+    "barcodes": [],
+    "ocr": { "text": "", "blocks": [] },
+    "expected_selected_domains": [],
+    "expected_unresolved": true
+  }
+}

@@ -8,7 +8,7 @@ from pathlib import Path
 # Add project root to sys.path so scripts can be imported
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent))
 
-from scripts.sync_github_tasks import (
+from scripts.sync_github_tasks import (  # type: ignore[import-not-found]
     determine_status,
     extract_area,
     extract_metadata_from_body,
