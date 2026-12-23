@@ -35,9 +35,13 @@ class AuthController extends Notifier<AuthState> {
 
   Future<void> restoreSession() async {
     final repository = ref.read(authRepositoryProvider);
-    final restored = await repository.restoreSession();
-    if (restored != null) {
-      state = AuthState(status: AuthStatus.authenticated, session: restored);
+    try {
+      final restored = await repository.restoreSession();
+      if (restored != null) {
+        state = AuthState(status: AuthStatus.authenticated, session: restored);
+      }
+    } on Object {
+      // Never crash app startup if session restoration fails unexpectedly.
     }
   }
 

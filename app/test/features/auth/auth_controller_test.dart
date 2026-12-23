@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -98,6 +99,118 @@ void main() {
       await controller.authenticate('person@example.com', 'wrong');
       expect(container.read(authProvider).status, AuthStatus.error);
       expect(container.read(authProvider).errorMessage, 'Invalid credentials');
+    },
+  );
+
+  test(
+    'restoreSession preserves valid stored session when offline or on 5xx',
+    () async {
+      final sessionStorage = SecureSessionStorage(
+        storage: InMemorySecureStorage(),
+      );
+      const saved = AuthSession(
+        accessToken: 'acc-saved',
+        refreshToken: 'ref-saved',
+        email: 'offline@example.com',
+      );
+      await sessionStorage.write(saved);
+
+      final offlineRepo = SupabaseAuthRepository(
+        httpClient: MockClient(
+          (_) async => throw http.ClientException('Network unreachable'),
+        ),
+        sessionStorage: sessionStorage,
+        supabaseUrl: 'https://example.supabase.co',
+        anonKey: 'anon-key',
+      );
+
+      final restoredOffline = await offlineRepo.restoreSession();
+      expect(restoredOffline?.accessToken, 'acc-saved');
+      expect((await sessionStorage.read())?.refreshToken, 'ref-saved');
+
+      final serverErrorRepo = SupabaseAuthRepository(
+        httpClient: MockClient(
+          (_) async => http.Response('Service Unavailable', 503),
+        ),
+        sessionStorage: sessionStorage,
+        supabaseUrl: 'https://example.supabase.co',
+        anonKey: 'anon-key',
+      );
+
+      final restoredOn503 = await serverErrorRepo.restoreSession();
+      expect(restoredOn503?.accessToken, 'acc-saved');
+      expect((await sessionStorage.read())?.refreshToken, 'ref-saved');
+    },
+  );
+
+  test('restoreSession clears stored session on 401 invalid token', () async {
+    final sessionStorage = SecureSessionStorage(
+      storage: InMemorySecureStorage(),
+    );
+    await sessionStorage.write(
+      const AuthSession(
+        accessToken: 'acc-expired',
+        refreshToken: 'ref-expired',
+        email: 'expired@example.com',
+      ),
+    );
+
+    final repo = SupabaseAuthRepository(
+      httpClient: MockClient(
+        (_) async => http.Response(jsonEncode({'msg': 'Invalid token'}), 401),
+      ),
+      sessionStorage: sessionStorage,
+      supabaseUrl: 'https://example.supabase.co',
+      anonKey: 'anon-key',
+    );
+
+    expect(await repo.restoreSession(), isNull);
+    expect(await sessionStorage.read(), isNull);
+  });
+
+  test(
+    'auth requests time out cleanly and preserve stored session on restore',
+    () async {
+      final sessionStorage = SecureSessionStorage(
+        storage: InMemorySecureStorage(),
+      );
+      await sessionStorage.write(
+        const AuthSession(
+          accessToken: 'acc-saved',
+          refreshToken: 'ref-saved',
+          email: 'slow@example.com',
+        ),
+      );
+
+      final hangingClient = MockClient(
+        (_) => Completer<http.Response>().future,
+      );
+      final repo = SupabaseAuthRepository(
+        httpClient: hangingClient,
+        sessionStorage: sessionStorage,
+        supabaseUrl: 'https://example.supabase.co',
+        anonKey: 'anon-key',
+        requestTimeout: const Duration(milliseconds: 20),
+      );
+
+      final restored = await repo.restoreSession();
+      expect(restored?.accessToken, 'acc-saved');
+
+      final container = ProviderContainer(
+        overrides: [authRepositoryProvider.overrideWithValue(repo)],
+      );
+      addTearDown(container.dispose);
+
+      final controller = container.read(authProvider.notifier);
+      await controller.authenticate('slow@example.com', 'secret123');
+      expect(container.read(authProvider).status, AuthStatus.error);
+      expect(
+        container.read(authProvider).errorMessage,
+        'Authentication request timed out. Please try again.',
+      );
+
+      await repo.signOut('acc-saved');
+      expect(await sessionStorage.read(), isNull);
     },
   );
 }
