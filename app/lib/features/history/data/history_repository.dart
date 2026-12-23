@@ -101,8 +101,16 @@ class HistoryRepository {
     );
   }
 
-  Future<List<HistoryItem>> getHistoryForUser(String userId) async {
-    final rows = await database.getHistoryForUser(userId);
+  Future<List<HistoryItem>> getHistoryForUser(
+    String userId, {
+    int? limit,
+    int offset = 0,
+  }) async {
+    final rows = await database.getHistoryForUser(
+      userId,
+      limit: limit,
+      offset: offset,
+    );
     return rows
         .map(
           (row) => HistoryItem(

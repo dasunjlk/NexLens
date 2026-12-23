@@ -1,4 +1,6 @@
+import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -173,6 +175,304 @@ void main() {
       ]);
       expect(refreshCalls, 2);
       expect(tokens, [freshJwt, freshJwt]);
+    },
+  );
+
+  test(
+    'refreshAndGetAccessToken returns null when refresh fails',
+    () async {
+      final sessionStorage = SecureSessionStorage(
+        storage: InMemorySecureStorage(),
+      );
+      await sessionStorage.write(
+        const AuthSession(
+          accessToken: 'acc-expired',
+          refreshToken: 'ref-1',
+          email: 'person@example.com',
+        ),
+      );
+
+      var calls = 0;
+      final repo = SupabaseAuthRepository(
+        httpClient: MockClient((_) async {
+          calls += 1;
+          if (calls == 1) {
+            return http.Response(
+              jsonEncode({
+                'access_token': 'acc-expired',
+                'refresh_token': 'ref-2',
+                'user': {'email': 'person@example.com'},
+              }),
+              200,
+            );
+          }
+          return http.Response(jsonEncode({'msg': 'Invalid grant'}), 401);
+        }),
+        sessionStorage: sessionStorage,
+        supabaseUrl: 'https://example.supabase.co',
+        anonKey: 'anon-key',
+      );
+
+      final container = ProviderContainer(
+        overrides: [authRepositoryProvider.overrideWithValue(repo)],
+      );
+      addTearDown(container.dispose);
+
+      final controller = container.read(authProvider.notifier);
+      await controller.restoreSession();
+      expect(await controller.refreshAndGetAccessToken(), isNull);
+    },
+  );
+
+  test(
+    'restoreSession preserves valid stored session when offline or on 5xx',
+    () async {
+      final sessionStorage = SecureSessionStorage(
+        storage: InMemorySecureStorage(),
+      );
+      const saved = AuthSession(
+        accessToken: 'acc-saved',
+        refreshToken: 'ref-saved',
+        email: 'offline@example.com',
+      );
+      await sessionStorage.write(saved);
+
+      final offlineRepo = SupabaseAuthRepository(
+        httpClient: MockClient(
+          (_) async => throw http.ClientException('Network unreachable'),
+        ),
+        sessionStorage: sessionStorage,
+        supabaseUrl: 'https://example.supabase.co',
+        anonKey: 'anon-key',
+      );
+
+      final restoredOffline = await offlineRepo.restoreSession();
+      expect(restoredOffline?.accessToken, 'acc-saved');
+      expect((await sessionStorage.read())?.refreshToken, 'ref-saved');
+
+      final serverErrorRepo = SupabaseAuthRepository(
+        httpClient: MockClient(
+          (_) async => http.Response('Service Unavailable', 503),
+        ),
+        sessionStorage: sessionStorage,
+        supabaseUrl: 'https://example.supabase.co',
+        anonKey: 'anon-key',
+      );
+
+      final restoredOn503 = await serverErrorRepo.restoreSession();
+      expect(restoredOn503?.accessToken, 'acc-saved');
+      expect((await sessionStorage.read())?.refreshToken, 'ref-saved');
+
+      final socketRepo = SupabaseAuthRepository(
+        httpClient: MockClient(
+          (_) async => throw const SocketException('No route to host'),
+        ),
+        sessionStorage: sessionStorage,
+        supabaseUrl: 'https://example.supabase.co',
+        anonKey: 'anon-key',
+      );
+      final restoredSocket = await socketRepo.restoreSession();
+      expect(restoredSocket?.accessToken, 'acc-saved');
+
+      final repo500 = SupabaseAuthRepository(
+        httpClient: MockClient(
+          (_) async => http.Response('Internal Server Error', 500),
+        ),
+        sessionStorage: sessionStorage,
+        supabaseUrl: 'https://example.supabase.co',
+        anonKey: 'anon-key',
+      );
+      final restoredOn500 = await repo500.restoreSession();
+      expect(restoredOn500?.accessToken, 'acc-saved');
+    },
+  );
+
+  test('invalid JSON responses throw clean AuthException', () async {
+    final sessionStorage = SecureSessionStorage(
+      storage: InMemorySecureStorage(),
+    );
+
+    final badGatewayRepo = SupabaseAuthRepository(
+      httpClient: MockClient(
+        (_) async => http.Response('<html>Bad Gateway</html>', 502),
+      ),
+      sessionStorage: sessionStorage,
+      supabaseUrl: 'https://example.supabase.co',
+      anonKey: 'anon-key',
+    );
+    await expectLater(
+      badGatewayRepo.signIn(email: 'a@b.com', password: 'secret'),
+      throwsA(
+        isA<AuthException>()
+            .having((e) => e.message, 'message', 'Unable to sign in.')
+            .having((e) => e.statusCode, 'statusCode', 502),
+      ),
+    );
+
+    final invalid200Repo = SupabaseAuthRepository(
+      httpClient: MockClient((_) async => http.Response('not-json', 200)),
+      sessionStorage: sessionStorage,
+      supabaseUrl: 'https://example.supabase.co',
+      anonKey: 'anon-key',
+    );
+    await expectLater(
+      invalid200Repo.signIn(email: 'a@b.com', password: 'secret'),
+      throwsA(
+        isA<AuthException>().having(
+          (e) => e.message,
+          'message',
+          'Unable to sign in.',
+        ),
+      ),
+    );
+  });
+
+  test('restoreSession ignores stale completion after concurrent login or disposal', () async {
+    final restoreCompleter = Completer<http.Response>();
+    final sessionStorage = SecureSessionStorage(
+      storage: InMemorySecureStorage(),
+    );
+    await sessionStorage.write(
+      const AuthSession(
+        accessToken: 'acc-old',
+        refreshToken: 'ref-old',
+        email: 'old@example.com',
+      ),
+    );
+
+    final repo = SupabaseAuthRepository(
+      httpClient: MockClient((request) {
+        if (request.url.queryParameters['grant_type'] == 'refresh_token') {
+          return restoreCompleter.future;
+        }
+        return Future.value(
+          http.Response(
+            jsonEncode({
+              'access_token': 'acc-new',
+              'refresh_token': 'ref-new',
+              'user': {'email': 'new@example.com'},
+            }),
+            200,
+          ),
+        );
+      }),
+      sessionStorage: sessionStorage,
+      supabaseUrl: 'https://example.supabase.co',
+      anonKey: 'anon-key',
+    );
+
+    final container = ProviderContainer(
+      overrides: [authRepositoryProvider.overrideWithValue(repo)],
+    );
+    final controller = container.read(authProvider.notifier);
+
+    await controller.authenticate('new@example.com', 'secret123');
+    expect(container.read(authProvider).session?.accessToken, 'acc-new');
+
+    restoreCompleter.complete(
+      http.Response(
+        jsonEncode({
+          'access_token': 'acc-stale',
+          'refresh_token': 'ref-stale',
+          'user': {'email': 'old@example.com'},
+        }),
+        200,
+      ),
+    );
+    await Future<void>.delayed(Duration.zero);
+    expect(container.read(authProvider).session?.accessToken, 'acc-new');
+
+    // Also verify disposal during in-flight restoreSession does not throw.
+    final disposeCompleter = Completer<http.Response>();
+    final repo2 = SupabaseAuthRepository(
+      httpClient: MockClient((_) => disposeCompleter.future),
+      sessionStorage: sessionStorage,
+      supabaseUrl: 'https://example.supabase.co',
+      anonKey: 'anon-key',
+    );
+    final container2 = ProviderContainer(
+      overrides: [authRepositoryProvider.overrideWithValue(repo2)],
+    );
+    container2.read(authProvider);
+    container2.dispose();
+    disposeCompleter.complete(
+      http.Response(
+        jsonEncode({'access_token': 'acc-late', 'refresh_token': 'ref-late'}),
+        200,
+      ),
+    );
+    await Future<void>.delayed(Duration.zero);
+    container.dispose();
+  });
+
+  test('restoreSession clears stored session on 401 invalid token', () async {
+    final sessionStorage = SecureSessionStorage(
+      storage: InMemorySecureStorage(),
+    );
+    await sessionStorage.write(
+      const AuthSession(
+        accessToken: 'acc-expired',
+        refreshToken: 'ref-expired',
+        email: 'expired@example.com',
+      ),
+    );
+
+    final repo = SupabaseAuthRepository(
+      httpClient: MockClient(
+        (_) async => http.Response(jsonEncode({'msg': 'Invalid token'}), 401),
+      ),
+      sessionStorage: sessionStorage,
+      supabaseUrl: 'https://example.supabase.co',
+      anonKey: 'anon-key',
+    );
+
+    expect(await repo.restoreSession(), isNull);
+    expect(await sessionStorage.read(), isNull);
+  });
+
+  test(
+    'auth requests time out cleanly and preserve stored session on restore',
+    () async {
+      final sessionStorage = SecureSessionStorage(
+        storage: InMemorySecureStorage(),
+      );
+      await sessionStorage.write(
+        const AuthSession(
+          accessToken: 'acc-saved',
+          refreshToken: 'ref-saved',
+          email: 'slow@example.com',
+        ),
+      );
+
+      final hangingClient = MockClient(
+        (_) => Completer<http.Response>().future,
+      );
+      final repo = SupabaseAuthRepository(
+        httpClient: hangingClient,
+        sessionStorage: sessionStorage,
+        supabaseUrl: 'https://example.supabase.co',
+        anonKey: 'anon-key',
+        requestTimeout: const Duration(milliseconds: 20),
+      );
+
+      final restored = await repo.restoreSession();
+      expect(restored?.accessToken, 'acc-saved');
+
+      final container = ProviderContainer(
+        overrides: [authRepositoryProvider.overrideWithValue(repo)],
+      );
+      addTearDown(container.dispose);
+
+      final controller = container.read(authProvider.notifier);
+      await controller.authenticate('slow@example.com', 'secret123');
+      expect(container.read(authProvider).status, AuthStatus.error);
+      expect(
+        container.read(authProvider).errorMessage,
+        'Authentication request timed out. Please try again.',
+      );
+
+      await repo.signOut('acc-saved');
+      expect(await sessionStorage.read(), isNull);
     },
   );
 }
