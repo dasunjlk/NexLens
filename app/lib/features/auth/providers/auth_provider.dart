@@ -27,16 +27,23 @@ final authRepositoryProvider = Provider<AuthRepository>(
 );
 
 class AuthController extends Notifier<AuthState> {
+  var _disposed = false;
+  var _authEpoch = 0;
+
   @override
   AuthState build() {
+    _disposed = false;
+    ref.onDispose(() => _disposed = true);
     unawaited(restoreSession());
     return const AuthState();
   }
 
   Future<void> restoreSession() async {
+    final epoch = _authEpoch;
     final repository = ref.read(authRepositoryProvider);
     try {
       final restored = await repository.restoreSession();
+      if (_disposed || epoch != _authEpoch) return;
       if (restored != null) {
         state = AuthState(status: AuthStatus.authenticated, session: restored);
       }
@@ -63,14 +70,17 @@ class AuthController extends Notifier<AuthState> {
       return;
     }
 
+    _authEpoch++;
     state = const AuthState(status: AuthStatus.loading);
     final repository = ref.read(authRepositoryProvider);
     try {
       final session = registering
           ? await repository.register(email: email, password: password)
           : await repository.signIn(email: email, password: password);
+      if (_disposed) return;
       state = AuthState(status: AuthStatus.authenticated, session: session);
     } on AuthException catch (error) {
+      if (_disposed) return;
       state = AuthState(status: AuthStatus.error, errorMessage: error.message);
     }
   }
@@ -78,11 +88,14 @@ class AuthController extends Notifier<AuthState> {
   Future<void> refreshSession() async {
     final current = state.session;
     if (current == null) return;
+    _authEpoch++;
     final repository = ref.read(authRepositoryProvider);
     try {
       final refreshed = await repository.refreshSession(current.refreshToken);
+      if (_disposed) return;
       state = AuthState(status: AuthStatus.authenticated, session: refreshed);
     } on AuthException catch (error) {
+      if (_disposed) return;
       state = AuthState(status: AuthStatus.error, errorMessage: error.message);
     }
   }
@@ -92,8 +105,10 @@ class AuthController extends Notifier<AuthState> {
   }
 
   Future<void> signOut() async {
+    _authEpoch++;
     final token = state.session?.accessToken;
     await ref.read(authRepositoryProvider).signOut(token);
+    if (_disposed) return;
     state = const AuthState();
   }
 }
