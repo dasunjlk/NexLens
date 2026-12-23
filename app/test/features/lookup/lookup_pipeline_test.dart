@@ -367,7 +367,10 @@ void main() {
 
       await pipeline.lookup(barcode);
 
-      final cache = await database.getApiCache(barcode);
+      final cache = await database.getApiCache(
+        barcode,
+        provider: CachedLookupRepository.openFoodFactsProvider,
+      );
       expect(cache, isNotNull);
       expect(jsonDecode(cache!.responseJson), freshResponse);
     });
