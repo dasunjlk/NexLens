@@ -327,7 +327,9 @@ void main() {
     );
   });
 
-  test('restoreSession ignores stale completion after concurrent login or disposal', () async {
+  test(
+    'restoreSession ignores stale completion after concurrent login or disposal',
+    () async {
     final restoreCompleter = Completer<http.Response>();
     final sessionStorage = SecureSessionStorage(
       storage: InMemorySecureStorage(),
