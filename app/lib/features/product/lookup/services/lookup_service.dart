@@ -23,7 +23,7 @@ class LookupService {
     required String provider,
     bool includeExpired = false,
   }) async {
-    final cache = await database.getApiCache(cacheKey);
+    final cache = await database.getApiCache(cacheKey, provider: provider);
     if (cache == null || cache.provider != provider) {
       return null;
     }
@@ -38,9 +38,12 @@ class LookupService {
       }
       data = decoded;
     } on FormatException {
-      await (database.delete(
-        database.apiCaches,
-      )..where((row) => row.cacheKey.equals(cacheKey))).go();
+      await (database.delete(database.apiCaches)..where(
+            (row) => row.cacheKey.equals(
+              AppDatabase.scopedApiCacheKey(provider, cacheKey),
+            ),
+          ))
+          .go();
       return null;
     }
 
