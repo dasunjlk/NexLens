@@ -33,6 +33,10 @@ FIXTURE_PATH = (
         "math_equation",
         "barcode_and_text_multilabel",
         "empty_signals_unresolved",
+        "long_algebraic_equation",
+        "subtraction_expression",
+        "division_expression",
+        "single_stray_char_block",
     ],
 )
 def test_prefilter_router_matches_shared_fixtures(case_name: str) -> None:

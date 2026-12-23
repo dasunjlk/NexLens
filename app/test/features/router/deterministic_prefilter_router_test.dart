@@ -240,5 +240,52 @@ void main() {
       );
       expect(output.modelVersion, 'prefilter-v1.1');
     });
+
+    test('routes long algebraic equation strictly to equation (BUG-019)', () async {
+      final router = DeterministicPrefilterRouter(
+        barcodeDecoder: _FakeBarcodeDecoderService(),
+        ocrService: _FakeOnDeviceOCRService(
+          result: OCRResult(
+            text: 'x^2 + 2x + 1 + 3x^3 - 4x^2 + 5x = 0',
+            blocks: ['x^2 + 2x + 1 + 3x^3 - 4x^2 + 5x = 0'],
+          ),
+        ),
+      );
+
+      final output = await router.route(sampleInput);
+
+      expect(output.unresolved, isFalse);
+      expect(output.selectedDomains, [RecognitionDomain.equation]);
+    });
+
+    test('recognizes subtraction and division expressions as equations (BUG-019)', () async {
+      for (final expr in ['3x - 5', 'x/2']) {
+        final router = DeterministicPrefilterRouter(
+          barcodeDecoder: _FakeBarcodeDecoderService(),
+          ocrService: _FakeOnDeviceOCRService(
+            result: OCRResult(text: expr, blocks: [expr]),
+          ),
+        );
+
+        final output = await router.route(sampleInput);
+
+        expect(output.unresolved, isFalse, reason: expr);
+        expect(output.selectedDomains, [RecognitionDomain.equation], reason: expr);
+      }
+    });
+
+    test('does not over-score short stray OCR block as text (BUG-019)', () async {
+      final router = DeterministicPrefilterRouter(
+        barcodeDecoder: _FakeBarcodeDecoderService(),
+        ocrService: _FakeOnDeviceOCRService(
+          result: OCRResult(text: 'a|', blocks: ['a|']),
+        ),
+      );
+
+      final output = await router.route(sampleInput);
+
+      expect(output.unresolved, isTrue);
+      expect(output.selectedDomains, isEmpty);
+    });
   });
 }
