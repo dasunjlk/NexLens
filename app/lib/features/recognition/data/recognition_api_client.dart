@@ -127,12 +127,14 @@ class RecognitionApiClient {
   final http.Client _httpClient;
   final bool _ownsHttpClient;
   final AccessTokenProvider? accessTokenProvider;
+  final AccessTokenProvider? tokenRefresher;
   final Duration timeout;
 
   RecognitionApiClient({
     String baseUrl = 'http://localhost:8000',
     http.Client? httpClient,
     this.accessTokenProvider,
+    this.tokenRefresher,
     this.timeout = const Duration(seconds: 30),
   }) : baseUri = Uri.parse(baseUrl),
        _httpClient = httpClient ?? http.Client(),
@@ -165,16 +167,32 @@ class RecognitionApiClient {
       );
     }
 
-    final headers = <String, String>{
+    final encodedBody = jsonEncode(request.toJson());
+    Map<String, String> buildHeaders(String? bearerToken) => <String, String>{
       'Accept': 'application/json',
       'Content-Type': 'application/json',
-      if (token != null) 'Authorization': 'Bearer $token',
+      if (bearerToken != null) 'Authorization': 'Bearer $bearerToken',
     };
 
     try {
-      final response = await _httpClient
-          .post(url, headers: headers, body: jsonEncode(request.toJson()))
+      var response = await _httpClient
+          .post(url, headers: buildHeaders(token), body: encodedBody)
           .timeout(timeout);
+
+      if (response.statusCode == 401 &&
+          providedToken == null &&
+          tokenRefresher != null) {
+        final refreshedToken = (await tokenRefresher!.call())?.trim();
+        if (refreshedToken != null && refreshedToken.isNotEmpty) {
+          response = await _httpClient
+              .post(
+                url,
+                headers: buildHeaders(refreshedToken),
+                body: encodedBody,
+              )
+              .timeout(timeout);
+        }
+      }
 
       if (response.statusCode == 200) {
         final decoded = jsonDecode(response.body);

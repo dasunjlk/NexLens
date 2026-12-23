@@ -154,5 +154,149 @@ void main() {
         );
       },
     );
+
+    test('recognize refreshes token and retries once on HTTP 401', () async {
+      var calls = 0;
+      var refreshCalls = 0;
+      final mockClient = MockClient((request) async {
+        calls += 1;
+        if (calls == 1) {
+          expect(request.headers['authorization'], 'Bearer expired-token');
+          return http.Response('{"detail":"Token expired"}', 401);
+        }
+        expect(request.headers['authorization'], 'Bearer fresh-token');
+        return http.Response('''{
+            "action": "auto_dispatch",
+            "router_output": {
+              "strategy": "deterministic_prefilter",
+              "candidates": [{"domain": "text", "confidence": 0.9}],
+              "selected_domains": ["text"],
+              "threshold": 0.5,
+              "unresolved": false,
+              "general_description_fallback": true
+            },
+            "results": {}
+          }''', 200);
+      });
+
+      final apiClient = RecognitionApiClient(
+        httpClient: mockClient,
+        accessTokenProvider: () async => 'expired-token',
+        tokenRefresher: () async {
+          refreshCalls += 1;
+          return 'fresh-token';
+        },
+      );
+
+      final response = await apiClient.recognize(
+        RecognizeRequest(input: PipelineInput(imageReference: 'test.jpg')),
+      );
+      expect(calls, 2);
+      expect(refreshCalls, 1);
+      expect(response.action, RoutingAction.autoDispatch);
+    });
+
+    test(
+      'recognize throws 401 if retry after refresh also returns 401',
+      () async {
+        var calls = 0;
+        final mockClient = MockClient((request) async {
+          calls += 1;
+          return http.Response('{"detail":"Still unauthorized"}', 401);
+        });
+
+        final apiClient = RecognitionApiClient(
+          httpClient: mockClient,
+          accessTokenProvider: () async => 'expired-token',
+          tokenRefresher: () async => 'fresh-token',
+        );
+
+        await expectLater(
+          apiClient.recognize(
+            RecognizeRequest(input: PipelineInput(imageReference: 'test.jpg')),
+          ),
+          throwsA(
+            isA<RecognitionApiException>().having(
+              (error) => error.statusCode,
+              'statusCode',
+              401,
+            ),
+          ),
+        );
+        expect(calls, 2);
+      },
+    );
+
+    test('recognize refreshes token and retries once on HTTP 401', () async {
+      var calls = 0;
+      var refreshCalls = 0;
+      final mockClient = MockClient((request) async {
+        calls += 1;
+        if (calls == 1) {
+          expect(request.headers['authorization'], 'Bearer expired-token');
+          return http.Response('{"detail":"Token expired"}', 401);
+        }
+        expect(request.headers['authorization'], 'Bearer fresh-token');
+        return http.Response('''{
+            "action": "auto_dispatch",
+            "router_output": {
+              "strategy": "deterministic_prefilter",
+              "candidates": [{"domain": "text", "confidence": 0.9}],
+              "selected_domains": ["text"],
+              "threshold": 0.5,
+              "unresolved": false,
+              "general_description_fallback": true
+            },
+            "results": {}
+          }''', 200);
+      });
+
+      final apiClient = RecognitionApiClient(
+        httpClient: mockClient,
+        accessTokenProvider: () async => 'expired-token',
+        tokenRefresher: () async {
+          refreshCalls += 1;
+          return 'fresh-token';
+        },
+      );
+
+      final response = await apiClient.recognize(
+        RecognizeRequest(input: PipelineInput(imageReference: 'test.jpg')),
+      );
+      expect(calls, 2);
+      expect(refreshCalls, 1);
+      expect(response.action, RoutingAction.autoDispatch);
+    });
+
+    test(
+      'recognize throws 401 if retry after refresh also returns 401',
+      () async {
+        var calls = 0;
+        final mockClient = MockClient((request) async {
+          calls += 1;
+          return http.Response('{"detail":"Still unauthorized"}', 401);
+        });
+
+        final apiClient = RecognitionApiClient(
+          httpClient: mockClient,
+          accessTokenProvider: () async => 'expired-token',
+          tokenRefresher: () async => 'fresh-token',
+        );
+
+        await expectLater(
+          apiClient.recognize(
+            RecognizeRequest(input: PipelineInput(imageReference: 'test.jpg')),
+          ),
+          throwsA(
+            isA<RecognitionApiException>().having(
+              (error) => error.statusCode,
+              'statusCode',
+              401,
+            ),
+          ),
+        );
+        expect(calls, 2);
+      },
+    );
   });
 }

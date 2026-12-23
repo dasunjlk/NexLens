@@ -43,8 +43,10 @@ final recognitionApiClientProvider = Provider<RecognitionApiClient>((ref) {
 
   final client = RecognitionApiClient(
     baseUrl: backendBaseUrl,
-    accessTokenProvider: () async =>
-        ref.read(authProvider).session?.accessToken,
+    accessTokenProvider: () =>
+        ref.read(authProvider.notifier).getValidAccessToken(),
+    tokenRefresher: () =>
+        ref.read(authProvider.notifier).refreshAndGetAccessToken(),
   );
   ref.onDispose(client.close);
   return client;
