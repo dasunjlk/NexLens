@@ -12,6 +12,7 @@ class GeminiApiClient {
   GeminiApiClient({
     required Uri baseUri,
     required this.accessTokenProvider,
+    this.tokenRefresher,
     http.Client? httpClient,
     this.timeout = const Duration(seconds: 30),
   }) : _baseUri = baseUri,
@@ -39,6 +40,9 @@ class GeminiApiClient {
   /// Supplies the current authenticated user's backend access token.
   final AccessTokenProvider accessTokenProvider;
 
+  /// Refreshes and returns a new access token after an HTTP 401 response.
+  final AccessTokenProvider? tokenRefresher;
+
   /// Request timeout for the backend call.
   final Duration timeout;
 
@@ -64,19 +68,35 @@ class GeminiApiClient {
       body['system_instruction'] = systemInstruction;
     }
 
-    final http.Response response;
+    final encodedBody = jsonEncode(body);
+    Map<String, String> buildHeaders(String bearerToken) => {
+      'Accept': 'application/json',
+      'Content-Type': 'application/json',
+      'Authorization': 'Bearer $bearerToken',
+    };
+
+    http.Response response;
     try {
       response = await _httpClient
           .post(
             _baseUri.resolve(_generatePath),
-            headers: {
-              'Accept': 'application/json',
-              'Content-Type': 'application/json',
-              'Authorization': 'Bearer $token',
-            },
-            body: jsonEncode(body),
+            headers: buildHeaders(token),
+            body: encodedBody,
           )
           .timeout(timeout);
+
+      if (response.statusCode == 401 && tokenRefresher != null) {
+        final refreshedToken = (await tokenRefresher!())?.trim();
+        if (refreshedToken != null && refreshedToken.isNotEmpty) {
+          response = await _httpClient
+              .post(
+                _baseUri.resolve(_generatePath),
+                headers: buildHeaders(refreshedToken),
+                body: encodedBody,
+              )
+              .timeout(timeout);
+        }
+      }
     } on TimeoutException {
       throw const GeminiApiException(message: 'Gemini request timed out.');
     } on http.ClientException {

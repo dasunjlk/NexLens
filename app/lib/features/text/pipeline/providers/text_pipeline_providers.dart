@@ -19,8 +19,10 @@ final geminiApiClientProvider = Provider<GeminiApiClient>((ref) {
 
   final client = GeminiApiClient(
     baseUri: Uri.parse(backendBaseUrl),
-    accessTokenProvider: () async =>
-        ref.read(authProvider).session?.accessToken,
+    accessTokenProvider: () =>
+        ref.read(authProvider.notifier).getValidAccessToken(),
+    tokenRefresher: () =>
+        ref.read(authProvider.notifier).refreshAndGetAccessToken(),
   );
   ref.onDispose(client.close);
   return client;

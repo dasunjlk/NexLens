@@ -100,4 +100,79 @@ void main() {
       expect(container.read(authProvider).errorMessage, 'Invalid credentials');
     },
   );
+
+  String makeJwtWithExp(int expSeconds) {
+    final header = base64Url.encode(utf8.encode('{"alg":"HS256","typ":"JWT"}'));
+    final payload = base64Url.encode(utf8.encode('{"exp":$expSeconds}'));
+    return '$header.$payload.sig';
+  }
+
+  test('isJwtExpired checks exp with skew and ignores non-JWTs', () {
+    final nowSec = DateTime.now().toUtc().millisecondsSinceEpoch ~/ 1000;
+    expect(isJwtExpired('acc-token-1'), isFalse);
+    expect(isJwtExpired(makeJwtWithExp(nowSec - 10)), isTrue);
+    expect(isJwtExpired(makeJwtWithExp(nowSec + 10)), isTrue);
+    expect(isJwtExpired(makeJwtWithExp(nowSec + 120)), isFalse);
+  });
+
+  test(
+    'getValidAccessToken refreshes expired JWT once across concurrent calls',
+    () async {
+      final nowSec = DateTime.now().toUtc().millisecondsSinceEpoch ~/ 1000;
+      final expiredJwt = makeJwtWithExp(nowSec - 5);
+      final freshJwt = makeJwtWithExp(nowSec + 600);
+
+      final sessionStorage = SecureSessionStorage(
+        storage: InMemorySecureStorage(),
+      );
+      await sessionStorage.write(
+        AuthSession(
+          accessToken: expiredJwt,
+          refreshToken: 'ref-1',
+          email: 'person@example.com',
+        ),
+      );
+
+      var refreshCalls = 0;
+      final client = MockClient((request) async {
+        if (request.url.queryParameters['grant_type'] == 'refresh_token') {
+          refreshCalls += 1;
+          await Future<void>.delayed(const Duration(milliseconds: 20));
+          return http.Response(
+            jsonEncode({
+              'access_token': refreshCalls == 1 ? expiredJwt : freshJwt,
+              'refresh_token': 'ref-${refreshCalls + 1}',
+              'user': {'email': 'person@example.com'},
+            }),
+            200,
+          );
+        }
+        return http.Response('{}', 404);
+      });
+
+      final repo = SupabaseAuthRepository(
+        httpClient: client,
+        sessionStorage: sessionStorage,
+        supabaseUrl: 'https://example.supabase.co',
+        anonKey: 'anon-key',
+      );
+      final container = ProviderContainer(
+        overrides: [authRepositoryProvider.overrideWithValue(repo)],
+      );
+      addTearDown(container.dispose);
+
+      final controller = container.read(authProvider.notifier);
+      await controller.restoreSession();
+      expect(refreshCalls, 1);
+
+      // Concurrent getValidAccessToken calls on expired JWT should trigger only
+      // one single-flight refresh (refreshCalls goes 1 -> 2, not 3).
+      final tokens = await Future.wait([
+        controller.getValidAccessToken(),
+        controller.getValidAccessToken(),
+      ]);
+      expect(refreshCalls, 2);
+      expect(tokens, [freshJwt, freshJwt]);
+    },
+  );
 }

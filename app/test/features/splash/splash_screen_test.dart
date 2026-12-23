@@ -1,17 +1,64 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nexlens/features/auth/data/auth_repository.dart';
+import 'package:nexlens/features/auth/providers/auth_provider.dart';
 import 'package:nexlens/features/splash/presentation/splash_screen.dart';
 
+class _FakeAuthRepository implements AuthRepository {
+  _FakeAuthRepository({this.restoredSession});
+
+  final AuthSession? restoredSession;
+
+  @override
+  Future<AuthSession?> restoreSession() async => restoredSession;
+
+  @override
+  Future<AuthSession> refreshSession(String refreshToken) =>
+      throw UnimplementedError();
+
+  @override
+  Future<AuthSession> register({
+    required String email,
+    required String password,
+  }) => throw UnimplementedError();
+
+  @override
+  Future<AuthSession> signIn({
+    required String email,
+    required String password,
+  }) => throw UnimplementedError();
+
+  @override
+  Future<void> signOut(String? accessToken) async {}
+}
+
 void main() {
-  Future<void> pumpSplash(WidgetTester tester, {required Size size}) async {
+  Future<void> pumpSplash(
+    WidgetTester tester, {
+    required Size size,
+    AuthSession? restoredSession,
+  }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
     await tester.pumpWidget(
-      const ProviderScope(child: MaterialApp(home: SplashScreen())),
+      ProviderScope(
+        overrides: [
+          authRepositoryProvider.overrideWithValue(
+            _FakeAuthRepository(restoredSession: restoredSession),
+          ),
+        ],
+        child: MaterialApp(
+          home: const SplashScreen(),
+          routes: {
+            '/login': (_) => const Scaffold(body: Text('Login Route')),
+            '/capture': (_) => const Scaffold(body: Text('Capture Route')),
+          },
+        ),
+      ),
     );
   }
 
@@ -32,6 +79,27 @@ void main() {
 
       await tester.pump(const Duration(milliseconds: 2500));
       await tester.pumpAndSettle();
+      expect(find.text('Login Route'), findsOneWidget);
     });
   }
+
+  testWidgets('SplashScreen routes to /capture when session is restored', (
+    tester,
+  ) async {
+    await pumpSplash(
+      tester,
+      size: const Size(400, 800),
+      restoredSession: const AuthSession(
+        accessToken: 'acc-restored',
+        refreshToken: 'ref-restored',
+        email: 'user@example.com',
+      ),
+    );
+
+    await tester.pump(const Duration(milliseconds: 2500));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Capture Route'), findsOneWidget);
+    expect(find.text('Login Route'), findsNothing);
+  });
 }

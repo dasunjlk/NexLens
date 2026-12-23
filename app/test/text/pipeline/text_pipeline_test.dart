@@ -198,4 +198,64 @@ void main() {
       ),
     );
   });
+
+  test(
+    'GeminiApiClient refreshes token and retries once on HTTP 401',
+    () async {
+      var calls = 0;
+      var refreshCalls = 0;
+      final client = GeminiApiClient(
+        baseUri: Uri.parse('https://backend.example'),
+        accessTokenProvider: () => 'expired-token',
+        tokenRefresher: () async {
+          refreshCalls += 1;
+          return 'fresh-token';
+        },
+        httpClient: MockClient((request) async {
+          calls += 1;
+          if (calls == 1) {
+            expect(request.headers['authorization'], 'Bearer expired-token');
+            return http.Response('{"detail":"Token expired"}', 401);
+          }
+          expect(request.headers['authorization'], 'Bearer fresh-token');
+          return http.Response('{"text":"Refreshed"}', 200);
+        }),
+      );
+
+      final text = await client.generate(prompt: 'A prompt');
+      expect(text, 'Refreshed');
+      expect(calls, 2);
+      expect(refreshCalls, 1);
+    },
+  );
+
+  test(
+    'GeminiApiClient refreshes token and retries once on HTTP 401',
+    () async {
+      var calls = 0;
+      var refreshCalls = 0;
+      final client = GeminiApiClient(
+        baseUri: Uri.parse('https://backend.example'),
+        accessTokenProvider: () => 'expired-token',
+        tokenRefresher: () async {
+          refreshCalls += 1;
+          return 'fresh-token';
+        },
+        httpClient: MockClient((request) async {
+          calls += 1;
+          if (calls == 1) {
+            expect(request.headers['authorization'], 'Bearer expired-token');
+            return http.Response('{"detail":"Token expired"}', 401);
+          }
+          expect(request.headers['authorization'], 'Bearer fresh-token');
+          return http.Response('{"text":"Refreshed"}', 200);
+        }),
+      );
+
+      final text = await client.generate(prompt: 'A prompt');
+      expect(text, 'Refreshed');
+      expect(calls, 2);
+      expect(refreshCalls, 1);
+    },
+  );
 }
