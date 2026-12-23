@@ -178,51 +178,48 @@ void main() {
     },
   );
 
-  test(
-    'refreshAndGetAccessToken returns null when refresh fails',
-    () async {
-      final sessionStorage = SecureSessionStorage(
-        storage: InMemorySecureStorage(),
-      );
-      await sessionStorage.write(
-        const AuthSession(
-          accessToken: 'acc-expired',
-          refreshToken: 'ref-1',
-          email: 'person@example.com',
-        ),
-      );
+  test('refreshAndGetAccessToken returns null when refresh fails', () async {
+    final sessionStorage = SecureSessionStorage(
+      storage: InMemorySecureStorage(),
+    );
+    await sessionStorage.write(
+      const AuthSession(
+        accessToken: 'acc-expired',
+        refreshToken: 'ref-1',
+        email: 'person@example.com',
+      ),
+    );
 
-      var calls = 0;
-      final repo = SupabaseAuthRepository(
-        httpClient: MockClient((_) async {
-          calls += 1;
-          if (calls == 1) {
-            return http.Response(
-              jsonEncode({
-                'access_token': 'acc-expired',
-                'refresh_token': 'ref-2',
-                'user': {'email': 'person@example.com'},
-              }),
-              200,
-            );
-          }
-          return http.Response(jsonEncode({'msg': 'Invalid grant'}), 401);
-        }),
-        sessionStorage: sessionStorage,
-        supabaseUrl: 'https://example.supabase.co',
-        anonKey: 'anon-key',
-      );
+    var calls = 0;
+    final repo = SupabaseAuthRepository(
+      httpClient: MockClient((_) async {
+        calls += 1;
+        if (calls == 1) {
+          return http.Response(
+            jsonEncode({
+              'access_token': 'acc-expired',
+              'refresh_token': 'ref-2',
+              'user': {'email': 'person@example.com'},
+            }),
+            200,
+          );
+        }
+        return http.Response(jsonEncode({'msg': 'Invalid grant'}), 401);
+      }),
+      sessionStorage: sessionStorage,
+      supabaseUrl: 'https://example.supabase.co',
+      anonKey: 'anon-key',
+    );
 
-      final container = ProviderContainer(
-        overrides: [authRepositoryProvider.overrideWithValue(repo)],
-      );
-      addTearDown(container.dispose);
+    final container = ProviderContainer(
+      overrides: [authRepositoryProvider.overrideWithValue(repo)],
+    );
+    addTearDown(container.dispose);
 
-      final controller = container.read(authProvider.notifier);
-      await controller.restoreSession();
-      expect(await controller.refreshAndGetAccessToken(), isNull);
-    },
-  );
+    final controller = container.read(authProvider.notifier);
+    await controller.restoreSession();
+    expect(await controller.refreshAndGetAccessToken(), isNull);
+  });
 
   test(
     'restoreSession preserves valid stored session when offline or on 5xx',
@@ -327,9 +324,7 @@ void main() {
     );
   });
 
-  test(
-    'restoreSession ignores stale completion after concurrent login or disposal',
-    () async {
+  test('restoreSession ignores stale completion after concurrent login or disposal', () async {
     final restoreCompleter = Completer<http.Response>();
     final sessionStorage = SecureSessionStorage(
       storage: InMemorySecureStorage(),
