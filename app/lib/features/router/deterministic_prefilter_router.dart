@@ -176,7 +176,10 @@ class DeterministicPrefilterRouter implements BaseRouterStrategy {
     var proseCount = 0;
     for (final token in tokens) {
       total++;
-      final cleaned = token.replaceAll(RegExp(r'''^[.,;:!?"'()\[\]{}]+|[.,;:!?"'()\[\]{}]+$'''), '');
+      final cleaned = token.replaceAll(
+        RegExp(r'''^[.,;:!?"'()\[\]{}]+|[.,;:!?"'()\[\]{}]+$'''),
+        '',
+      );
       if (_proseWordPattern.hasMatch(cleaned)) {
         proseCount++;
       }
