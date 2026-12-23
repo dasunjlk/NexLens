@@ -206,89 +206,83 @@ void main() {
     );
   });
 
-  test(
-    'restoreSession ignores stale completion after concurrent login or disposal',
-    () async {
-      final restoreCompleter = Completer<http.Response>();
-      final sessionStorage = SecureSessionStorage(
-        storage: InMemorySecureStorage(),
-      );
-      await sessionStorage.write(
-        const AuthSession(
-          accessToken: 'acc-old',
-          refreshToken: 'ref-old',
-          email: 'old@example.com',
-        ),
-      );
+  test('restoreSession ignores stale completion after concurrent login or disposal', () async {
+    final restoreCompleter = Completer<http.Response>();
+    final sessionStorage = SecureSessionStorage(
+      storage: InMemorySecureStorage(),
+    );
+    await sessionStorage.write(
+      const AuthSession(
+        accessToken: 'acc-old',
+        refreshToken: 'ref-old',
+        email: 'old@example.com',
+      ),
+    );
 
-      final repo = SupabaseAuthRepository(
-        httpClient: MockClient((request) {
-          if (request.url.queryParameters['grant_type'] == 'refresh_token') {
-            return restoreCompleter.future;
-          }
-          return Future.value(
-            http.Response(
-              jsonEncode({
-                'access_token': 'acc-new',
-                'refresh_token': 'ref-new',
-                'user': {'email': 'new@example.com'},
-              }),
-              200,
-            ),
-          );
+    final repo = SupabaseAuthRepository(
+      httpClient: MockClient((request) {
+        if (request.url.queryParameters['grant_type'] == 'refresh_token') {
+          return restoreCompleter.future;
+        }
+        return Future.value(
+          http.Response(
+            jsonEncode({
+              'access_token': 'acc-new',
+              'refresh_token': 'ref-new',
+              'user': {'email': 'new@example.com'},
+            }),
+            200,
+          ),
+        );
+      }),
+      sessionStorage: sessionStorage,
+      supabaseUrl: 'https://example.supabase.co',
+      anonKey: 'anon-key',
+    );
+
+    final container = ProviderContainer(
+      overrides: [authRepositoryProvider.overrideWithValue(repo)],
+    );
+    final controller = container.read(authProvider.notifier);
+
+    await controller.authenticate('new@example.com', 'secret123');
+    expect(container.read(authProvider).session?.accessToken, 'acc-new');
+
+    restoreCompleter.complete(
+      http.Response(
+        jsonEncode({
+          'access_token': 'acc-stale',
+          'refresh_token': 'ref-stale',
+          'user': {'email': 'old@example.com'},
         }),
-        sessionStorage: sessionStorage,
-        supabaseUrl: 'https://example.supabase.co',
-        anonKey: 'anon-key',
-      );
+        200,
+      ),
+    );
+    await Future<void>.delayed(Duration.zero);
+    expect(container.read(authProvider).session?.accessToken, 'acc-new');
 
-      final container = ProviderContainer(
-        overrides: [authRepositoryProvider.overrideWithValue(repo)],
-      );
-      final controller = container.read(authProvider.notifier);
-
-      await controller.authenticate('new@example.com', 'secret123');
-      expect(container.read(authProvider).session?.accessToken, 'acc-new');
-
-      restoreCompleter.complete(
-        http.Response(
-          jsonEncode({
-            'access_token': 'acc-stale',
-            'refresh_token': 'ref-stale',
-            'user': {'email': 'old@example.com'},
-          }),
-          200,
-        ),
-      );
-      await Future<void>.delayed(Duration.zero);
-      expect(container.read(authProvider).session?.accessToken, 'acc-new');
-
-      // Also verify disposal during in-flight restoreSession does not throw.
-      final disposeCompleter = Completer<http.Response>();
-      final repo2 = SupabaseAuthRepository(
-        httpClient: MockClient((_) => disposeCompleter.future),
-        sessionStorage: sessionStorage,
-        supabaseUrl: 'https://example.supabase.co',
-        anonKey: 'anon-key',
-      );
-      final container2 = ProviderContainer(
-        overrides: [authRepositoryProvider.overrideWithValue(repo2)],
-      );
-      container2.read(authProvider);
-      container2.dispose();
-      disposeCompleter.complete(
-        http.Response(
-          jsonEncode({
-            'access_token': 'acc-late',
-            'refresh_token': 'ref-late',
-          }),
-          200,
-        ),
-      );
-      await Future<void>.delayed(Duration.zero);
-      container.dispose();
-    },
-  );
+    // Also verify disposal during in-flight restoreSession does not throw.
+    final disposeCompleter = Completer<http.Response>();
+    final repo2 = SupabaseAuthRepository(
+      httpClient: MockClient((_) => disposeCompleter.future),
+      sessionStorage: sessionStorage,
+      supabaseUrl: 'https://example.supabase.co',
+      anonKey: 'anon-key',
+    );
+    final container2 = ProviderContainer(
+      overrides: [authRepositoryProvider.overrideWithValue(repo2)],
+    );
+    container2.read(authProvider);
+    container2.dispose();
+    disposeCompleter.complete(
+      http.Response(
+        jsonEncode({'access_token': 'acc-late', 'refresh_token': 'ref-late'}),
+        200,
+      ),
+    );
+    await Future<void>.delayed(Duration.zero);
+    container.dispose();
+  });
 
   test('restoreSession clears stored session on 401 invalid token', () async {
     final sessionStorage = SecureSessionStorage(
