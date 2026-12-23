@@ -1,5 +1,6 @@
 """Deterministic pre-filter router strategy (ADR-05; AI/ML §4.5; T022)."""
 
+import re
 from time import perf_counter
 from typing import Any
 
@@ -21,6 +22,13 @@ from app.services.router import (
 
 _STRONG_MATH_OPERATORS = frozenset("=+×÷√∫∑∏≈≠≤≥±^")
 _ALL_MATH_CHARS = _STRONG_MATH_OPERATORS | frozenset("-*/()")
+_WEAK_MATH_PATTERN = re.compile(
+    r"(?:(?<![A-Za-z])[A-Za-z](?![A-Za-z])\s*[-/]\s*[A-Za-z0-9]+"
+    r"|[0-9]+\s*[-/]\s*(?<![A-Za-z])[A-Za-z](?![A-Za-z])"
+    r"|[0-9]+\s*/\s*[0-9]+)"
+)
+_PROSE_WORD_PATTERN = re.compile(r"^[A-Za-z]{3,}$")
+_MIN_PROSE_WORD_RATIO = 0.35
 
 
 class PrefilterConfig(BaseModel):
@@ -57,12 +65,25 @@ class PrefilterConfig(BaseModel):
         )
 
 
+def _prose_word_ratio(text: str) -> float:
+    tokens = text.split()
+    if not tokens:
+        return 0.0
+    prose_count = 0
+    for token in tokens:
+        cleaned = token.strip(".,;:!?\"'()[]{}")
+        if _PROSE_WORD_PATTERN.match(cleaned):
+            prose_count += 1
+    return prose_count / len(tokens)
+
+
 def _is_math_heavy(text: str, config: PrefilterConfig) -> bool:
     non_whitespace = "".join(text.split())
     if len(non_whitespace) < config.min_math_chars:
         return False
     has_strong_operator = any(ch in _STRONG_MATH_OPERATORS for ch in non_whitespace)
-    if not has_strong_operator:
+    has_weak_math = bool(_WEAK_MATH_PATTERN.search(text))
+    if not has_strong_operator and not has_weak_math:
         return False
     math_char_count = sum(1 for ch in non_whitespace if ch in _ALL_MATH_CHARS)
     return (math_char_count / len(non_whitespace)) >= config.math_symbol_ratio_threshold
@@ -102,10 +123,7 @@ def score_prefilter_signals(
 
     trimmed = ocr_text.strip()
     if trimmed:
-        has_sufficient_text = (
-            len(trimmed) >= config.min_text_chars
-            or len(ocr_blocks) >= config.min_text_blocks
-        )
+        has_sufficient_text = len(trimmed) >= config.min_text_chars
         if _is_math_heavy(trimmed, config):
             candidates.append(
                 RouterCandidate(
@@ -114,11 +132,17 @@ def score_prefilter_signals(
                     rationale="ocr_math_symbols",
                 )
             )
-            if len(trimmed) >= config.min_text_chars * 2:
+            if (
+                len(trimmed) >= config.min_text_chars * 2
+                and _prose_word_ratio(trimmed) >= _MIN_PROSE_WORD_RATIO
+            ):
                 candidates.append(
                     RouterCandidate(
                         domain=RecognitionDomain.TEXT,
-                        confidence=config.ocr_text_confidence,
+                        confidence=min(
+                            config.ocr_text_confidence,
+                            config.math_symbol_confidence,
+                        ),
                         rationale="ocr_text_detected",
                     )
                 )
