@@ -144,7 +144,7 @@ class RecognitionNotifier extends Notifier<RecognitionState> {
 
       if (response.action == RoutingAction.autoDispatch) {
         if (response.results.isNotEmpty) {
-          final result = response.results.values.first;
+          final result = selectPrimaryResult(response);
           if (result.unresolved) {
             final detail = result.warnings.isEmpty
                 ? result.label ??
@@ -269,4 +269,23 @@ class RecognitionNotifier extends Notifier<RecognitionState> {
   void reset() {
     state = const RecognitionState();
   }
+}
+
+/// Selects the primary result from a multi-label [RecognizeResponse],
+/// preferring specific domains over generic `text` when both are present.
+UnifiedResult selectPrimaryResult(RecognizeResponse response) {
+  const priorityOrder = [
+    RecognitionDomain.packagedProduct,
+    RecognitionDomain.equation,
+    RecognitionDomain.preparedFood,
+    RecognitionDomain.floraFauna,
+    RecognitionDomain.text,
+  ];
+  for (final domain in priorityOrder) {
+    final result = response.results[domain.wireValue];
+    if (result != null) {
+      return result;
+    }
+  }
+  return response.results.values.first;
 }
