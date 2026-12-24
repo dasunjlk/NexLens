@@ -91,7 +91,7 @@ async def recognize(
             router_output = router_registry.route_with(
                 strategy_id,
                 payload.input,
-                threshold=payload.threshold if payload.threshold is not None else 0.5,
+                threshold=payload.threshold,
             )
         except KeyError as exc:
             raise HTTPException(
