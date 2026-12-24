@@ -155,7 +155,11 @@ def test_generate_enables_and_validates_structured_json_output() -> None:
 
     assert captured["body"]["generationConfig"] == {
         "responseMimeType": "application/json",
-        "responseSchema": schema,
+        "responseSchema": {
+            "type": "object",
+            "properties": {"answer": {"type": "string"}},
+            "required": ["answer"],
+        },
     }
     assert result.parsed_json == {"answer": "42"}
 
