@@ -58,7 +58,7 @@ def create_app(
 
         eq_pipeline = EquationPipeline(gemini_client=application.state.gemini_client)
         pipeline_registry.register(eq_pipeline, domain=RecognitionDomain.EQUATION)
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         logger.critical("Failed to register EquationPipeline: %s", exc, exc_info=True)
         application.state.equation_pipeline_error = str(exc)
         application.state.pipeline_degraded = True
