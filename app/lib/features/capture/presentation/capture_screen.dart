@@ -35,9 +35,8 @@ class CaptureScreen extends ConsumerWidget {
     ref.listen<RecognitionState>(recognitionProvider, (previous, next) {
       if (next.persistenceWarning != null &&
           next.persistenceWarning != previous?.persistenceWarning) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(next.persistenceWarning!)),
-        );
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(next.persistenceWarning!)));
       }
 
       if (next.errorMessage != null &&

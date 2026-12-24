@@ -601,90 +601,84 @@ void main() {
     }
   });
 
-  test(
-    'recognizeImage maps RecognitionApiException and unexpected errors to friendly messages',
-    () async {
-      final tempDir = await Directory.systemTemp.createTemp('nexlens-test');
-      final imageFile = await File('${tempDir.path}/capture.jpg').create();
-      await imageFile.writeAsBytes([1, 2, 3]);
-      final mockClient = _MockRecognitionApiClient(
-        error: RecognitionApiException(
-          'Rate limit exceeded. Please try again later.',
-          statusCode: 429,
+  test('recognizeImage maps RecognitionApiException and unexpected errors to friendly messages', () async {
+    final tempDir = await Directory.systemTemp.createTemp('nexlens-test');
+    final imageFile = await File('${tempDir.path}/capture.jpg').create();
+    await imageFile.writeAsBytes([1, 2, 3]);
+    final mockClient = _MockRecognitionApiClient(
+      error: RecognitionApiException(
+        'Rate limit exceeded. Please try again later.',
+        statusCode: 429,
+      ),
+    );
+    final container = ProviderContainer(
+      overrides: [
+        recognitionApiClientProvider.overrideWithValue(mockClient),
+        recognitionBarcodeDecoderProvider.overrideWithValue(
+          _FakeBarcodeDecoder(const []),
         ),
+        recognitionOcrServiceProvider.overrideWithValue(
+          _FakeOcrService(OCRResult.empty()),
+        ),
+      ],
+    );
+
+    try {
+      await container
+          .read(recognitionProvider.notifier)
+          .recognizeImage(imageFile.path);
+
+      final state = container.read(recognitionProvider);
+      expect(state.errorMessage, isNotNull);
+      expect(state.errorMessage, isNot(contains('RecognitionApiException')));
+      expect(state.errorMessage, isNot(contains('status:')));
+      expect(
+        state.errorMessage,
+        equals('Too many requests. Please wait a moment and try again.'),
       );
-      final container = ProviderContainer(
-        overrides: [
-          recognitionApiClientProvider.overrideWithValue(mockClient),
-          recognitionBarcodeDecoderProvider.overrideWithValue(
-            _FakeBarcodeDecoder(const []),
-          ),
-          recognitionOcrServiceProvider.overrideWithValue(
-            _FakeOcrService(OCRResult.empty()),
-          ),
-        ],
+    } finally {
+      container.dispose();
+      await tempDir.delete(recursive: true);
+    }
+  });
+
+  test('recognizeImage sets persistenceWarning when saving history fails without discarding result', () async {
+    final tempDir = await Directory.systemTemp.createTemp('nexlens-test');
+    final imageFile = await File('${tempDir.path}/capture.jpg').create();
+    await imageFile.writeAsBytes([1, 2, 3]);
+    final mockClient = _MockRecognitionApiClient();
+    final container = ProviderContainer(
+      overrides: [
+        recognitionApiClientProvider.overrideWithValue(mockClient),
+        recognitionBarcodeDecoderProvider.overrideWithValue(
+          _FakeBarcodeDecoder(const []),
+        ),
+        recognitionOcrServiceProvider.overrideWithValue(
+          _FakeOcrService(OCRResult.empty()),
+        ),
+        historyRepositoryProvider.overrideWith(
+          (ref) async => throw StateError('DB unavailable'),
+        ),
+      ],
+    );
+
+    try {
+      await container
+          .read(recognitionProvider.notifier)
+          .recognizeImage(imageFile.path);
+
+      final state = container.read(recognitionProvider);
+      expect(state.errorMessage, isNull);
+      expect(state.activeResult?.domain, RecognitionDomain.equation);
+      expect(
+        state.persistenceWarning,
+        equals('Result could not be saved to history.'),
       );
-
-      try {
-        await container
-            .read(recognitionProvider.notifier)
-            .recognizeImage(imageFile.path);
-
-        final state = container.read(recognitionProvider);
-        expect(state.errorMessage, isNotNull);
-        expect(state.errorMessage, isNot(contains('RecognitionApiException')));
-        expect(state.errorMessage, isNot(contains('status:')));
-        expect(
-          state.errorMessage,
-          equals('Too many requests. Please wait a moment and try again.'),
-        );
-      } finally {
-        container.dispose();
-        await tempDir.delete(recursive: true);
-      }
-    },
-  );
-
-  test(
-    'recognizeImage sets persistenceWarning when saving history fails without discarding result',
-    () async {
-      final tempDir = await Directory.systemTemp.createTemp('nexlens-test');
-      final imageFile = await File('${tempDir.path}/capture.jpg').create();
-      await imageFile.writeAsBytes([1, 2, 3]);
-      final mockClient = _MockRecognitionApiClient();
-      final container = ProviderContainer(
-        overrides: [
-          recognitionApiClientProvider.overrideWithValue(mockClient),
-          recognitionBarcodeDecoderProvider.overrideWithValue(
-            _FakeBarcodeDecoder(const []),
-          ),
-          recognitionOcrServiceProvider.overrideWithValue(
-            _FakeOcrService(OCRResult.empty()),
-          ),
-          historyRepositoryProvider.overrideWith(
-            (ref) async => throw StateError('DB unavailable'),
-          ),
-        ],
-      );
-
-      try {
-        await container
-            .read(recognitionProvider.notifier)
-            .recognizeImage(imageFile.path);
-
-        final state = container.read(recognitionProvider);
-        expect(state.errorMessage, isNull);
-        expect(state.activeResult?.domain, RecognitionDomain.equation);
-        expect(
-          state.persistenceWarning,
-          equals('Result could not be saved to history.'),
-        );
-      } finally {
-        container.dispose();
-        await tempDir.delete(recursive: true);
-      }
-    },
-  );
+    } finally {
+      container.dispose();
+      await tempDir.delete(recursive: true);
+    }
+  });
 }
 
 class _MockRecognitionApiClient extends RecognitionApiClient {
