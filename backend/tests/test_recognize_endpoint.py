@@ -158,7 +158,7 @@ def test_recognize_surfaces_degraded_reason_and_router_warnings(
     monkeypatch: object,
 ) -> None:
     client = _build_client(monkeypatch)
-    stub = _StubRouter(
+    stub = StubRouterStrategy(
         RouterOutput(
             strategy=RouterStrategy.VISION_CLASSIFIER,
             candidates=[],
