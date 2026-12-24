@@ -67,7 +67,11 @@ class RouterStrategyRegistry:
     ) -> RouterOutput:
         """Execute a registered routing strategy and verify the RouterOutput contract."""
         strategy = self.get(strategy_id)
-        output = strategy.route(pipeline_input, threshold=threshold) if threshold is not None else strategy.route(pipeline_input)
+        output = (
+            strategy.route(pipeline_input, threshold=threshold)
+            if threshold is not None
+            else strategy.route(pipeline_input)
+        )
         if not isinstance(output, RouterOutput):
             raise TypeError(f"router strategy {strategy_id!r} must return RouterOutput")
         return output
