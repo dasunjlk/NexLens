@@ -19,6 +19,7 @@ from app.services.gemini_client import (
     GeminiRateLimitError,
     GeminiTimeoutError,
     GeminiUnavailableError,
+    to_gemini_response_schema,
 )
 
 
@@ -162,6 +163,37 @@ def test_generate_enables_and_validates_structured_json_output() -> None:
         },
     }
     assert result.parsed_json == {"answer": "42"}
+
+
+def test_to_gemini_response_schema_converts_nullable_unions() -> None:
+    schema = {
+        "type": "object",
+        "additionalProperties": False,
+        "properties": {
+            "candidates": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "additionalProperties": False,
+                    "properties": {
+                        "label": {"type": ["string", "null"]},
+                        "rationale": {"type": ["null", "string"]},
+                    },
+                },
+            }
+        },
+    }
+
+    converted = to_gemini_response_schema(schema)
+
+    assert "additionalProperties" not in converted
+    item_schema = converted["properties"]["candidates"]["items"]
+    assert "additionalProperties" not in item_schema
+    assert item_schema["properties"]["label"] == {"type": "string", "nullable": True}
+    assert item_schema["properties"]["rationale"] == {
+        "type": "string",
+        "nullable": True,
+    }
 
 
 def test_generate_rejects_structured_text_that_does_not_match_schema() -> None:

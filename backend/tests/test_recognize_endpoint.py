@@ -152,3 +152,34 @@ def test_recognize_unknown_strategy_returns_400(monkeypatch: object) -> None:
 
     resp = client.post("/v1/recognize", json=payload, headers=_auth_headers())
     assert resp.status_code == 400
+
+
+def test_recognize_surfaces_degraded_reason_and_router_warnings(
+    monkeypatch: object,
+) -> None:
+    client = _build_client(monkeypatch)
+    stub = _StubRouter(
+        RouterOutput(
+            strategy=RouterStrategy.VISION_CLASSIFIER,
+            candidates=[],
+            threshold=0.5,
+        )
+    )
+    stub.last_degraded_reason = "vlm_upstream_unavailable"  # type: ignore[attr-defined]
+    cast_app = cast(FastAPI, client.app)
+    cast_app.state.router_registry.register(stub)
+
+    payload = {
+        "input": {
+            "image_reference": "img://degraded-1",
+            "context": ContextEnvelope().model_dump(),
+        },
+        "strategy_id": "stub_router",
+        "threshold": 0.5,
+    }
+
+    resp = client.post("/v1/recognize", json=payload, headers=_auth_headers())
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["degraded_reason"] == "vlm_upstream_unavailable"
+    assert body["router_warnings"] == ["router_degraded:vlm_upstream_unavailable"]
