@@ -1,7 +1,10 @@
 from __future__ import annotations
 
+import ast
 import asyncio
+import concurrent.futures
 import json
+import multiprocessing
 import re
 from collections.abc import Callable, Coroutine
 from typing import Any, TypeVar
@@ -41,6 +44,11 @@ _SYMPY_TRANSFORMS = standard_transformations + (
     convert_xor,
 )
 
+_MAX_EXPRESSION_LENGTH = 200
+_MAX_AST_NODES = 120
+_MAX_EXPONENT_MAGNITUDE = 12
+_SOLVE_TIMEOUT_SECONDS = 4.0
+
 
 def _normalize_math_text(raw: str) -> str:
     text = raw.strip()
@@ -58,6 +66,208 @@ def _normalize_math_text(raw: str) -> str:
     # Collapse whitespace
     text = re.sub(r"\s+", " ", text).strip()
     return text
+
+
+def _validate_expression_complexity(expr_text: str) -> None:
+    if len(expr_text) > _MAX_EXPRESSION_LENGTH:
+        raise ValueError(
+            f"Expression exceeds max length ({_MAX_EXPRESSION_LENGTH} chars)."
+        )
+
+    try:
+        tree = ast.parse(expr_text, mode="eval")
+    except SyntaxError:
+        return
+
+    for node_count, node in enumerate(ast.walk(tree), start=1):
+        if node_count > _MAX_AST_NODES:
+            raise ValueError("Expression exceeds AST node complexity limit.")
+
+        if (
+            isinstance(node, ast.BinOp)
+            and isinstance(node.op, ast.Pow)
+            and isinstance(node.right, ast.Constant)
+            and isinstance(node.right.value, (int, float))
+            and not isinstance(node.right.value, bool)
+            and abs(node.right.value) > _MAX_EXPONENT_MAGNITUDE
+        ):
+            raise ValueError(
+                f"Exponent exceeds max magnitude ({_MAX_EXPONENT_MAGNITUDE})."
+            )
+
+
+def _solve_normalized_expression_worker(
+    raw_expression: str,
+    normalized: str,
+    transforms: Any,
+) -> dict[str, Any]:
+    steps: list[dict[str, Any]] = [
+        {
+            "step": 1,
+            "title": "Parse and confirm expression",
+            "detail": (
+                f"Parsed input '{raw_expression}' into normalized form "
+                f"'{normalized}' for confirmation."
+            ),
+            "math": normalized,
+        }
+    ]
+
+    if "=" in normalized:
+        parts = normalized.split("=")
+        if len(parts) != 2 or not parts[0].strip() or not parts[1].strip():
+            raise ValueError(
+                "Equation must have exactly one '=' with both sides non-empty"
+            )
+
+        lhs_text = parts[0].strip()
+        rhs_text = parts[1].strip()
+        _validate_expression_complexity(lhs_text)
+        _validate_expression_complexity(rhs_text)
+
+        lhs_expr = parse_expr(lhs_text, transformations=transforms)
+        rhs_expr = parse_expr(rhs_text, transformations=transforms)
+        equation = sp.Eq(lhs_expr, rhs_expr)
+        parsed_str = f"{sp.sstr(lhs_expr)} = {sp.sstr(rhs_expr)}"
+        steps[0][
+            "detail"
+        ] = f"Parsed equation '{parsed_str}'. Confirm this expression before reviewing the solution."
+        steps[0]["math"] = parsed_str
+
+        rearranged = sp.simplify(lhs_expr - rhs_expr)
+        steps.append(
+            {
+                "step": 2,
+                "title": "Move all terms to one side",
+                "detail": "Rewrite the equation as f(x) = 0.",
+                "math": f"{sp.sstr(rearranged)} = 0",
+            }
+        )
+
+        symbols = sorted(equation.free_symbols, key=lambda s: s.name)
+        if not symbols:
+            is_true = bool(sp.simplify(equation))
+            answer_str = "True identity" if is_true else "False statement (no solution)"
+            steps.append(
+                {
+                    "step": 3,
+                    "title": "Evaluate truth statement",
+                    "detail": "No variable symbols present; checked equality directly.",
+                    "math": answer_str,
+                }
+            )
+            return {
+                "raw_expression": raw_expression,
+                "parsed_expression": parsed_str,
+                "confirmation_prompt": f"Confirm equation: {parsed_str}",
+                "variables": [],
+                "solutions": [],
+                "answer": answer_str,
+                "steps": steps,
+            }
+
+        target_symbol = symbols[0]
+        sols = sp.solve(equation, target_symbol)
+        formatted_sols = [sp.sstr(s) for s in sols]
+        steps.append(
+            {
+                "step": 3,
+                "title": f"Solve symbolically for {target_symbol.name}",
+                "detail": f"Solved {parsed_str} for {target_symbol.name}.",
+                "math": (
+                    f"{target_symbol.name} = "
+                    f"{', '.join(formatted_sols) if formatted_sols else 'no solution'}"
+                ),
+            }
+        )
+
+        answer_str = (
+            f"{target_symbol.name} = {', '.join(formatted_sols)}"
+            if formatted_sols
+            else "No symbolic solution found"
+        )
+        return {
+            "raw_expression": raw_expression,
+            "parsed_expression": parsed_str,
+            "confirmation_prompt": f"Confirm equation: {parsed_str}",
+            "variables": [s.name for s in symbols],
+            "solutions": formatted_sols,
+            "answer": answer_str,
+            "steps": steps,
+        }
+
+    _validate_expression_complexity(normalized)
+    expr = parse_expr(normalized, transformations=transforms)
+    parsed_str = sp.sstr(expr)
+    steps[0][
+        "detail"
+    ] = f"Parsed expression '{parsed_str}'. Confirm this expression before reviewing steps."
+    steps[0]["math"] = parsed_str
+
+    simplified = sp.simplify(expr)
+    steps.append(
+        {
+            "step": 2,
+            "title": "Simplify expression symbolically",
+            "detail": "Applied algebraic/symbolic simplification rules.",
+            "math": sp.sstr(simplified),
+        }
+    )
+
+    answer_str = sp.sstr(simplified)
+    if not simplified.free_symbols:
+        numeric_val = sp.N(simplified)
+        steps.append(
+            {
+                "step": 3,
+                "title": "Evaluate expression",
+                "detail": "Computed exact and numeric value.",
+                "math": f"{answer_str} (approx. {sp.sstr(numeric_val)})",
+            }
+        )
+    else:
+        steps.append(
+            {
+                "step": 3,
+                "title": "Simplified form",
+                "detail": "Expression contains symbolic variables.",
+                "math": answer_str,
+            }
+        )
+
+    return {
+        "raw_expression": raw_expression,
+        "parsed_expression": parsed_str,
+        "confirmation_prompt": f"Confirm expression: {parsed_str}",
+        "variables": [s.name for s in sorted(expr.free_symbols, key=lambda s: s.name)],
+        "solutions": [answer_str],
+        "answer": answer_str,
+        "steps": steps,
+    }
+
+
+def _run_solver_with_timeout(raw_expression: str, normalized: str) -> dict[str, Any]:
+    ctx = multiprocessing.get_context("spawn")
+    executor = concurrent.futures.ProcessPoolExecutor(max_workers=1, mp_context=ctx)
+    try:
+        future = executor.submit(
+            _solve_normalized_expression_worker,
+            raw_expression,
+            normalized,
+            _SYMPY_TRANSFORMS,
+        )
+        return future.result(timeout=_SOLVE_TIMEOUT_SECONDS)
+    except concurrent.futures.TimeoutError as exc:
+        processes = getattr(executor, "_processes", {})
+        for proc in processes.values():
+            if proc.is_alive():
+                proc.kill()
+        executor.shutdown(wait=False, cancel_futures=True)
+        raise TimeoutError(
+            f"Symbolic solver timed out after {_SOLVE_TIMEOUT_SECONDS:.1f}s."
+        ) from exc
+    finally:
+        executor.shutdown(wait=False, cancel_futures=True)
 
 
 class EquationPipeline(BasePipeline):
@@ -118,6 +328,7 @@ class EquationPipeline(BasePipeline):
             SyntaxError,
             TypeError,
             ZeroDivisionError,
+            TimeoutError,
             sp.SympifyError,
         ) as exc:
             return UnifiedResult(
@@ -282,145 +493,8 @@ class EquationPipeline(BasePipeline):
 
     def _parse_and_solve(self, raw_expression: str) -> dict[str, Any]:
         normalized = _normalize_math_text(raw_expression)
-        steps: list[dict[str, Any]] = [
-            {
-                "step": 1,
-                "title": "Parse and confirm expression",
-                "detail": (
-                    f"Parsed input '{raw_expression}' into normalized form "
-                    f"'{normalized}' for confirmation."
-                ),
-                "math": normalized,
-            }
-        ]
-
-        if "=" in normalized:
-            parts = normalized.split("=")
-            if len(parts) != 2 or not parts[0].strip() or not parts[1].strip():
-                raise ValueError(
-                    "Equation must have exactly one '=' with both sides non-empty"
-                )
-
-            lhs_expr = parse_expr(parts[0].strip(), transformations=_SYMPY_TRANSFORMS)
-            rhs_expr = parse_expr(parts[1].strip(), transformations=_SYMPY_TRANSFORMS)
-            equation = sp.Eq(lhs_expr, rhs_expr)
-            parsed_str = f"{sp.sstr(lhs_expr)} = {sp.sstr(rhs_expr)}"
-            steps[0][
-                "detail"
-            ] = f"Parsed equation '{parsed_str}'. Confirm this expression before reviewing the solution."
-            steps[0]["math"] = parsed_str
-
-            rearranged = sp.simplify(lhs_expr - rhs_expr)
-            steps.append(
-                {
-                    "step": 2,
-                    "title": "Move all terms to one side",
-                    "detail": "Rewrite the equation as f(x) = 0.",
-                    "math": f"{sp.sstr(rearranged)} = 0",
-                }
-            )
-
-            symbols = sorted(equation.free_symbols, key=lambda s: s.name)
-            if not symbols:
-                is_true = bool(sp.simplify(equation))
-                answer_str = (
-                    "True identity" if is_true else "False statement (no solution)"
-                )
-                steps.append(
-                    {
-                        "step": 3,
-                        "title": "Evaluate truth statement",
-                        "detail": "No variable symbols present; checked equality directly.",
-                        "math": answer_str,
-                    }
-                )
-                return {
-                    "raw_expression": raw_expression,
-                    "parsed_expression": parsed_str,
-                    "confirmation_prompt": f"Confirm equation: {parsed_str}",
-                    "variables": [],
-                    "solutions": [],
-                    "answer": answer_str,
-                    "steps": steps,
-                }
-
-            target_symbol = symbols[0]
-            sols = sp.solve(equation, target_symbol)
-            formatted_sols = [sp.sstr(s) for s in sols]
-            steps.append(
-                {
-                    "step": 3,
-                    "title": f"Solve symbolically for {target_symbol.name}",
-                    "detail": f"Solved {parsed_str} for {target_symbol.name}.",
-                    "math": f"{target_symbol.name} = {', '.join(formatted_sols) if formatted_sols else 'no solution'}",
-                }
-            )
-
-            answer_str = (
-                f"{target_symbol.name} = {', '.join(formatted_sols)}"
-                if formatted_sols
-                else "No symbolic solution found"
-            )
-            return {
-                "raw_expression": raw_expression,
-                "parsed_expression": parsed_str,
-                "confirmation_prompt": f"Confirm equation: {parsed_str}",
-                "variables": [s.name for s in symbols],
-                "solutions": formatted_sols,
-                "answer": answer_str,
-                "steps": steps,
-            }
-
-        # Non-equation mathematical expression: simplify and evaluate if numeric
-        expr = parse_expr(normalized, transformations=_SYMPY_TRANSFORMS)
-        parsed_str = sp.sstr(expr)
-        steps[0][
-            "detail"
-        ] = f"Parsed expression '{parsed_str}'. Confirm this expression before reviewing steps."
-        steps[0]["math"] = parsed_str
-
-        simplified = sp.simplify(expr)
-        steps.append(
-            {
-                "step": 2,
-                "title": "Simplify expression symbolically",
-                "detail": "Applied algebraic/symbolic simplification rules.",
-                "math": sp.sstr(simplified),
-            }
-        )
-
-        answer_str = sp.sstr(simplified)
-        if not simplified.free_symbols:
-            numeric_val = sp.N(simplified)
-            steps.append(
-                {
-                    "step": 3,
-                    "title": "Evaluate expression",
-                    "detail": "Computed exact and numeric value.",
-                    "math": f"{answer_str} (approx. {sp.sstr(numeric_val)})",
-                }
-            )
-        else:
-            steps.append(
-                {
-                    "step": 3,
-                    "title": "Simplified form",
-                    "detail": "Expression contains symbolic variables.",
-                    "math": answer_str,
-                }
-            )
-
-        return {
-            "raw_expression": raw_expression,
-            "parsed_expression": parsed_str,
-            "confirmation_prompt": f"Confirm expression: {parsed_str}",
-            "variables": [
-                s.name for s in sorted(expr.free_symbols, key=lambda s: s.name)
-            ],
-            "solutions": [answer_str],
-            "answer": answer_str,
-            "steps": steps,
-        }
+        _validate_expression_complexity(normalized)
+        return _run_solver_with_timeout(raw_expression, normalized)
 
     @staticmethod
     def _run_coro(coro: Coroutine[Any, Any, _T]) -> _T:
@@ -431,8 +505,6 @@ class EquationPipeline(BasePipeline):
 
         if loop is not None and loop.is_running():
             # Fallback if called inside an already-running event loop
-            import concurrent.futures
-
             with concurrent.futures.ThreadPoolExecutor(max_workers=1) as pool:
                 return pool.submit(asyncio.run, coro).result()
         return asyncio.run(coro)
