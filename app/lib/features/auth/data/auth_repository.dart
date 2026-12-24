@@ -9,6 +9,8 @@ class AuthException implements Exception {
 
   final String message;
   final int? statusCode;
+
+  bool get isRateLimited => statusCode == 429;
 }
 
 class AuthSession {
@@ -55,6 +57,17 @@ abstract interface class AuthRepository {
   Future<AuthSession> refreshSession(String refreshToken);
 
   Future<void> signOut(String? accessToken);
+
+  Future<void> resetPassword({required String email});
+
+  Future<AuthSession> updateCredentials({
+    required String accessToken,
+    required String refreshToken,
+    String? email,
+    String? password,
+  });
+
+  Future<void> deleteAccount(String accessToken);
 }
 
 class SecureSessionStorage {
@@ -182,24 +195,112 @@ class SupabaseAuthRepository implements AuthRepository {
     }
   }
 
+  @override
+  Future<void> resetPassword({required String email}) async {
+    await _sendJsonRequest(
+      method: 'POST',
+      path: '/auth/v1/recover',
+      bearer: _anonKey,
+      body: <String, dynamic>{'email': email},
+      fallbackError: 'Unable to send password reset email.',
+    );
+  }
+
+  @override
+  Future<AuthSession> updateCredentials({
+    required String accessToken,
+    required String refreshToken,
+    String? email,
+    String? password,
+  }) async {
+    final body = <String, dynamic>{
+      if (email != null && email.isNotEmpty) 'email': email,
+      if (password != null && password.isNotEmpty) 'password': password,
+    };
+    if (body.isEmpty) {
+      throw const AuthException('No credential changes provided.');
+    }
+    final payload = await _sendJsonRequest(
+      method: 'PUT',
+      path: '/auth/v1/user',
+      bearer: accessToken,
+      body: body,
+      fallbackError: 'Unable to update credentials.',
+    );
+    final updatedSession = AuthSession(
+      accessToken: (payload['access_token'] as String?) ?? accessToken,
+      refreshToken: (payload['refresh_token'] as String?) ?? refreshToken,
+      email: (payload['email'] as String?) ?? email,
+    );
+    await _storage.write(updatedSession);
+    return updatedSession;
+  }
+
+  @override
+  Future<void> deleteAccount(String accessToken) async {
+    await _sendJsonRequest(
+      method: 'POST',
+      path: '/rest/v1/rpc/delete_own_account',
+      bearer: accessToken,
+      body: const <String, dynamic>{},
+      fallbackError: 'Unable to delete account.',
+    );
+    await _storage.clear();
+  }
+
   Future<AuthSession> _authenticate({
     required String path,
     required Map<String, dynamic> body,
     required String fallbackError,
     String? fallbackEmail,
   }) async {
+    final payload = await _sendJsonRequest(
+      method: 'POST',
+      path: path,
+      bearer: _anonKey,
+      body: body,
+      fallbackError: fallbackError,
+    );
+    final user = payload['user'] as Map<String, dynamic>?;
+    final accessToken = payload['access_token'] as String? ?? '';
+    final refreshToken = payload['refresh_token'] as String? ?? '';
+    if (accessToken.isEmpty || refreshToken.isEmpty) {
+      throw AuthException(fallbackError);
+    }
+    final session = AuthSession(
+      accessToken: accessToken,
+      refreshToken: refreshToken,
+      email: (user?['email'] as String?) ?? fallbackEmail,
+    );
+    await _storage.write(session);
+    return session;
+  }
+
+  Future<Map<String, dynamic>> _sendJsonRequest({
+    required String method,
+    required String path,
+    required String bearer,
+    required Map<String, dynamic> body,
+    required String fallbackError,
+  }) async {
     if (_supabaseUrl.isEmpty || _anonKey.isEmpty) {
       throw const AuthException('Supabase configuration is missing.');
     }
+    final uri = Uri.parse('$_supabaseUrl$path');
+    final headers = _headers(bearer);
+    final encodedBody = jsonEncode(body);
     final http.Response response;
     try {
-      response = await _client
-          .post(
-            Uri.parse('$_supabaseUrl$path'),
-            headers: _headers(_anonKey),
-            body: jsonEncode(body),
-          )
-          .timeout(_requestTimeout);
+      response = switch (method) {
+        'PUT' =>
+          await _client
+              .put(uri, headers: headers, body: encodedBody)
+              .timeout(_requestTimeout),
+        _ =>
+          await _client
+              .post(uri, headers: headers, body: encodedBody)
+              .timeout(_requestTimeout),
+      };
     } on TimeoutException {
       throw const AuthException(
         'Authentication request timed out. Please try again.',
@@ -230,19 +331,7 @@ class SupabaseAuthRepository implements AuthRepository {
           fallbackError;
       throw AuthException('$msg', statusCode: response.statusCode);
     }
-    final user = payload['user'] as Map<String, dynamic>?;
-    final accessToken = payload['access_token'] as String? ?? '';
-    final refreshToken = payload['refresh_token'] as String? ?? '';
-    if (accessToken.isEmpty || refreshToken.isEmpty) {
-      throw AuthException(fallbackError);
-    }
-    final session = AuthSession(
-      accessToken: accessToken,
-      refreshToken: refreshToken,
-      email: (user?['email'] as String?) ?? fallbackEmail,
-    );
-    await _storage.write(session);
-    return session;
+    return payload;
   }
 
   Map<String, String> _headers(String bearer) => <String, String>{

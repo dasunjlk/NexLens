@@ -46,6 +46,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     });
     final state = ref.watch(authProvider);
     final loading = state.status == AuthStatus.loading;
+    final lockedOut = !widget.registering && state.isLockedOut;
     final colors = Theme.of(context).colorScheme;
 
     return Scaffold(
@@ -62,12 +63,27 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                 ),
                 const SizedBox(height: AppSpacing.lg),
                 if (state.errorMessage case final message?)
-                  Container(
-                    color: colors.errorContainer,
-                    padding: const EdgeInsets.all(AppSpacing.md),
-                    child: Text(
-                      message,
-                      style: TextStyle(color: colors.onErrorContainer),
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                    child: Container(
+                      color: colors.errorContainer,
+                      padding: const EdgeInsets.all(AppSpacing.md),
+                      child: Text(
+                        message,
+                        style: TextStyle(color: colors.onErrorContainer),
+                      ),
+                    ),
+                  ),
+                if (state.infoMessage case final info?)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                    child: Container(
+                      color: colors.primaryContainer,
+                      padding: const EdgeInsets.all(AppSpacing.md),
+                      child: Text(
+                        info,
+                        style: TextStyle(color: colors.onPrimaryContainer),
+                      ),
                     ),
                   ),
                 AppTextField(
@@ -102,11 +118,30 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                     ),
                   ),
                 ),
+                if (widget.registering) ...[
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(
+                    'At least 8 characters with uppercase, lowercase, and a number.',
+                    style: Theme.of(context).textTheme.bodySmall
+                        ?.copyWith(color: colors.onSurfaceVariant),
+                  ),
+                ],
+                if (!widget.registering) ...[
+                  const SizedBox(height: AppSpacing.xs),
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: TextButton(
+                      key: const Key('auth-forgot-password'),
+                      onPressed: loading ? null : _showForgotPasswordDialog,
+                      child: const Text('Forgot password?'),
+                    ),
+                  ),
+                ],
                 const SizedBox(height: AppSpacing.lg),
                 AppButton(
                   key: const Key('auth-submit'),
                   label: widget.registering ? 'Register' : 'Sign in',
-                  onPressed: loading ? null : _submit,
+                  onPressed: (loading || lockedOut) ? null : _submit,
                 ),
                 if (loading) ...[
                   const SizedBox(height: AppSpacing.sm),
@@ -148,4 +183,71 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
   }
 
   void _clearErrors(String _) => ref.read(authProvider.notifier).clearErrors();
+
+  Future<void> _showForgotPasswordDialog() async {
+    final submittedEmail = await showDialog<String>(
+      context: context,
+      builder: (_) => _ForgotPasswordDialog(initialEmail: _email.text.trim()),
+    );
+    if (submittedEmail != null && mounted) {
+      await ref
+          .read(authProvider.notifier)
+          .requestPasswordReset(submittedEmail);
+    }
+  }
+}
+
+class _ForgotPasswordDialog extends StatefulWidget {
+  const _ForgotPasswordDialog({required this.initialEmail});
+
+  final String initialEmail;
+
+  @override
+  State<_ForgotPasswordDialog> createState() => _ForgotPasswordDialogState();
+}
+
+class _ForgotPasswordDialogState extends State<_ForgotPasswordDialog> {
+  late final TextEditingController _controller = TextEditingController(
+    text: widget.initialEmail,
+  );
+  String? _error;
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Reset password'),
+      content: AppTextField(
+        key: const Key('forgot-password-email'),
+        controller: _controller,
+        labelText: 'Email',
+        keyboardType: TextInputType.emailAddress,
+        errorText: _error,
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          key: const Key('forgot-password-submit'),
+          onPressed: () {
+            final candidate = _controller.text.trim();
+            final error = validateEmailAddress(candidate);
+            if (error != null) {
+              setState(() => _error = error);
+              return;
+            }
+            Navigator.pop(context, candidate);
+          },
+          child: const Text('Send link'),
+        ),
+      ],
+    );
+  }
 }

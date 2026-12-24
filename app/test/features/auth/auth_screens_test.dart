@@ -32,6 +32,28 @@ class PendingAuthRepository implements AuthRepository {
 
   @override
   Future<void> signOut(String? accessToken) async {}
+
+  @override
+  Future<void> resetPassword({required String email}) async {
+    resetEmails.add(email);
+  }
+
+  @override
+  Future<AuthSession> updateCredentials({
+    required String accessToken,
+    required String refreshToken,
+    String? email,
+    String? password,
+  }) async => AuthSession(
+    accessToken: accessToken,
+    refreshToken: refreshToken,
+    email: email,
+  );
+
+  @override
+  Future<void> deleteAccount(String accessToken) async {}
+
+  final List<String> resetEmails = <String>[];
 }
 
 Future<void> pumpAuth(WidgetTester tester, PendingAuthRepository repo) async {
@@ -94,4 +116,110 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(CaptureScreen), findsOneWidget);
   });
+
+  testWidgets(
+    'enforces password rules on register and supports forgot password',
+    (tester) async {
+      final repo = PendingAuthRepository();
+      await pumpAuth(tester, repo);
+
+      await tester.tap(find.byKey(const Key('auth-forgot-password')));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const Key('forgot-password-email')),
+        'reset@example.com',
+      );
+      await tester.tap(find.byKey(const Key('forgot-password-submit')));
+      await tester.pumpAndSettle();
+      expect(repo.resetEmails, ['reset@example.com']);
+      expect(
+        find.text('Password reset link sent to reset@example.com.'),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.text('Create account'));
+      await tester.pumpAndSettle();
+
+      await tester.enterText(
+        find.byKey(const Key('auth-email')),
+        'person@example.com',
+      );
+      await tester.enterText(find.byKey(const Key('auth-password')), 'weak');
+      await tester.tap(find.byKey(const Key('auth-submit')));
+      await tester.pump();
+      expect(
+        find.text('Password must be at least 8 characters.'),
+        findsOneWidget,
+      );
+
+      await tester.enterText(
+        find.byKey(const Key('auth-password')),
+        'StrongPass1',
+      );
+      await tester.tap(find.byKey(const Key('auth-submit')));
+      await tester.pump();
+      repo.completer.complete(
+        const AuthSession(
+          accessToken: 'token',
+          refreshToken: 'refresh',
+          email: 'person@example.com',
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(CaptureScreen), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'enforces password rules on register and supports forgot password',
+    (tester) async {
+      final repo = PendingAuthRepository();
+      await pumpAuth(tester, repo);
+
+      await tester.tap(find.byKey(const Key('auth-forgot-password')));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const Key('forgot-password-email')),
+        'reset@example.com',
+      );
+      await tester.tap(find.byKey(const Key('forgot-password-submit')));
+      await tester.pumpAndSettle();
+      expect(repo.resetEmails, ['reset@example.com']);
+      expect(
+        find.text('Password reset link sent to reset@example.com.'),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.text('Create account'));
+      await tester.pumpAndSettle();
+
+      await tester.enterText(
+        find.byKey(const Key('auth-email')),
+        'person@example.com',
+      );
+      await tester.enterText(find.byKey(const Key('auth-password')), 'weak');
+      await tester.tap(find.byKey(const Key('auth-submit')));
+      await tester.pump();
+      expect(
+        find.text('Password must be at least 8 characters.'),
+        findsOneWidget,
+      );
+
+      await tester.enterText(
+        find.byKey(const Key('auth-password')),
+        'StrongPass1',
+      );
+      await tester.tap(find.byKey(const Key('auth-submit')));
+      await tester.pump();
+      repo.completer.complete(
+        const AuthSession(
+          accessToken: 'token',
+          refreshToken: 'refresh',
+          email: 'person@example.com',
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(CaptureScreen), findsOneWidget);
+    },
+  );
 }
