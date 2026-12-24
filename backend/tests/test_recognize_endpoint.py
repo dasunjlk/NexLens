@@ -31,7 +31,7 @@ class StubRouterStrategy(BaseRouterStrategy):
     def route(
         self,
         pipeline_input: PipelineInput,
-        threshold: float = 0.5,
+        threshold: float | None = None,
     ) -> RouterOutput:
         del pipeline_input
         return RouterOutput(
