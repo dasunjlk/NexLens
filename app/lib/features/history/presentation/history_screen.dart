@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart' hide LoadingIndicator;
 
+import '../../../core/errors/error_message_mapper.dart';
 import '../../../core/theme/app_breakpoints.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/loading_indicator.dart';
@@ -35,7 +36,11 @@ class HistoryScreen extends ConsumerWidget {
             loading: () =>
                 const LoadingIndicator(message: 'Loading history...'),
             error: (error, _) => _HistoryErrorView(
-              message: error.toString(),
+              message: ErrorMessageMapper.toStorageMessage(
+                error,
+                fallback:
+                    'Your saved history could not be loaded. Please try again.',
+              ),
               onRetry: () => ref.read(historyProvider.notifier).refresh(),
             ),
             data: (items) {
@@ -102,7 +107,24 @@ class HistoryScreen extends ConsumerWidget {
     );
 
     if (confirmed == true) {
-      await ref.read(historyProvider.notifier).deleteItem(item.captureId);
+      try {
+        await ref.read(historyProvider.notifier).deleteItem(item.captureId);
+      } catch (e) {
+        if (!context.mounted) {
+          return;
+        }
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              ErrorMessageMapper.toStorageMessage(
+                e,
+                fallback:
+                    'Unable to delete this history item. Please try again.',
+              ),
+            ),
+          ),
+        );
+      }
     }
   }
 }

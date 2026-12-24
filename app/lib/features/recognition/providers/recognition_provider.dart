@@ -2,9 +2,11 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_mlkit_barcode_scanning/google_mlkit_barcode_scanning.dart';
 
+import '../../../core/errors/error_message_mapper.dart';
 import '../../../data/local/database_provider.dart';
 import '../../../domain/pipeline/contracts.dart';
 import '../../auth/providers/auth_provider.dart';
@@ -86,6 +88,7 @@ class RecognitionNotifier extends Notifier<RecognitionState> {
       isRecognizing: true,
       capturedImagePath: imagePath,
       clearError: true,
+      clearPersistenceWarning: true,
       clearResponse: true,
       clearActiveResult: true,
       clearDetectedText: true,
@@ -182,7 +185,7 @@ class RecognitionNotifier extends Notifier<RecognitionState> {
         latencyMs: response.routerOutput.latencyMs,
       );
 
-      await _persistRecognition(
+      final persistenceWarning = await _persistRecognition(
         imagePath: imagePath,
         activeResult: activeResult,
         decisionLog: decisionLog,
@@ -193,17 +196,21 @@ class RecognitionNotifier extends Notifier<RecognitionState> {
         detectedTextPreview: ocrResult.text,
         response: response,
         activeResult: activeResult,
+        persistenceWarning: persistenceWarning,
         routingLogs: List<RoutingDecisionLog>.unmodifiable([
           ...state.routingLogs,
           decisionLog,
         ]),
       );
     } catch (e) {
-      state = state.copyWith(isRecognizing: false, errorMessage: e.toString());
+      state = state.copyWith(
+        isRecognizing: false,
+        errorMessage: ErrorMessageMapper.toRecognitionMessage(e),
+      );
     }
   }
 
-  Future<void> _persistRecognition({
+  Future<String?> _persistRecognition({
     required String imagePath,
     required UnifiedResult? activeResult,
     required RoutingDecisionLog decisionLog,
@@ -225,9 +232,12 @@ class RecognitionNotifier extends Notifier<RecognitionState> {
         log: decisionLog,
         captureId: captureId,
       );
-    } catch (_) {
+      return null;
+    } catch (e) {
       // Local persistence is best-effort so transient storage errors never
       // discard a live recognition result.
+      debugPrint('History persistence failed: ${e.runtimeType}');
+      return 'Result could not be saved to history.';
     }
   }
 

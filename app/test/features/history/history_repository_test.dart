@@ -94,4 +94,46 @@ void main() {
     expect(await repository.getHistoryForUser('user-1'), isEmpty);
     expect(await db.getRoutingDecisionLogsForUser('user-1'), isEmpty);
   });
+
+  test(
+    'HistoryRepository isolates corrupt payload_json rows and returns valid rows',
+    () async {
+      final db = AppDatabase(NativeDatabase.memory());
+      addTearDown(db.close);
+      final repository = HistoryRepository(database: db);
+
+      final validCaptureId = await repository.saveRecognition(
+        userId: 'user-1',
+        imagePath: '/tmp/valid.jpg',
+        result: UnifiedResult(
+          domain: RecognitionDomain.text,
+          entity: 'Note',
+          label: 'Valid Note',
+          payload: {'transcription': 'Hello world'},
+          confidence: 0.92,
+          dataSource: SourceAttribution(
+            sourceName: 'ML Kit OCR',
+            sourceType: 'on_device',
+          ),
+        ),
+      );
+
+      final corruptCaptureId = await db.insertCapture(
+        CapturesCompanion.insert(userId: 'user-1', imagePath: '/tmp/bad.jpg'),
+      );
+      await db.insertResult(
+        RecognitionResultsCompanion.insert(
+          captureId: corruptCaptureId,
+          domain: 'text',
+          confidence: 0.5,
+          payloadJson: '{not-valid-json',
+        ),
+      );
+
+      final items = await repository.getHistoryForUser('user-1');
+      expect(items, hasLength(1));
+      expect(items.single.captureId, equals(validCaptureId));
+      expect(items.single.displayTitle, equals('Valid Note'));
+    },
+  );
 }
