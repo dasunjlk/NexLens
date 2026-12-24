@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import '../../../../domain/pipeline/contracts.dart';
 import '../../../../domain/pipeline/pipeline.dart';
 import '../../ocr/models/ocr_result.dart';
@@ -101,6 +103,42 @@ class TextPipeline implements CommonPipeline, TextProcessor {
   }
 
   Future<OCRResult> _ocrResultFromInput(PipelineInput input) async {
+    final ocrMeta = input.context.metadata['ocr'];
+    if (ocrMeta is Map) {
+      final metaText = ocrMeta['text'] as String?;
+      final text = metaText ?? input.context.textContext ?? '';
+      final blocks = _extractStringList(ocrMeta['blocks']);
+      final lines = _extractStringList(ocrMeta['lines']);
+      final regionBoxes = _extractRects(
+        ocrMeta['region_boxes'] ?? ocrMeta['block_boxes'],
+      );
+      final detectedLanguages = _extractStringList(
+        ocrMeta['detected_languages'],
+      );
+
+      if (blocks.isNotEmpty ||
+          lines.isNotEmpty ||
+          regionBoxes.isNotEmpty ||
+          detectedLanguages.isNotEmpty ||
+          text.trim().isNotEmpty) {
+        final resolvedBlocks = blocks.isNotEmpty
+            ? blocks
+            : (text.trim().isEmpty ? const <String>[] : <String>[text]);
+        final resolvedLines = lines.isNotEmpty
+            ? lines
+            : (text.trim().isEmpty
+                  ? const <String>[]
+                  : text.split(RegExp(r'\r\n?|\n')));
+        return OCRResult(
+          text: text,
+          blocks: resolvedBlocks,
+          lines: resolvedLines,
+          regionBoxes: regionBoxes,
+          detectedLanguages: detectedLanguages,
+        );
+      }
+    }
+
     final text = input.context.textContext;
     if (text != null && text.trim().isNotEmpty) {
       return OCRResult(
@@ -116,6 +154,33 @@ class TextPipeline implements CommonPipeline, TextProcessor {
     }
     final service = _ocrService ??= OnDeviceOCRService();
     return service.recognizeText(imagePath);
+  }
+
+  List<String> _extractStringList(Object? raw) {
+    if (raw is! List) return const [];
+    return raw
+        .map((item) => item?.toString().trim() ?? '')
+        .where((item) => item.isNotEmpty)
+        .toList(growable: false);
+  }
+
+  List<Rect> _extractRects(Object? raw) {
+    if (raw is! List) return const [];
+    final boxes = <Rect>[];
+    for (final item in raw) {
+      if (item is Rect) {
+        boxes.add(item);
+      } else if (item is Map) {
+        final left = (item['left'] as num?)?.toDouble();
+        final top = (item['top'] as num?)?.toDouble();
+        final right = (item['right'] as num?)?.toDouble();
+        final bottom = (item['bottom'] as num?)?.toDouble();
+        if (left != null && top != null && right != null && bottom != null) {
+          boxes.add(Rect.fromLTRB(left, top, right, bottom));
+        }
+      }
+    }
+    return List.unmodifiable(boxes);
   }
 
   String? _resolveImagePath(PipelineInput input) {
