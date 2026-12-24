@@ -1,4 +1,4 @@
-﻿/// Converts ordered OCR blocks into readable transcription text.
+/// Converts ordered OCR blocks into readable transcription text.
 class TranscriptionService {
   static final RegExp _lineBreakPattern = RegExp(r'\r\n?|\n');
   static final RegExp _whitespacePattern = RegExp(r'[ \t\f]+');

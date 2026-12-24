@@ -1,4 +1,4 @@
-﻿import 'dart:ui';
+import 'dart:ui';
 
 /// Sorts OCR blocks using their available bounding boxes.
 class ReadingOrderSorter {
