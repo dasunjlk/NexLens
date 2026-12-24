@@ -79,7 +79,9 @@ def _validate_safe_math_text(expr_text: str, allowed_vars: set[str]) -> None:
     except SyntaxError as exc:
         raise UnsafeExpressionError("Invalid mathematical expression syntax.") from exc
 
-    allowed_names = allowed_vars | set(_ALLOWED_MATH_FUNCS) | set(_ALLOWED_MATH_CONSTANTS)
+    allowed_names = (
+        allowed_vars | set(_ALLOWED_MATH_FUNCS) | set(_ALLOWED_MATH_CONSTANTS)
+    )
     allowed_ops = (
         ast.Add,
         ast.Sub,
@@ -90,7 +92,6 @@ def _validate_safe_math_text(expr_text: str, allowed_vars: set[str]) -> None:
         ast.USub,
         ast.Load,
     )
-
 
     for node in ast.walk(tree):
         if isinstance(node, (ast.Expression, ast.BinOp, ast.UnaryOp)):
@@ -104,12 +105,16 @@ def _validate_safe_math_text(expr_text: str, allowed_vars: set[str]) -> None:
             if node.id not in allowed_names:
                 raise UnsafeExpressionError(f"Unknown identifier: {node.id}")
         elif isinstance(node, ast.Call):
-            if not isinstance(node.func, ast.Name) or node.func.id not in _ALLOWED_MATH_FUNCS:
+            if (
+                not isinstance(node.func, ast.Name)
+                or node.func.id not in _ALLOWED_MATH_FUNCS
+            ):
                 raise UnsafeExpressionError("Disallowed function call.")
             if node.keywords:
                 raise UnsafeExpressionError("Keyword arguments are not allowed.")
         else:
             raise UnsafeExpressionError(f"Disallowed syntax: {type(node).__name__}")
+
 
 def _safe_parse_expr(
     text: str,
@@ -138,11 +143,14 @@ def _safe_parse_expr(
             evaluate=False,
         )
     except Exception as exc:
-        raise UnsafeExpressionError(f"Failed to safely parse expression: {exc}") from exc
+        raise UnsafeExpressionError(
+            f"Failed to safely parse expression: {exc}"
+        ) from exc
 
     if not isinstance(parsed, sp.Basic):
         raise UnsafeExpressionError("Parsed object is not a valid SymPy expression.")
     return parsed
+
 
 def _normalize_math_text(raw: str) -> str:
     text = raw.strip()
