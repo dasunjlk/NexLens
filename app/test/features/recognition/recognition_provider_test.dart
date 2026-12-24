@@ -68,10 +68,12 @@ void main() {
         expect(request.input.context.textContext, '2x + 3 = 11');
         expect(request.input.context.metadata['image_mime_type'], 'image/jpeg');
         expect(request.input.context.metadata['image_base64'], isNotEmpty);
-        expect(request.input.context.metadata['ocr'], {
-          'text': '2x + 3 = 11',
-          'blocks': ['2x + 3 = 11'],
-        });
+        final ocrMeta = request.input.context.metadata['ocr'] as Map;
+        expect(ocrMeta['text'], '2x + 3 = 11');
+        expect(ocrMeta['blocks'], ['2x + 3 = 11']);
+        expect(ocrMeta['region_boxes'], isEmpty);
+        expect(ocrMeta['block_boxes'], anyOf(isNull, isEmpty));
+        expect(ocrMeta['detected_languages'], anyOf(isNull, isEmpty));
         expect(request.input.context.metadata['barcodes'], [
           {'value': '4006381333931', 'format': 'ean13', 'is_valid': true},
         ]);

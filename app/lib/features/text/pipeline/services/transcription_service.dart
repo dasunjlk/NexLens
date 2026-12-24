@@ -1,6 +1,12 @@
 /// Converts ordered OCR blocks into readable transcription text.
 class TranscriptionService {
-  /// Combines [orderedBlocks], preserving block and line boundaries.
+  static final RegExp _lineBreakPattern = RegExp(r'\r\n?|\n');
+  static final RegExp _whitespacePattern = RegExp(r'[ \t\f]+');
+  static final RegExp _softHyphenEndPattern = RegExp(r'[\w]-$');
+  static final RegExp _startsLowerPattern = RegExp(r'^[a-z]');
+
+  /// Combines [orderedBlocks], preserving line and block boundaries while
+  /// joining soft-hyphenated line wraps.
   ///
   /// [fallbackLines] and [fallbackText] are used when no blocks were supplied.
   String transcribe(
@@ -21,18 +27,46 @@ class TranscriptionService {
         .where((line) => line.isNotEmpty)
         .toList(growable: false);
     if (lines.isNotEmpty) {
-      return lines.join('\n');
+      return _joinLines(lines);
     }
 
     return _normalizeBlock(fallbackText ?? '');
   }
 
-  String _normalizeBlock(String block) => block
-      .split(RegExp(r'\r\n?|\n'))
-      .map(_normalizeLine)
-      .where((line) => line.isNotEmpty)
-      .join('\n');
+  String _normalizeBlock(String block) {
+    final lines = block
+        .split(_lineBreakPattern)
+        .map(_normalizeLine)
+        .where((line) => line.isNotEmpty)
+        .toList(growable: false);
+    if (lines.isEmpty) {
+      return '';
+    }
+    return _joinLines(lines);
+  }
+
+  String _joinLines(List<String> lines) {
+    final segments = <String>[];
+
+    for (final line in lines) {
+      if (segments.isEmpty) {
+        segments.add(line);
+        continue;
+      }
+
+      final previous = segments.last;
+      if (_softHyphenEndPattern.hasMatch(previous) &&
+          _startsLowerPattern.hasMatch(line)) {
+        final trimmedPrev = previous.substring(0, previous.length - 1);
+        segments[segments.length - 1] = '$trimmedPrev$line';
+      } else {
+        segments.add(line);
+      }
+    }
+
+    return segments.join('\n');
+  }
 
   String _normalizeLine(String line) =>
-      line.replaceAll(RegExp(r'[ \t\f]+'), ' ').trim();
+      line.replaceAll(_whitespacePattern, ' ').trim();
 }

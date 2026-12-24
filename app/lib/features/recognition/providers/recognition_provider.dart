@@ -102,6 +102,17 @@ class RecognitionNotifier extends Notifier<RecognitionState> {
           .read(recognitionOcrServiceProvider)
           .recognizeText(imagePath);
       final client = ref.read(recognitionApiClientProvider);
+      final dynamic rawOcr = ocrResult;
+      final ocrMetadata = <String, Object?>{
+        'text': ocrResult.text,
+        'blocks': ocrResult.blocks,
+        'region_boxes': _serializeRects(_tryReadDynamic(rawOcr, 'regionBoxes')),
+        'block_boxes': _serializeRects(
+          _tryReadDynamic(rawOcr, 'blockBoxes') ??
+              _tryReadDynamic(rawOcr, 'boundingBoxes'),
+        ),
+        'detected_languages': _tryReadDynamic(rawOcr, 'detectedLanguages'),
+      };
       final context = ContextEnvelope(
         sceneImageReference: imagePath,
         textContext: ocrResult.text,
@@ -117,7 +128,7 @@ class RecognitionNotifier extends Notifier<RecognitionState> {
                 },
               )
               .toList(growable: false),
-          'ocr': {'text': ocrResult.text, 'blocks': ocrResult.blocks},
+          'ocr': ocrMetadata,
         },
       );
       final input = PipelineInput(imageReference: imagePath, context: context);
@@ -199,6 +210,55 @@ class RecognitionNotifier extends Notifier<RecognitionState> {
     } catch (e) {
       state = state.copyWith(isRecognizing: false, errorMessage: e.toString());
     }
+  }
+
+  Object? _tryReadDynamic(dynamic target, String getter) {
+    try {
+      switch (getter) {
+        case 'regionBoxes':
+          return target.regionBoxes;
+        case 'blockBoxes':
+          return target.blockBoxes;
+        case 'boundingBoxes':
+          return target.boundingBoxes;
+        case 'detectedLanguages':
+          return target.detectedLanguages;
+        default:
+          return null;
+      }
+    } on NoSuchMethodError {
+      return null;
+    }
+  }
+
+  List<Map<String, double>>? _serializeRects(Object? raw) {
+    if (raw is! List) {
+      return null;
+    }
+    final rects = <Map<String, double>>[];
+    for (final item in raw) {
+      if (item is Map) {
+        rects.add({
+          'left': (item['left'] as num?)?.toDouble() ?? 0,
+          'top': (item['top'] as num?)?.toDouble() ?? 0,
+          'right': (item['right'] as num?)?.toDouble() ?? 0,
+          'bottom': (item['bottom'] as num?)?.toDouble() ?? 0,
+        });
+      } else {
+        try {
+          final dynamic rect = item;
+          rects.add({
+            'left': (rect.left as num).toDouble(),
+            'top': (rect.top as num).toDouble(),
+            'right': (rect.right as num).toDouble(),
+            'bottom': (rect.bottom as num).toDouble(),
+          });
+        } catch (_) {
+          // Skip non-Rect entries without failing recognition.
+        }
+      }
+    }
+    return rects;
   }
 
   Future<void> _persistRecognition({
