@@ -71,6 +71,9 @@ void main() {
         expect(request.input.context.metadata['ocr'], {
           'text': '2x + 3 = 11',
           'blocks': ['2x + 3 = 11'],
+          'region_boxes': null,
+          'block_boxes': null,
+          'detected_languages': null,
         });
         expect(request.input.context.metadata['barcodes'], [
           {'value': '4006381333931', 'format': 'ean13', 'is_valid': true},

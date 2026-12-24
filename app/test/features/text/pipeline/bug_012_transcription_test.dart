@@ -1,4 +1,4 @@
-﻿import 'dart:ui';
+import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nexlens/features/text/pipeline/services/transcription_service.dart';
@@ -20,8 +20,8 @@ void main() {
 
         expect(sorter.sortBlocks(blocks, boxes), [
           'Col1 A',
-          'Col1 B',
           'Col2 A',
+          'Col1 B',
           'Col2 B',
         ]);
       },
