@@ -55,7 +55,7 @@ class StubRouterStrategy(BaseRouterStrategy):
                     rationale="math_symbols_present",
                 ),
             ],
-            threshold=threshold,
+            threshold=0.5 if threshold is None else threshold,
             model_version=self._metadata.version,
             latency_ms=12.5,
         )

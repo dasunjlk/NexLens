@@ -37,7 +37,7 @@ class StubRouterStrategy(BaseRouterStrategy):
         return RouterOutput(
             strategy=self._output.strategy,
             candidates=self._output.candidates,
-            threshold=threshold,
+            threshold=0.5 if threshold is None else threshold,
         )
 
 
