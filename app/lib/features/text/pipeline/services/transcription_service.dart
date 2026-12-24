@@ -1,17 +1,12 @@
-/// Converts ordered OCR blocks into readable transcription text.
+﻿/// Converts ordered OCR blocks into readable transcription text.
 class TranscriptionService {
   static final RegExp _lineBreakPattern = RegExp(r'\r\n?|\n');
   static final RegExp _whitespacePattern = RegExp(r'[ \t\f]+');
-  static final RegExp _listOrBulletPattern = RegExp(
-    r'^(?:[-*•▪◦‣]|\d+[.)]|\([a-zA-Z0-9]+\))\s+',
-  );
-  static final RegExp _headingPattern = RegExp(
-    r'^(?:#{1,6}\s+|[A-Z0-9 .:-]{3,40}:)$',
-  );
   static final RegExp _softHyphenEndPattern = RegExp(r'[\w]-$');
   static final RegExp _startsLowerPattern = RegExp(r'^[a-z]');
 
-  /// Combines [orderedBlocks], reflowing wrapped lines within paragraphs.
+  /// Combines [orderedBlocks], preserving line and block boundaries while
+  /// joining soft-hyphenated line wraps.
   ///
   /// [fallbackLines] and [fallbackText] are used when no blocks were supplied.
   String transcribe(
@@ -20,7 +15,7 @@ class TranscriptionService {
     String? fallbackText,
   }) {
     final paragraphs = orderedBlocks
-        .map(_reflowBlock)
+        .map(_normalizeBlock)
         .where((block) => block.isNotEmpty)
         .toList(growable: false);
     if (paragraphs.isNotEmpty) {
@@ -32,58 +27,44 @@ class TranscriptionService {
         .where((line) => line.isNotEmpty)
         .toList(growable: false);
     if (lines.isNotEmpty) {
-      return _reflowLines(lines);
+      return _joinLines(lines);
     }
 
-    return _reflowBlock(fallbackText ?? '');
+    return _normalizeBlock(fallbackText ?? '');
   }
 
-  String _reflowBlock(String block) {
-    final rawLines = block
+  String _normalizeBlock(String block) {
+    final lines = block
         .split(_lineBreakPattern)
         .map(_normalizeLine)
         .where((line) => line.isNotEmpty)
         .toList(growable: false);
-    if (rawLines.isEmpty) {
+    if (lines.isEmpty) {
       return '';
     }
-    return _reflowLines(rawLines);
+    return _joinLines(lines);
   }
 
-  String _reflowLines(List<String> lines) {
+  String _joinLines(List<String> lines) {
     final segments = <String>[];
 
-    for (var i = 0; i < lines.length; i++) {
-      final current = lines[i];
+    for (final line in lines) {
       if (segments.isEmpty) {
-        segments.add(current);
+        segments.add(line);
         continue;
       }
 
       final previous = segments.last;
-      final keepSeparate =
-          _isStructuralLine(previous) || _isStructuralLine(current);
-
-      if (keepSeparate) {
-        segments.add(current);
-      } else if (_softHyphenEndPattern.hasMatch(previous) &&
-          _startsLowerPattern.hasMatch(current)) {
+      if (_softHyphenEndPattern.hasMatch(previous) &&
+          _startsLowerPattern.hasMatch(line)) {
         final trimmedPrev = previous.substring(0, previous.length - 1);
-        segments[segments.length - 1] = '$trimmedPrev$current';
+        segments[segments.length - 1] = '$trimmedPrev$line';
       } else {
-        segments[segments.length - 1] = '$previous $current';
+        segments.add(line);
       }
     }
 
     return segments.join('\n');
-  }
-
-  bool _isStructuralLine(String line) {
-    if (line.contains('|') && line.indexOf('|') != line.lastIndexOf('|')) {
-      return true;
-    }
-    return _listOrBulletPattern.hasMatch(line) ||
-        _headingPattern.hasMatch(line);
   }
 
   String _normalizeLine(String line) =>
