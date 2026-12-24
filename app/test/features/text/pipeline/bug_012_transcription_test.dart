@@ -6,23 +6,26 @@ import 'package:nexlens/features/text/pipeline/utils/reading_order_sorter.dart';
 
 void main() {
   group('ReadingOrderSorter', () {
-    test('orders two-column blocks column-by-column instead of interleaving', () {
-      final sorter = ReadingOrderSorter();
-      final blocks = ['Col1 A', 'Col2 A', 'Col1 B', 'Col2 B'];
-      final boxes = [
-        const Rect.fromLTRB(10, 10, 180, 60),
-        const Rect.fromLTRB(260, 12, 440, 62),
-        const Rect.fromLTRB(10, 90, 180, 140),
-        const Rect.fromLTRB(260, 95, 440, 145),
-      ];
+    test(
+      'orders two-column blocks column-by-column instead of interleaving',
+      () {
+        final sorter = ReadingOrderSorter();
+        final blocks = ['Col1 A', 'Col2 A', 'Col1 B', 'Col2 B'];
+        final boxes = [
+          const Rect.fromLTRB(10, 10, 180, 60),
+          const Rect.fromLTRB(260, 12, 440, 62),
+          const Rect.fromLTRB(10, 90, 180, 140),
+          const Rect.fromLTRB(260, 95, 440, 145),
+        ];
 
-      expect(sorter.sortBlocks(blocks, boxes), [
-        'Col1 A',
-        'Col1 B',
-        'Col2 A',
-        'Col2 B',
-      ]);
-    });
+        expect(sorter.sortBlocks(blocks, boxes), [
+          'Col1 A',
+          'Col1 B',
+          'Col2 A',
+          'Col2 B',
+        ]);
+      },
+    );
 
     test('tolerates slight page skew within the same row', () {
       final sorter = ReadingOrderSorter();
