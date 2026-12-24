@@ -2,11 +2,14 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:nexlens/data/local/app_database.dart';
+import 'package:nexlens/data/local/database_provider.dart';
 import 'package:nexlens/features/auth/data/auth_repository.dart';
 import 'package:nexlens/features/auth/providers/auth_provider.dart';
 
@@ -472,4 +475,214 @@ void main() {
       expect(await sessionStorage.read(), isNull);
     },
   );
+
+  test('validatePasswordStrength enforces length, case, and digit rules', () {
+    expect(validatePasswordStrength(''), 'Enter a password.');
+    expect(
+      validatePasswordStrength('Abc123'),
+      'Password must be at least 8 characters.',
+    );
+    expect(
+      validatePasswordStrength('ALLUPPER123'),
+      'Password must include a lowercase letter.',
+    );
+    expect(
+      validatePasswordStrength('alllower123'),
+      'Password must include an uppercase letter.',
+    );
+    expect(
+      validatePasswordStrength('NoDigitsHere'),
+      'Password must include a number.',
+    );
+    expect(validatePasswordStrength('ValidPass1'), isNull);
+  });
+
+  test(
+    'locks out after N consecutive sign-in failures and resets after cooldown',
+    () async {
+      var now = DateTime.utc(2026, 12, 24, 12, 0, 0);
+      var signInCalls = 0;
+      final repo = SupabaseAuthRepository(
+        httpClient: MockClient((_) async {
+          signInCalls += 1;
+          return http.Response(jsonEncode({'msg': 'Invalid credentials'}), 401);
+        }),
+        sessionStorage: SecureSessionStorage(storage: InMemorySecureStorage()),
+        supabaseUrl: 'https://example.supabase.co',
+        anonKey: 'anon-key',
+      );
+
+      final container = ProviderContainer(
+        overrides: [
+          authRepositoryProvider.overrideWithValue(repo),
+          authConfigProvider.overrideWithValue(
+            AuthConfig(
+              maxFailedAttempts: 3,
+              lockoutDuration: const Duration(seconds: 30),
+              now: () => now,
+            ),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      final controller = container.read(authProvider.notifier);
+      await controller.authenticate('person@example.com', 'bad1');
+      await controller.authenticate('person@example.com', 'bad2');
+      expect(container.read(authProvider).isLockedOut, isFalse);
+
+      await controller.authenticate('person@example.com', 'bad3');
+      final lockedState = container.read(authProvider);
+      expect(lockedState.isLockedOut, isTrue);
+      expect(lockedState.lockoutSecondsRemaining, 30);
+      expect(signInCalls, 3);
+
+      // Subsequent attempt during lockout must not hit the repository.
+      await controller.authenticate('person@example.com', 'bad4');
+      expect(signInCalls, 3);
+
+      // Advance clock past lockout window.
+      now = now.add(const Duration(seconds: 31));
+      await controller.authenticate('person@example.com', 'bad5');
+      expect(signInCalls, 4);
+    },
+  );
+
+  test('triggers lockout immediately on HTTP 429 rate limit', () async {
+    final now = DateTime.utc(2026, 12, 24, 12, 0, 0);
+    final repo = SupabaseAuthRepository(
+      httpClient: MockClient(
+        (_) async =>
+            http.Response(jsonEncode({'msg': 'Too many requests'}), 429),
+      ),
+      sessionStorage: SecureSessionStorage(storage: InMemorySecureStorage()),
+      supabaseUrl: 'https://example.supabase.co',
+      anonKey: 'anon-key',
+    );
+
+    final container = ProviderContainer(
+      overrides: [
+        authRepositoryProvider.overrideWithValue(repo),
+        authConfigProvider.overrideWithValue(
+          AuthConfig(
+            maxFailedAttempts: 5,
+            lockoutDuration: const Duration(seconds: 45),
+            now: () => now,
+          ),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    final controller = container.read(authProvider.notifier);
+    await controller.authenticate('person@example.com', 'secret123');
+    final state = container.read(authProvider);
+    expect(state.isLockedOut, isTrue);
+    expect(state.lockoutSecondsRemaining, 45);
+    expect(state.errorMessage, 'Too many requests');
+  });
+
+  test('requestPasswordReset, updateCredentials, and deleteAccount clean up cloud and local data', () async {
+    final calls = <String>[];
+    final sessionStorage = SecureSessionStorage(
+      storage: InMemorySecureStorage(),
+    );
+    final repo = SupabaseAuthRepository(
+      httpClient: MockClient((request) async {
+        calls.add('${request.method} ${request.url.path}');
+        if (request.url.path.endsWith('/recover')) {
+          return http.Response('{}', 200);
+        }
+        if (request.url.path.endsWith('/user') && request.method == 'PUT') {
+          return http.Response(
+            jsonEncode({'email': 'updated@example.com'}),
+            200,
+          );
+        }
+        if (request.url.path.endsWith('/rpc/delete_own_account')) {
+          return http.Response('', 204);
+        }
+        return http.Response(
+          jsonEncode({
+            'access_token': 'acc-1',
+            'refresh_token': 'ref-1',
+            'user': {'email': 'person@example.com'},
+          }),
+          200,
+        );
+      }),
+      sessionStorage: sessionStorage,
+      supabaseUrl: 'https://example.supabase.co',
+      anonKey: 'anon-key',
+    );
+
+    final db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+
+    final tempDir = await Directory.systemTemp.createTemp('nexlens_del_');
+    addTearDown(() async {
+      if (await tempDir.exists()) {
+        await tempDir.delete(recursive: true);
+      }
+    });
+    final imageFile = File('${tempDir.path}/capture.jpg');
+    await imageFile.writeAsBytes(const [1, 2, 3]);
+
+    final captureId = await db.insertCapture(
+      CapturesCompanion.insert(
+        userId: 'person@example.com',
+        imagePath: imageFile.path,
+      ),
+    );
+    await db.insertResult(
+      RecognitionResultsCompanion.insert(
+        captureId: captureId,
+        domain: 'text',
+        confidence: 0.9,
+        payloadJson: '{}',
+      ),
+    );
+
+    final container = ProviderContainer(
+      overrides: [
+        authRepositoryProvider.overrideWithValue(repo),
+        appDatabaseProvider.overrideWith((ref) async => db),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    final controller = container.read(authProvider.notifier);
+    expect(await controller.requestPasswordReset('person@example.com'), isTrue);
+    expect(
+      container.read(authProvider).infoMessage,
+      'Password reset link sent to person@example.com.',
+    );
+
+    await controller.authenticate('person@example.com', 'StrongPass1');
+    expect(
+      await controller.updateCredentials(
+        email: 'updated@example.com',
+        password: 'Aaa11111',
+      ),
+      isTrue,
+    );
+    expect(container.read(authProvider).session?.email, 'updated@example.com');
+
+    // Re-insert capture under updated email so deleteAccount cleans it up.
+    await db.insertCapture(
+      CapturesCompanion.insert(
+        userId: 'updated@example.com',
+        imagePath: imageFile.path,
+      ),
+    );
+
+    expect(await controller.deleteAccount(), isTrue);
+    expect(container.read(authProvider).status, AuthStatus.signedOut);
+    expect(await sessionStorage.read(), isNull);
+    expect(await db.getAllCaptures(), hasLength(1)); // only old email remained
+    expect(await imageFile.exists(), isFalse);
+    expect(calls, contains('POST /auth/v1/recover'));
+    expect(calls, contains('PUT /auth/v1/user'));
+    expect(calls, contains('POST /rest/v1/rpc/delete_own_account'));
+  });
 }

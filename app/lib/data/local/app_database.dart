@@ -213,6 +213,45 @@ class AppDatabase extends _$AppDatabase {
     return imagePath;
   }
 
+  /// Deletes all local captures, results, conversations, routing logs,
+  /// consent records, profile rows, and image files belonging to [userId]
+  /// (SRS FR-07; HLD §7.4).
+  Future<void> deleteAllDataForUser(String userId) async {
+    final imagePaths = await transaction<List<String>>(() async {
+      final userCaptures = await (select(
+        captures,
+      )..where((c) => c.userId.equals(userId))).get();
+      final captureIds = userCaptures.map((c) => c.id).toList(growable: false);
+
+      if (captureIds.isNotEmpty) {
+        await (delete(
+          conversationMessages,
+        )..where((m) => m.captureId.isIn(captureIds))).go();
+        await (delete(
+          recognitionResults,
+        )..where((r) => r.captureId.isIn(captureIds))).go();
+      }
+
+      await (delete(
+        routingDecisionLogs,
+      )..where((l) => l.userId.equals(userId))).go();
+      await (delete(captures)..where((c) => c.userId.equals(userId))).go();
+      await (delete(
+        consentRecords,
+      )..where((c) => c.userId.equals(userId))).go();
+      await (delete(userProfiles)..where((p) => p.id.equals(userId))).go();
+
+      return userCaptures
+          .map((c) => c.imagePath)
+          .where((path) => path.trim().isNotEmpty)
+          .toList(growable: false);
+    });
+
+    for (final path in imagePaths) {
+      await _deleteFileSafely(path);
+    }
+  }
+
   Future<void> _deleteFileSafely(String imagePath) async {
     try {
       final file = File(imagePath);
