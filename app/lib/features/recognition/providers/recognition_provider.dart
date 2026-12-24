@@ -231,11 +231,11 @@ class RecognitionNotifier extends Notifier<RecognitionState> {
     }
   }
 
-  List>? _serializeRects(Object? raw) {
+  List<Map<String, double>>? _serializeRects(Object? raw) {
     if (raw is! List) {
       return null;
     }
-    final rects = >[];
+    final rects = <Map<String, double>>[];
     for (final item in raw) {
       if (item is Map) {
         rects.add({
