@@ -106,7 +106,6 @@ class RecognitionNotifier extends Notifier<RecognitionState> {
       final ocrMetadata = <String, Object?>{
         'text': ocrResult.text,
         'blocks': ocrResult.blocks,
-        'lines': ocrResult.lines,
         'region_boxes': _serializeRects(_tryReadDynamic(rawOcr, 'regionBoxes')),
         'block_boxes': _serializeRects(
           _tryReadDynamic(rawOcr, 'blockBoxes') ??
@@ -232,11 +231,11 @@ class RecognitionNotifier extends Notifier<RecognitionState> {
     }
   }
 
-  List<Map<String, double>>? _serializeRects(Object? raw) {
+  List>? _serializeRects(Object? raw) {
     if (raw is! List) {
       return null;
     }
-    final rects = <Map<String, double>>[];
+    final rects = >[];
     for (final item in raw) {
       if (item is Map) {
         rects.add({
