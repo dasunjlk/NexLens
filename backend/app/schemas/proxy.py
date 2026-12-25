@@ -107,3 +107,5 @@ class RecognizeResponse(BaseModel):
     general_description_fallback: bool = True
     results: dict[str, UnifiedResult] = Field(default_factory=dict)
     errors: dict[str, str] = Field(default_factory=dict)
+    router_warnings: list[str] = Field(default_factory=list)
+    degraded_reason: str | None = None

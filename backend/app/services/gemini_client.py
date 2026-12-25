@@ -62,6 +62,38 @@ class GeminiInvalidResponseError(GeminiClientError):
     safe_message = "Gemini returned an invalid response"
 
 
+def to_gemini_response_schema(schema: dict[str, Any]) -> dict[str, Any]:
+    """Convert a Draft-2020-12 JSON Schema dict to Gemini's OpenAPI 3.0 subset."""
+    converted: dict[str, Any] = {}
+    for key, value in schema.items():
+        if key == "additionalProperties":
+            continue
+        if key == "type" and isinstance(value, list):
+            non_null = [item for item in value if item != "null"]
+            if len(non_null) == 1:
+                converted["type"] = non_null[0]
+            else:
+                converted["type"] = non_null[0] if non_null else "string"
+            if "null" in value:
+                converted["nullable"] = True
+            continue
+        if key == "properties" and isinstance(value, dict):
+            converted["properties"] = {
+                prop_name: (
+                    to_gemini_response_schema(prop_schema)
+                    if isinstance(prop_schema, dict)
+                    else prop_schema
+                )
+                for prop_name, prop_schema in value.items()
+            }
+            continue
+        if key == "items" and isinstance(value, dict):
+            converted["items"] = to_gemini_response_schema(value)
+            continue
+        converted[key] = value
+    return converted
+
+
 class GeminiClient:
     def __init__(
         self,
@@ -161,7 +193,9 @@ class GeminiClient:
             generation_config["maxOutputTokens"] = request.max_output_tokens
         if request.response_schema is not None:
             generation_config["responseMimeType"] = "application/json"
-            generation_config["responseSchema"] = request.response_schema
+            generation_config["responseSchema"] = to_gemini_response_schema(
+                request.response_schema
+            )
         if generation_config:
             payload["generationConfig"] = generation_config
         return payload
