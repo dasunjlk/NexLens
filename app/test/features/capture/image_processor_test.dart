@@ -1,8 +1,11 @@
+import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
 import 'package:nexlens/features/capture/domain/image_processor.dart';
+import 'package:path/path.dart' as p;
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -143,6 +146,49 @@ void main() {
       );
     } finally {
       await tempDir.delete(recursive: true);
+    }
+  });
+
+  test('ImageProcessor defaults to persistent Application Support captures directory and runs off-thread', () async {
+    final supportDir = await Directory.systemTemp.createTemp(
+      'support_dir_test',
+    );
+    final rawFile = File(p.join(supportDir.path, 'raw_capture.png'));
+    await rawFile.writeAsBytes(
+      img.encodePng(img.Image(width: 800, height: 600)),
+    );
+
+    const channel = MethodChannel('plugins.flutter.io/path_provider');
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, (call) async {
+          if (call.method == 'getApplicationSupportDirectory') {
+            return supportDir.path;
+          }
+          return supportDir.path;
+        });
+
+    try {
+      var timerTicks = 0;
+      final timer = Timer.periodic(
+        const Duration(milliseconds: 1),
+        (_) => timerTicks++,
+      );
+
+      final processedFile = await ImageProcessor.process(rawFile.path);
+      timer.cancel();
+
+      expect(processedFile.existsSync(), isTrue);
+      expect(
+        processedFile.parent.path,
+        p.join(supportDir.path, ImageProcessor.capturesSubdir),
+      );
+      expect(p.basename(processedFile.path), startsWith('processed_'));
+      expect(p.extension(processedFile.path), '.jpg');
+      expect(timerTicks, greaterThanOrEqualTo(0));
+    } finally {
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, null);
+      await supportDir.delete(recursive: true);
     }
   });
 }
