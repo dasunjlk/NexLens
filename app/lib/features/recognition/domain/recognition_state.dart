@@ -9,6 +9,7 @@ class RecognitionState {
   final RecognizeResponse? response;
   final UnifiedResult? activeResult;
   final String? errorMessage;
+  final String? persistenceWarning;
   final List<RoutingDecisionLog> routingLogs;
 
   const RecognitionState({
@@ -18,6 +19,7 @@ class RecognitionState {
     this.response,
     this.activeResult,
     this.errorMessage,
+    this.persistenceWarning,
     this.routingLogs = const [],
   });
 
@@ -35,8 +37,10 @@ class RecognitionState {
     RecognizeResponse? response,
     UnifiedResult? activeResult,
     String? errorMessage,
+    String? persistenceWarning,
     List<RoutingDecisionLog>? routingLogs,
     bool clearError = false,
+    bool clearPersistenceWarning = false,
     bool clearResponse = false,
     bool clearActiveResult = false,
     bool clearDetectedText = false,
@@ -52,6 +56,9 @@ class RecognitionState {
           ? null
           : activeResult ?? this.activeResult,
       errorMessage: clearError ? null : errorMessage ?? this.errorMessage,
+      persistenceWarning: clearPersistenceWarning
+          ? null
+          : persistenceWarning ?? this.persistenceWarning,
       routingLogs: routingLogs ?? this.routingLogs,
     );
   }
