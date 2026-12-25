@@ -3,6 +3,18 @@
 App releases are tagged `v<sprint>` at sprint end [Sprint Plan §1]; release notes per release are
 also delivered with the APK [SRS §2.6 Release notes].
 
+## [Unreleased] — SP02 Hotfix (BUG-017, #185)
+
+### Added
+- Added `AuthConfig` (`authConfigProvider`), `validatePasswordStrength` (matching `supabase/config.toml`: minimum 8 characters, lowercase, uppercase, and digit), consecutive-failure lockout / HTTP 429 cooldown handling, `requestPasswordReset`, `updateCredentials`, and `deleteAccount` in `app/lib/features/auth/providers/auth_provider.dart` (SRS FR-01, FR-06, FR-07, FR-08; HLD §7.2).
+- Added `resetPassword` (`/auth/v1/recover`), `updateCredentials` (`/auth/v1/user`), and `deleteAccount` (`/rest/v1/rpc/delete_own_account`) to `AuthRepository` and `SupabaseAuthRepository` (`app/lib/features/auth/data/auth_repository.dart`).
+- Added `delete_own_account` Supabase RPC migration (`supabase/migrations/delete_own_account_rpc.sql`) and `AppDatabase.deleteAllDataForUser` (`app/lib/data/local/app_database.dart`) to remove all local user records and capture image files on account deletion (SRS FR-07; HLD §7.4).
+- Added `SettingsScreen` and `PreferencesController` (`app/lib/features/settings/presentation/settings_screen.dart`) supporting password updates, local preferences, sign-out, and full account deletion, wired to `/settings` in `app/lib/main.dart` and `AppNavigation` tab index `2` in `app/lib/features/capture/presentation/capture_screen.dart`.
+- Added unit and widget tests for password rules, lockout/429 cooldown, password reset, credential updates, and account deletion cleanup in `app/test/features/auth/` and `app/test/features/settings/settings_screen_test.dart`.
+
+### Changed
+- Updated `AuthScreen` (`app/lib/features/auth/presentation/auth_screens.dart`) with registration password-rule guidance, `"Forgot password?"` reset dialog, info banners, and lockout state disabling sign-in.
+
 ## [Unreleased] — SP02 (T035, #48)
 
 ### Added

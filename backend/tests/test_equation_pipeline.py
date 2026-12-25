@@ -217,3 +217,32 @@ def test_equation_pipeline_rejects_excessive_ast_complexity() -> None:
     assert result.domain is RecognitionDomain.EQUATION
     assert result.payload["answer"] is None
     assert "AST node complexity" in result.payload["error"]
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [
+        "().__class__.__base__.__subclasses__()",
+        "len(().__class__.__base__.__subclasses__())",
+        "__import__('os').system('echo hacked')",
+        "eval('1+1')",
+        "exec('import os')",
+        "open('/etc/passwd')",
+        "'hello'",
+        "sin(x=1)",
+    ],
+)
+def test_equation_pipeline_rejects_unsafe_expressions(payload: str) -> None:
+    pipeline = EquationPipeline()
+    pipeline_input = PipelineInput(
+        image_reference="unsafe_eq.png",
+        context=ContextEnvelope(text_context=payload),
+    )
+
+    result = pipeline.recognize(pipeline_input)
+
+    assert result.domain is RecognitionDomain.EQUATION
+    assert result.payload["answer"] is None
+    assert result.payload["error"]
+    assert result.confidence <= 0.35
+    assert any("Symbolic solve fallback" in w for w in result.warnings)

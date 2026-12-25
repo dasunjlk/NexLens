@@ -11,6 +11,7 @@ import '../../recognition/presentation/widgets/uncertainty_dialog.dart';
 import '../../recognition/providers/recognition_provider.dart';
 import '../../result/presentation/result_screen.dart';
 import '../../router/uncertainty_policy.dart';
+import '../../settings/presentation/settings_screen.dart';
 import '../providers/capture_provider.dart';
 import 'widgets/app_navigation.dart';
 import 'widgets/camera_preview_stage.dart';
@@ -32,6 +33,12 @@ class CaptureScreen extends ConsumerWidget {
     );
 
     ref.listen<RecognitionState>(recognitionProvider, (previous, next) {
+      if (next.persistenceWarning != null &&
+          next.persistenceWarning != previous?.persistenceWarning) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(next.persistenceWarning!)));
+      }
+
       if (next.errorMessage != null &&
           next.errorMessage != previous?.errorMessage) {
         ScaffoldMessenger.of(context)
@@ -512,6 +519,11 @@ void _onNavTabSelected(BuildContext context, int index) {
     Navigator.push(
       context,
       MaterialPageRoute(builder: (_) => const HistoryScreen()),
+    );
+  } else if (index == 2) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const SettingsScreen()),
     );
   }
 }

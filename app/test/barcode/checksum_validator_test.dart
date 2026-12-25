@@ -60,6 +60,10 @@ void main() {
       expect(validator.validateISBN10('080442957X'), true);
     });
 
+    test('accepts lowercase x as the check digit (BUG-032)', () {
+      expect(validator.validateISBN10('080442957x'), true);
+    });
+
     test('rejects an invalid check digit', () {
       expect(validator.validateISBN10('0306406153'), false);
     });

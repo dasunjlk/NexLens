@@ -1,21 +1,26 @@
+import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_spacing.dart';
-import '../../auth/presentation/auth_screens.dart';
+import '../../auth/providers/auth_provider.dart';
 
-class SplashScreen extends StatefulWidget {
+class SplashScreen extends ConsumerStatefulWidget {
   const SplashScreen({super.key});
 
   @override
-  State<SplashScreen> createState() => _SplashScreenState();
+  ConsumerState<SplashScreen> createState() => _SplashScreenState();
 }
 
-class _SplashScreenState extends State<SplashScreen>
+class _SplashScreenState extends ConsumerState<SplashScreen>
     with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   late Animation<double> _animation;
+  late Future<void> _restoreFuture;
+  final Completer<void> _animationCompleter = Completer<void>();
+  bool _navigated = false;
 
   @override
   void initState() {
@@ -30,27 +35,37 @@ class _SplashScreenState extends State<SplashScreen>
       end: 1.0,
     ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
 
-    _controller.addStatusListener((status) {
-      if (status == AnimationStatus.completed && mounted) {
-        Navigator.of(context).pushReplacement(
-          PageRouteBuilder(
-            pageBuilder: (context, animation, secondaryAnimation) =>
-                const LoginScreen(),
-            transitionsBuilder:
-                (context, animation, secondaryAnimation, child) {
-                  return FadeTransition(opacity: animation, child: child);
-                },
-            transitionDuration: const Duration(milliseconds: 500),
-          ),
-        );
-      }
-    });
-
+    _controller.addStatusListener(_onAnimationStatus);
+    _restoreFuture = ref.read(authProvider.notifier).restoreSession();
+    unawaited(_navigateAfterSplash());
     _controller.forward();
+  }
+
+  void _onAnimationStatus(AnimationStatus status) {
+    if (status == AnimationStatus.completed &&
+        !_animationCompleter.isCompleted) {
+      _animationCompleter.complete();
+    }
+  }
+
+  Future<void> _navigateAfterSplash() async {
+    await Future.wait<void>([_animationCompleter.future, _restoreFuture]);
+    if (!mounted || _navigated) return;
+    _navigated = true;
+
+    final authState = ref.read(authProvider);
+    final route = authState.status == AuthStatus.authenticated
+        ? '/capture'
+        : '/login';
+    await Navigator.of(context).pushReplacementNamed(route);
   }
 
   @override
   void dispose() {
+    _controller.removeStatusListener(_onAnimationStatus);
+    if (!_animationCompleter.isCompleted) {
+      _animationCompleter.complete();
+    }
     _controller.dispose();
     super.dispose();
   }

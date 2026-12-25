@@ -115,6 +115,7 @@ class VisionClassifierStrategy(BaseRouterStrategy):
     ) -> None:
         self._config = config or VlmRouterConfig.from_settings()
         self._gemini_client = gemini_client or GeminiClient()
+        self.last_degraded_reason: str | None = None
         self._metadata = RouterStrategyMetadata(
             strategy_id="vision_classifier",
             strategy_type=RouterStrategy.VISION_CLASSIFIER,
@@ -134,13 +135,20 @@ class VisionClassifierStrategy(BaseRouterStrategy):
         """Classify pipeline_input asynchronously via GeminiClient."""
         start = perf_counter()
         effective_threshold = self._config.threshold if threshold is None else threshold
+        self.last_degraded_reason = None
         try:
             request = self._build_request(pipeline_input)
             response = await self._gemini_client.generate(request)
             candidates = self._parse_candidates(response.parsed_json)
-        except (GeminiClientError, ValueError, TypeError, KeyError):
+        except GeminiClientError:
             if not self._config.fail_soft_on_error:
                 raise
+            self.last_degraded_reason = "vlm_upstream_unavailable"
+            candidates = []
+        except (ValueError, TypeError, KeyError):
+            if not self._config.fail_soft_on_error:
+                raise
+            self.last_degraded_reason = "vlm_invalid_response"
             candidates = []
 
         latency_ms = round((perf_counter() - start) * 1000.0, 4)

@@ -2,9 +2,11 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_mlkit_barcode_scanning/google_mlkit_barcode_scanning.dart';
 
+import '../../../core/errors/error_message_mapper.dart';
 import '../../../data/local/database_provider.dart';
 import '../../../domain/pipeline/contracts.dart';
 import '../../auth/providers/auth_provider.dart';
@@ -43,8 +45,10 @@ final recognitionApiClientProvider = Provider<RecognitionApiClient>((ref) {
 
   final client = RecognitionApiClient(
     baseUrl: backendBaseUrl,
-    accessTokenProvider: () async =>
-        ref.read(authProvider).session?.accessToken,
+    accessTokenProvider: () =>
+        ref.read(authProvider.notifier).getValidAccessToken(),
+    tokenRefresher: () =>
+        ref.read(authProvider.notifier).refreshAndGetAccessToken(),
   );
   ref.onDispose(client.close);
   return client;
@@ -84,6 +88,7 @@ class RecognitionNotifier extends Notifier<RecognitionState> {
       isRecognizing: true,
       capturedImagePath: imagePath,
       clearError: true,
+      clearPersistenceWarning: true,
       clearResponse: true,
       clearActiveResult: true,
       clearDetectedText: true,
@@ -142,7 +147,7 @@ class RecognitionNotifier extends Notifier<RecognitionState> {
 
       if (response.action == RoutingAction.autoDispatch) {
         if (response.results.isNotEmpty) {
-          final result = response.results.values.first;
+          final result = selectPrimaryResult(response);
           if (result.unresolved) {
             final detail = result.warnings.isEmpty
                 ? result.label ??
@@ -180,7 +185,7 @@ class RecognitionNotifier extends Notifier<RecognitionState> {
         latencyMs: response.routerOutput.latencyMs,
       );
 
-      await _persistRecognition(
+      final persistenceWarning = await _persistRecognition(
         imagePath: imagePath,
         activeResult: activeResult,
         decisionLog: decisionLog,
@@ -191,17 +196,21 @@ class RecognitionNotifier extends Notifier<RecognitionState> {
         detectedTextPreview: ocrResult.text,
         response: response,
         activeResult: activeResult,
+        persistenceWarning: persistenceWarning,
         routingLogs: List<RoutingDecisionLog>.unmodifiable([
           ...state.routingLogs,
           decisionLog,
         ]),
       );
     } catch (e) {
-      state = state.copyWith(isRecognizing: false, errorMessage: e.toString());
+      state = state.copyWith(
+        isRecognizing: false,
+        errorMessage: ErrorMessageMapper.toRecognitionMessage(e),
+      );
     }
   }
 
-  Future<void> _persistRecognition({
+  Future<String?> _persistRecognition({
     required String imagePath,
     required UnifiedResult? activeResult,
     required RoutingDecisionLog decisionLog,
@@ -223,9 +232,12 @@ class RecognitionNotifier extends Notifier<RecognitionState> {
         log: decisionLog,
         captureId: captureId,
       );
-    } catch (_) {
+      return null;
+    } catch (e) {
       // Local persistence is best-effort so transient storage errors never
       // discard a live recognition result.
+      debugPrint('History persistence failed: ${e.runtimeType}');
+      return 'Result could not be saved to history.';
     }
   }
 
@@ -267,4 +279,23 @@ class RecognitionNotifier extends Notifier<RecognitionState> {
   void reset() {
     state = const RecognitionState();
   }
+}
+
+/// Selects the primary result from a multi-label [RecognizeResponse],
+/// preferring specific domains over generic `text` when both are present.
+UnifiedResult selectPrimaryResult(RecognizeResponse response) {
+  const priorityOrder = [
+    RecognitionDomain.packagedProduct,
+    RecognitionDomain.equation,
+    RecognitionDomain.preparedFood,
+    RecognitionDomain.floraFauna,
+    RecognitionDomain.text,
+  ];
+  for (final domain in priorityOrder) {
+    final result = response.results[domain.wireValue];
+    if (result != null) {
+      return result;
+    }
+  }
+  return response.results.values.first;
 }

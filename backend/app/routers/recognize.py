@@ -54,8 +54,8 @@ def _run_pipelines_for_domains(
                 pipeline_id,
                 payload.input,
             )
-        except Exception as exc:  # noqa: BLE001
-            errors[domain.value] = str(exc)
+        except Exception:  # noqa: BLE001
+            errors[domain.value] = "pipeline_execution_failed"
 
     return results, errors
 
@@ -84,6 +84,8 @@ async def recognize(
         request.app.state, "pipeline_registry", PipelineRegistry()
     )
 
+    router_warnings: list[str] = []
+    degraded_reason: str | None = None
     if payload.override_domain is not None:
         decision = policy.apply_manual_override(payload.override_domain)
     else:
@@ -92,13 +94,20 @@ async def recognize(
             router_output = router_registry.route_with(
                 strategy_id,
                 payload.input,
-                threshold=payload.threshold if payload.threshold is not None else 0.5,
+                threshold=payload.threshold,
             )
         except KeyError as exc:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail=str(exc),
             ) from exc
+
+        strategy = router_registry.get(strategy_id)
+        if strategy is not None:
+            reason = getattr(strategy, "last_degraded_reason", None)
+            if isinstance(reason, str) and reason:
+                degraded_reason = reason
+                router_warnings.append(f"router_degraded:{reason}")
 
         decision = policy.evaluate(
             router_output,
@@ -122,4 +131,6 @@ async def recognize(
         general_description_fallback=decision.general_description_fallback,
         results=results,
         errors=errors,
+        router_warnings=router_warnings,
+        degraded_reason=degraded_reason,
     )

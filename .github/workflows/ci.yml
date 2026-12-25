@@ -80,20 +80,6 @@ jobs:
           channel: stable
       - name: Install dependencies
         run: flutter pub get
-      - name: Format auth files and upload artifact
-        if: always()
-        run: |
-          dart format lib/features/auth/data/auth_repository.dart test/features/auth/auth_controller_test.dart test/features/auth/auth_screens_test.dart
-          mkdir -p /tmp/formatted-auth/app/lib/features/auth/data /tmp/formatted-auth/app/test/features/auth
-          cp lib/features/auth/data/auth_repository.dart /tmp/formatted-auth/app/lib/features/auth/data/auth_repository.dart
-          cp test/features/auth/auth_controller_test.dart /tmp/formatted-auth/app/test/features/auth/auth_controller_test.dart
-          cp test/features/auth/auth_screens_test.dart /tmp/formatted-auth/app/test/features/auth/auth_screens_test.dart
-      - name: Upload formatted auth files
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: formatted-auth-files
-          path: /tmp/formatted-auth/
       - name: Verify formatting
         run: dart format --set-exit-if-changed .
       - name: Static analysis
@@ -137,8 +123,7 @@ jobs:
       - name: Lint (ruff)
         run: ruff check .
       - name: Type check (mypy)
-        # Strict mypy gate binds from T016, when the Pydantic schemas land.
-        run: mypy app tests || (echo "mypy findings are non-blocking until T016" && exit 0)
+        run: mypy app tests
       - name: Tests (pytest)
         # Exit code 5 = no tests collected yet; tolerable until T016 adds the
         # backend suite (backend coverage gate lands with T041).

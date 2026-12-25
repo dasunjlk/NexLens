@@ -29,6 +29,24 @@ class _FakeAuthRepository implements AuthRepository {
 
   @override
   Future<void> signOut(String? accessToken) async {}
+
+  @override
+  Future<void> resetPassword({required String email}) async {}
+
+  @override
+  Future<AuthSession> updateCredentials({
+    required String accessToken,
+    required String refreshToken,
+    String? email,
+    String? password,
+  }) async => AuthSession(
+    accessToken: accessToken,
+    refreshToken: refreshToken,
+    email: email,
+  );
+
+  @override
+  Future<void> deleteAccount(String accessToken) async {}
 }
 
 void main() {
