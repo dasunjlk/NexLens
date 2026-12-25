@@ -21,7 +21,12 @@ capabilities, derived only from scheduled tasks and the HLD:
 | Plant identification passthrough | Pl@ntNet species candidates | HLD §6.2 | TBD |
 
 All proxy requests must carry a valid Supabase token; per-user request limits protect the cost
-ceiling and free-tier quotas [HLD §7.3].
+ceiling and free-tier quotas [HLD §7.3]. The current `SlidingWindowRateLimiter` is in-memory per
+process (pruning idle user entries per window) and resets across Cloud Run cold starts or multiple
+workers; distributed rate limiting is scheduled for SP04 T058. Both `/v1/gemini/generate` and
+`/v1/recognize` enforce a configurable `max_image_base64_length` cap (default 6 MiB) [SRS FR-22,
+IR-45; HLD §7.3], and the client omits `image_base64` on `deterministic_prefilter` requests unless
+escalating to `vision_classifier` or `equation`.
 
 The Gemini passthrough retries transient upstream timeouts, rate limits and server errors at most
 once by default; `GEMINI_MAX_RETRIES` bounds retries. The proxy uses configured request timeouts,
