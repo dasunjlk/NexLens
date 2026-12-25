@@ -405,7 +405,7 @@ class _BottomControlCluster extends ConsumerWidget {
             ShutterControls(
               large: large,
               isCapturing: state.isCapturing || recognitionState.isRecognizing,
-              onGalleryTap: () => _showGallerySnack(context),
+              onGalleryTap: () => _pickFromGallery(context, notifier, ref),
               onShutterTap: () => _capturePhoto(context, notifier, ref),
               onSwitchCameraTap: notifier.switchCamera,
             ),
@@ -465,7 +465,7 @@ class _SideControlColumn extends ConsumerWidget {
                 large: large,
                 isCapturing:
                     state.isCapturing || recognitionState.isRecognizing,
-                onGalleryTap: () => _showGallerySnack(context),
+                onGalleryTap: () => _pickFromGallery(context, notifier, ref),
                 onShutterTap: () => _capturePhoto(context, notifier, ref),
                 onSwitchCameraTap: notifier.switchCamera,
               ),
@@ -477,9 +477,22 @@ class _SideControlColumn extends ConsumerWidget {
   }
 }
 
-void _showGallerySnack(BuildContext context) {
-  ScaffoldMessenger.of(context)
-      .showSnackBar(const SnackBar(content: Text('Gallery picker opened')));
+Future<void> _pickFromGallery(
+  BuildContext context,
+  CaptureNotifier notifier,
+  WidgetRef ref,
+) async {
+  try {
+    final path = await notifier.pickFromGallery();
+    if (path != null && context.mounted) {
+      await ref.read(recognitionProvider.notifier).recognizeImage(path);
+    }
+  } on CaptureException catch (error) {
+    if (context.mounted) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(error.message)));
+    }
+  }
 }
 
 Future<void> _toggleFlash(
