@@ -149,6 +149,9 @@ def test_vlm_client_eval_strategy_calibrates_prices_and_handles_errors(
     assert fail_pred.unresolved is True
     assert fail_pred.candidates == []
     assert fail_pred.cost_usd == 0.0
+    assert len(failing_strategy.errors) == 1
+    assert failing_strategy.errors[0][0] == "b1_0001"
+    assert "RuntimeError" in failing_strategy.errors[0][1]
 
 
 def test_manual_baseline_and_helpers() -> None:
