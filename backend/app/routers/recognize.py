@@ -1,3 +1,4 @@
+import asyncio
 from math import ceil
 from typing import Annotated
 
@@ -116,7 +117,8 @@ async def recognize(
     results: dict[str, UnifiedResult] = {}
     errors: dict[str, str] = {}
     if decision.action is RoutingAction.AUTO_DISPATCH:
-        results, errors = _run_pipelines_for_domains(
+        results, errors = await asyncio.to_thread(
+            _run_pipelines_for_domains,
             pipeline_registry,
             decision.router_output.selected_domains,
             payload,

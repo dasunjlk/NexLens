@@ -173,6 +173,52 @@ def test_equation_pipeline_degrades_fail_soft_on_gemini_error() -> None:
     assert any("Gemini parse failed" in w for w in result.warnings)
 
 
+def test_equation_pipeline_rejects_oversized_expression() -> None:
+    pipeline = EquationPipeline()
+    long_expr = " + ".join(["x"] * 60) + " = 0"
+    result = pipeline.recognize(
+        PipelineInput(
+            image_reference="long_eq.png",
+            context=ContextEnvelope(text_context=long_expr),
+        )
+    )
+
+    assert result.domain is RecognitionDomain.EQUATION
+    assert result.payload["answer"] is None
+    assert "max length" in result.payload["error"]
+
+
+def test_equation_pipeline_rejects_large_exponent() -> None:
+    pipeline = EquationPipeline()
+    result = pipeline.recognize(
+        PipelineInput(
+            image_reference="big_exp.png",
+            context=ContextEnvelope(text_context="(x + y + z)^30 = 0"),
+        )
+    )
+
+    assert result.domain is RecognitionDomain.EQUATION
+    assert result.payload["answer"] is None
+    assert "Exponent exceeds" in result.payload["error"]
+
+
+def test_equation_pipeline_rejects_excessive_ast_complexity() -> None:
+    pipeline = EquationPipeline()
+    # Under 200 chars, but well over 120 AST nodes.
+    complex_expr = "+".join(["x"] * 65)
+    assert len(complex_expr) <= 200
+    result = pipeline.recognize(
+        PipelineInput(
+            image_reference="complex_eq.png",
+            context=ContextEnvelope(text_context=complex_expr),
+        )
+    )
+
+    assert result.domain is RecognitionDomain.EQUATION
+    assert result.payload["answer"] is None
+    assert "AST node complexity" in result.payload["error"]
+
+
 @pytest.mark.parametrize(
     "payload",
     [
