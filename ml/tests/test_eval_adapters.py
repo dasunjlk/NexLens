@@ -2,6 +2,7 @@
 
 import sys
 from pathlib import Path
+from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
@@ -50,7 +51,7 @@ def _record(
 
 
 def test_prefilter_signal_eval_strategy_covers_barcode_ocr_and_unresolved() -> None:
-    signals = {
+    signals: dict[str, dict[str, Any]] = {
         "img_prod": {
             "barcodes": [{"format": "ean13", "is_valid": True}],
             "ocr": {"text": "", "blocks": []},
@@ -104,9 +105,9 @@ def test_vlm_client_eval_strategy_calibrates_prices_and_handles_errors(
     img_file = tmp_path / "b1_0001.jpg"
     img_file.write_bytes(b"\xff\xd8\xff\xe0test-jpeg")
 
-    def fake_classify(image_b64: str, mime_type: str) -> VlmRawResult:
-        assert image_b64
-        assert mime_type == "image/jpeg"
+    def fake_classify(image_base64: str, image_mime_type: str) -> VlmRawResult:
+        assert image_base64
+        assert image_mime_type == "image/jpeg"
         return VlmRawResult(
             candidates=[
                 ScoredCandidate(domain=DomainLabel.PREPARED_FOOD, confidence=0.9),
@@ -136,7 +137,7 @@ def test_vlm_client_eval_strategy_calibrates_prices_and_handles_errors(
     assert pred.latency_ms == 120.5
     assert pred.cost_usd == 0.00018
 
-    def failing_classify(image_b64: str, mime_type: str) -> VlmRawResult:
+    def failing_classify(image_base64: str, image_mime_type: str) -> VlmRawResult:
         raise RuntimeError("upstream 503")
 
     failing_strategy = VlmClientEvalStrategy(
