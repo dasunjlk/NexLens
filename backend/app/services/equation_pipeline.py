@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import ast
 import asyncio
 import json
 import re
@@ -40,6 +41,115 @@ _SYMPY_TRANSFORMS = standard_transformations + (
     implicit_multiplication_application,
     convert_xor,
 )
+
+_DEFAULT_ALLOWED_VARS: set[str] = set("xyzabctnm")
+
+_FORBIDDEN_TEXT_RE = re.compile(
+    r"__|\[|\]|\{|\}|;|\\|\b(import|from|eval|exec|open|compile|globals|locals|vars|getattr|setattr|delattr|lambda)\b",
+    re.IGNORECASE,
+)
+
+_ALLOWED_MATH_FUNCS: dict[str, Any] = {
+    "sin": sp.sin,
+    "cos": sp.cos,
+    "tan": sp.tan,
+    "log": sp.log,
+    "ln": sp.log,
+    "exp": sp.exp,
+    "sqrt": sp.sqrt,
+    "abs": sp.Abs,
+}
+
+_ALLOWED_MATH_CONSTANTS: dict[str, Any] = {
+    "pi": sp.pi,
+    "e": sp.E,
+}
+
+
+class UnsafeExpressionError(ValueError):
+    """Raised when math input contains disallowed syntax or identifiers."""
+
+
+def _validate_safe_math_text(expr_text: str, allowed_vars: set[str]) -> None:
+    if _FORBIDDEN_TEXT_RE.search(expr_text):
+        raise UnsafeExpressionError("Disallowed token or identifier in expression.")
+
+    try:
+        tree = ast.parse(expr_text, mode="eval")
+    except SyntaxError as exc:
+        raise UnsafeExpressionError("Invalid mathematical expression syntax.") from exc
+
+    allowed_names = (
+        allowed_vars | set(_ALLOWED_MATH_FUNCS) | set(_ALLOWED_MATH_CONSTANTS)
+    )
+    allowed_ops = (
+        ast.Add,
+        ast.Sub,
+        ast.Mult,
+        ast.Div,
+        ast.Pow,
+        ast.UAdd,
+        ast.USub,
+        ast.Load,
+    )
+
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.Expression, ast.BinOp, ast.UnaryOp)):
+            continue
+        if isinstance(node, allowed_ops):
+            continue
+        if isinstance(node, ast.Constant):
+            if isinstance(node.value, bool) or not isinstance(node.value, (int, float)):
+                raise UnsafeExpressionError("Only numeric constants are allowed.")
+        elif isinstance(node, ast.Name):
+            if node.id not in allowed_names:
+                raise UnsafeExpressionError(f"Unknown identifier: {node.id}")
+        elif isinstance(node, ast.Call):
+            if (
+                not isinstance(node.func, ast.Name)
+                or node.func.id not in _ALLOWED_MATH_FUNCS
+            ):
+                raise UnsafeExpressionError("Disallowed function call.")
+            if node.keywords:
+                raise UnsafeExpressionError("Keyword arguments are not allowed.")
+        else:
+            raise UnsafeExpressionError(f"Disallowed syntax: {type(node).__name__}")
+
+
+def _safe_parse_expr(
+    text: str,
+    *,
+    transformations: tuple[Any, ...] = (),
+    allowed_vars: set[str] | None = None,
+) -> sp.Expr:
+    cleaned = (text or "").strip()
+    if not cleaned:
+        raise UnsafeExpressionError("Empty expression.")
+
+    vars_set = {v for v in (allowed_vars or set()) if re.fullmatch(r"[a-zA-Z]", v)}
+    _validate_safe_math_text(cleaned, vars_set)
+
+    local_dict: dict[str, Any] = {
+        **{name: sp.Symbol(name) for name in vars_set},
+        **_ALLOWED_MATH_FUNCS,
+        **_ALLOWED_MATH_CONSTANTS,
+    }
+
+    try:
+        parsed = parse_expr(
+            cleaned,
+            local_dict=local_dict,
+            transformations=transformations,
+            evaluate=False,
+        )
+    except Exception as exc:
+        raise UnsafeExpressionError(
+            f"Failed to safely parse expression: {exc}"
+        ) from exc
+
+    if not isinstance(parsed, sp.Basic):
+        raise UnsafeExpressionError("Parsed object is not a valid SymPy expression.")
+    return parsed
 
 
 def _normalize_math_text(raw: str) -> str:
@@ -114,6 +224,7 @@ class EquationPipeline(BasePipeline):
         try:
             solve_data = self._parse_and_solve(raw_expression)
         except (
+            UnsafeExpressionError,
             ValueError,
             SyntaxError,
             TypeError,
@@ -301,8 +412,16 @@ class EquationPipeline(BasePipeline):
                     "Equation must have exactly one '=' with both sides non-empty"
                 )
 
-            lhs_expr = parse_expr(parts[0].strip(), transformations=_SYMPY_TRANSFORMS)
-            rhs_expr = parse_expr(parts[1].strip(), transformations=_SYMPY_TRANSFORMS)
+            lhs_expr = _safe_parse_expr(
+                parts[0].strip(),
+                transformations=_SYMPY_TRANSFORMS,
+                allowed_vars=_DEFAULT_ALLOWED_VARS,
+            )
+            rhs_expr = _safe_parse_expr(
+                parts[1].strip(),
+                transformations=_SYMPY_TRANSFORMS,
+                allowed_vars=_DEFAULT_ALLOWED_VARS,
+            )
             equation = sp.Eq(lhs_expr, rhs_expr)
             parsed_str = f"{sp.sstr(lhs_expr)} = {sp.sstr(rhs_expr)}"
             steps[0][
@@ -372,7 +491,11 @@ class EquationPipeline(BasePipeline):
             }
 
         # Non-equation mathematical expression: simplify and evaluate if numeric
-        expr = parse_expr(normalized, transformations=_SYMPY_TRANSFORMS)
+        expr = _safe_parse_expr(
+            normalized,
+            transformations=_SYMPY_TRANSFORMS,
+            allowed_vars=_DEFAULT_ALLOWED_VARS,
+        )
         parsed_str = sp.sstr(expr)
         steps[0][
             "detail"
