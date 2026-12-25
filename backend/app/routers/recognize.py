@@ -4,6 +4,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 
+from app.config import ProxySettings
 from app.schemas.contracts import RecognitionDomain, UnifiedResult
 from app.schemas.proxy import RecognizeRequest, RecognizeResponse
 from app.services.auth import AuthenticatedUser, require_authenticated_user
@@ -66,6 +67,18 @@ async def recognize(
     request: Request,
     user: Annotated[AuthenticatedUser, Depends(require_authenticated_user)],
 ) -> RecognizeResponse:
+    settings: ProxySettings | None = getattr(request.app.state, "settings", None)
+    raw_image_b64 = payload.input.context.metadata.get("image_base64")
+    if (
+        settings is not None
+        and isinstance(raw_image_b64, str)
+        and len(raw_image_b64) > settings.max_image_base64_length
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+            detail="image_base64 exceeds maximum allowed size",
+        )
+
     retry_after = request.app.state.rate_limiter.try_acquire(user.user_id)
     if retry_after is not None:
         raise HTTPException(
