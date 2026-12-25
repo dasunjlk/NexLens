@@ -27,10 +27,11 @@ interfaces: [none]
   - Batch 2 (100 images, T025 still in `Review`) and on-device ML Kit signal export for `deterministic_prefilter` (pending device capture). [Doc]
 
 ## 3. Observed Baseline Results (Run 1, 50 Batch 1 Images)
-- **`vision_classifier` (`vlm-gemini-3-flash-preview`):** Exact Acc `0.2600`, Macro-F1 `0.3937`, Micro-F1 `0.4054`, ECE `0.0171`, Unresolved `0.7200` (free-tier burst rate-limiting/503s), p50 `1996.46 ms`, p95 `7061.78 ms`, Mean Cost `\$0.000039`. On resolved items (28% coverage), `Auto Acc` is `0.9286` at threshold `0.50` and `1.0000` at `0.90`. [Test] (docs/evidence/router_eval_run1.md)
+- **`vision_classifier` (`vlm-gemini-3-flash-preview`):** Exact Acc `0.2800`, Macro-F1 `0.4174`, Micro-F1 `0.4054`, ECE `0.0147`, Unresolved `0.7000`, p50 `32673.44 ms`, p95 `42726.65 ms`, Mean Cost `\$0.000042`. `VlmClientEvalStrategy.errors` recorded **35** `JSONDecodeError`s (truncated JSON at `maxOutputTokens: 512` on `gemini-3-flash-preview`). [Test] (docs/evidence/router_eval_run1.md)
 - **`manual_baseline` (`manual-baseline-v1`):** Exact Acc `1.0000`, p50/p95 `1500.00 ms`, Mean Cost `\$0.000000`. [Test]
+- **`deterministic_prefilter` (T022):** Deferred — on-device ML Kit barcode/OCR signals for `b1_0001`–`b1_0050` are not yet exported from the Flutter app; will be evaluated via `--prefilter-signals` in a follow-up run. [Doc]
 
 ## 4. Verification and Evidence
 - `cd ml && ruff check . && black --check .`: passed. [Test]
-- `cd ml && pytest`: **39/39 tests passed**. [Test]
+- `cd ml && pytest`: **39/39 tests passed** (CI enforces `--cov=labelling --cov=evaluation --cov-fail-under=80` in `.github/workflows/ci.yml`). [Test]
 - Evidence: `docs/evidence/router_eval_run1.json`, `docs/evidence/router_eval_run1.md`, `docs/evidence/predictions_run1/`. [Test]
