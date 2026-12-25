@@ -67,8 +67,14 @@ void main() {
           RouterStrategy.deterministicPrefilter.wireValue,
         );
         expect(request.input.context.textContext, '2x + 3 = 11');
-        expect(request.input.context.metadata.containsKey('image_mime_type'), isFalse);
-        expect(request.input.context.metadata.containsKey('image_base64'), isFalse);
+        expect(
+          request.input.context.metadata.containsKey('image_mime_type'),
+          isFalse,
+        );
+        expect(
+          request.input.context.metadata.containsKey('image_base64'),
+          isFalse,
+        );
         expect(request.input.context.metadata['ocr'], {
           'text': '2x + 3 = 11',
           'blocks': ['2x + 3 = 11'],
@@ -88,7 +94,19 @@ void main() {
     () async {
       final tempDir = await Directory.systemTemp.createTemp('nexlens-test');
       final imageFile = await File('${tempDir.path}/capture.png').create();
-      await imageFile.writeAsBytes([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 1, 2, 3]);
+      await imageFile.writeAsBytes([
+        0x89,
+        0x50,
+        0x4E,
+        0x47,
+        0x0D,
+        0x0A,
+        0x1A,
+        0x0A,
+        1,
+        2,
+        3,
+      ]);
       final mockClient = _MockRecognitionApiClient(
         responses: [
           RecognizeResponse(
@@ -129,7 +147,9 @@ void main() {
           RouterStrategy.deterministicPrefilter.wireValue,
         );
         expect(
-          mockClient.requests[0].input.context.metadata.containsKey('image_base64'),
+          mockClient.requests[0].input.context.metadata.containsKey(
+            'image_base64',
+          ),
           isFalse,
         );
         expect(
