@@ -1,0 +1,431 @@
+{
+  "manifest_split": "eval",
+  "generated_at": "2026-12-25T18:44:45.018596Z",
+  "reports": [
+    {
+      "strategy": "vision_classifier",
+      "model_version": "vlm-gemini-3-flash-preview",
+      "evaluated_at": "2026-12-25T18:44:45.004145Z",
+      "total_records": 50,
+      "labelable_domain_records": 50,
+      "excluded_unlabelable": 0,
+      "general_fallback_records": 0,
+      "handwritten_negative_records": 0,
+      "exact_match_accuracy": 0.28,
+      "macro_f1": 0.4174,
+      "micro_f1": 0.4054,
+      "ece": 0.0147,
+      "unresolved_rate": 0.7,
+      "fallback_accuracy": null,
+      "handwritten_negative_rejection_rate": null,
+      "per_domain": {
+        "text": {
+          "domain": "text",
+          "tp": 2,
+          "fp": 1,
+          "fn": 15,
+          "tn": 32,
+          "precision": 0.6667,
+          "recall": 0.1176,
+          "f1": 0.2,
+          "support": 17
+        },
+        "packaged_product": {
+          "domain": "packaged_product",
+          "tp": 1,
+          "fp": 0,
+          "fn": 10,
+          "tn": 39,
+          "precision": 1.0,
+          "recall": 0.0909,
+          "f1": 0.1667,
+          "support": 11
+        },
+        "prepared_food": {
+          "domain": "prepared_food",
+          "tp": 4,
+          "fp": 0,
+          "fn": 7,
+          "tn": 39,
+          "precision": 1.0,
+          "recall": 0.3636,
+          "f1": 0.5333,
+          "support": 11
+        },
+        "flora_fauna": {
+          "domain": "flora_fauna",
+          "tp": 4,
+          "fp": 0,
+          "fn": 6,
+          "tn": 40,
+          "precision": 1.0,
+          "recall": 0.4,
+          "f1": 0.5714,
+          "support": 10
+        },
+        "equation": {
+          "domain": "equation",
+          "tp": 4,
+          "fp": 0,
+          "fn": 5,
+          "tn": 41,
+          "precision": 1.0,
+          "recall": 0.4444,
+          "f1": 0.6154,
+          "support": 9
+        }
+      },
+      "confusion_matrix": {
+        "labels": [
+          "text",
+          "packaged_product",
+          "prepared_food",
+          "flora_fauna",
+          "equation",
+          "unresolved"
+        ],
+        "matrix": [
+          [
+            2,
+            0,
+            0,
+            0,
+            0,
+            7
+          ],
+          [
+            0,
+            1,
+            0,
+            0,
+            0,
+            10
+          ],
+          [
+            0,
+            0,
+            4,
+            0,
+            0,
+            7
+          ],
+          [
+            0,
+            0,
+            0,
+            4,
+            0,
+            6
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            4,
+            5
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      "latency": {
+        "mean_ms": 23475.347,
+        "p50_ms": 32673.44,
+        "p95_ms": 42726.648,
+        "min_ms": 3307.05,
+        "max_ms": 51327.124
+      },
+      "cost": {
+        "total_usd": 0.002104,
+        "mean_usd": 0.000042
+      },
+      "threshold_sweep": [
+        {
+          "threshold": 0.1,
+          "auto_accuracy": 0.6667,
+          "coverage": 0.3,
+          "macro_f1": 0.4045,
+          "unresolved_rate": 0.7
+        },
+        {
+          "threshold": 0.2,
+          "auto_accuracy": 0.6667,
+          "coverage": 0.3,
+          "macro_f1": 0.4045,
+          "unresolved_rate": 0.7
+        },
+        {
+          "threshold": 0.3,
+          "auto_accuracy": 0.6667,
+          "coverage": 0.3,
+          "macro_f1": 0.4045,
+          "unresolved_rate": 0.7
+        },
+        {
+          "threshold": 0.4,
+          "auto_accuracy": 0.7333,
+          "coverage": 0.3,
+          "macro_f1": 0.4061,
+          "unresolved_rate": 0.7
+        },
+        {
+          "threshold": 0.5,
+          "auto_accuracy": 0.9333,
+          "coverage": 0.3,
+          "macro_f1": 0.4174,
+          "unresolved_rate": 0.7
+        },
+        {
+          "threshold": 0.6,
+          "auto_accuracy": 0.9333,
+          "coverage": 0.3,
+          "macro_f1": 0.4174,
+          "unresolved_rate": 0.7
+        },
+        {
+          "threshold": 0.7,
+          "auto_accuracy": 0.9333,
+          "coverage": 0.3,
+          "macro_f1": 0.4174,
+          "unresolved_rate": 0.7
+        },
+        {
+          "threshold": 0.8,
+          "auto_accuracy": 0.9333,
+          "coverage": 0.3,
+          "macro_f1": 0.4174,
+          "unresolved_rate": 0.7
+        },
+        {
+          "threshold": 0.9,
+          "auto_accuracy": 1.0,
+          "coverage": 0.3,
+          "macro_f1": 0.4195,
+          "unresolved_rate": 0.7
+        }
+      ],
+      "recommended_threshold": 0.9
+    },
+    {
+      "strategy": "manual_baseline",
+      "model_version": "manual-baseline-v1",
+      "evaluated_at": "2026-12-25T18:44:45.005007Z",
+      "total_records": 50,
+      "labelable_domain_records": 50,
+      "excluded_unlabelable": 0,
+      "general_fallback_records": 0,
+      "handwritten_negative_records": 0,
+      "exact_match_accuracy": 1.0,
+      "macro_f1": 1.0,
+      "micro_f1": 1.0,
+      "ece": 0.0,
+      "unresolved_rate": 0.0,
+      "fallback_accuracy": null,
+      "handwritten_negative_rejection_rate": null,
+      "per_domain": {
+        "text": {
+          "domain": "text",
+          "tp": 17,
+          "fp": 0,
+          "fn": 0,
+          "tn": 33,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 17
+        },
+        "packaged_product": {
+          "domain": "packaged_product",
+          "tp": 11,
+          "fp": 0,
+          "fn": 0,
+          "tn": 39,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 11
+        },
+        "prepared_food": {
+          "domain": "prepared_food",
+          "tp": 11,
+          "fp": 0,
+          "fn": 0,
+          "tn": 39,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 11
+        },
+        "flora_fauna": {
+          "domain": "flora_fauna",
+          "tp": 10,
+          "fp": 0,
+          "fn": 0,
+          "tn": 40,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 10
+        },
+        "equation": {
+          "domain": "equation",
+          "tp": 9,
+          "fp": 0,
+          "fn": 0,
+          "tn": 41,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 9
+        }
+      },
+      "confusion_matrix": {
+        "labels": [
+          "text",
+          "packaged_product",
+          "prepared_food",
+          "flora_fauna",
+          "equation",
+          "unresolved"
+        ],
+        "matrix": [
+          [
+            9,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            11,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            11,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            10,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            9,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      "latency": {
+        "mean_ms": 1500.0,
+        "p50_ms": 1500.0,
+        "p95_ms": 1500.0,
+        "min_ms": 1500.0,
+        "max_ms": 1500.0
+      },
+      "cost": {
+        "total_usd": 0.0,
+        "mean_usd": 0.0
+      },
+      "threshold_sweep": [
+        {
+          "threshold": 0.1,
+          "auto_accuracy": 1.0,
+          "coverage": 1.0,
+          "macro_f1": 1.0,
+          "unresolved_rate": 0.0
+        },
+        {
+          "threshold": 0.2,
+          "auto_accuracy": 1.0,
+          "coverage": 1.0,
+          "macro_f1": 1.0,
+          "unresolved_rate": 0.0
+        },
+        {
+          "threshold": 0.3,
+          "auto_accuracy": 1.0,
+          "coverage": 1.0,
+          "macro_f1": 1.0,
+          "unresolved_rate": 0.0
+        },
+        {
+          "threshold": 0.4,
+          "auto_accuracy": 1.0,
+          "coverage": 1.0,
+          "macro_f1": 1.0,
+          "unresolved_rate": 0.0
+        },
+        {
+          "threshold": 0.5,
+          "auto_accuracy": 1.0,
+          "coverage": 1.0,
+          "macro_f1": 1.0,
+          "unresolved_rate": 0.0
+        },
+        {
+          "threshold": 0.6,
+          "auto_accuracy": 1.0,
+          "coverage": 1.0,
+          "macro_f1": 1.0,
+          "unresolved_rate": 0.0
+        },
+        {
+          "threshold": 0.7,
+          "auto_accuracy": 1.0,
+          "coverage": 1.0,
+          "macro_f1": 1.0,
+          "unresolved_rate": 0.0
+        },
+        {
+          "threshold": 0.8,
+          "auto_accuracy": 1.0,
+          "coverage": 1.0,
+          "macro_f1": 1.0,
+          "unresolved_rate": 0.0
+        },
+        {
+          "threshold": 0.9,
+          "auto_accuracy": 1.0,
+          "coverage": 1.0,
+          "macro_f1": 1.0,
+          "unresolved_rate": 0.0
+        }
+      ],
+      "recommended_threshold": 0.1
+    }
+  ],
+  "best_macro_f1_strategy": "manual_baseline",
+  "lowest_latency_p95_strategy": "manual_baseline",
+  "lowest_cost_strategy": "manual_baseline"
+}

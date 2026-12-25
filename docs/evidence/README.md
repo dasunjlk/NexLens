@@ -13,4 +13,7 @@ Evaluation results, test reports and demo captures that back the claims made in 
 
 ## Current state
 
-Empty — first evidence lands with T009/T036 (eval harness, router baseline run) [Sprint Plan §3].
+- **T036 — Router Baseline Evaluation Run 1 (`eval_manifest.json`, 50 Batch 1 images):**
+  - [router_eval_run1.md](router_eval_run1.md) — Markdown summary (accuracy, macro/micro F1, ECE, 6×6 confusion matrix, p50/p95 latency, cost, threshold sweep).
+  - [router_eval_run1.json](router_eval_run1.json) — Machine-readable `StrategyComparisonReport`.
+  - `predictions_run1/` — Recorded `PredictionSet` snapshots (`vision_classifier.json`, `manual_baseline.json`) for offline reproducibility.
