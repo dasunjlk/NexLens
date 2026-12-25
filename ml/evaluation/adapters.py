@@ -276,10 +276,13 @@ class VlmClientEvalStrategy(EvalStrategy):
         *,
         repo_root: Path = Path("."),
         config: VlmEvalConfig | None = None,
+        fail_on_error: bool = False,
     ) -> None:
         self._classify_fn = classify_fn
         self._repo_root = repo_root
         self._config = config or VlmEvalConfig()
+        self._fail_on_error = fail_on_error
+        self.errors: list[tuple[str, str]] = []
 
     @property
     def strategy_name(self) -> StrategyName:
@@ -316,7 +319,10 @@ class VlmClientEvalStrategy(EvalStrategy):
             )
             elapsed_ms = round((perf_counter() - start) * 1000.0, 4)
             latency_ms = raw.latency_ms if raw.latency_ms is not None else elapsed_ms
-        except (OSError, ValueError, TypeError, KeyError, RuntimeError):
+        except (OSError, ValueError, TypeError, KeyError, RuntimeError) as exc:
+            self.errors.append((record.image_id, f"{type(exc).__name__}: {exc}"))
+            if self._fail_on_error:
+                raise
             calibrated = []
             cost_usd = 0.0
             latency_ms = round((perf_counter() - start) * 1000.0, 4)

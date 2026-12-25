@@ -6,12 +6,14 @@ import argparse
 import json
 import os
 from pathlib import Path
-from time import perf_counter
+from time import perf_counter, sleep
 from typing import Any
+from urllib.error import HTTPError
 from urllib.parse import quote
 from urllib.request import Request, urlopen
 
 from evaluation.adapters import (
+    EvalPricingConfig,
     ManualBaselineEvalStrategy,
     PrefilterEvalConfig,
     PrefilterSignalEvalStrategy,
@@ -79,6 +81,9 @@ def make_gemini_rest_classifier(
     model: str = "gemini-2.5-flash",
     base_url: str = "https://generativelanguage.googleapis.com/v1beta",
     timeout_seconds: float = 20.0,
+    max_retries: int = 4,
+    base_backoff_seconds: float = 2.0,
+    request_delay_seconds: float = 0.5,
 ) -> Any:
     """Create a VlmClassifyFn calling Gemini generateContent over HTTPS."""
     url = f"{base_url.rstrip('/')}/models/{quote(model, safe='')}:generateContent"
@@ -121,10 +126,37 @@ def make_gemini_rest_classifier(
             },
             method="POST",
         )
-        start = perf_counter()
-        with urlopen(req, timeout=timeout_seconds) as resp:
-            body = json.loads(resp.read().decode("utf-8"))
-        latency_ms = round((perf_counter() - start) * 1000.0, 3)
+        body: dict[str, Any] | None = None
+        latency_ms = 0.0
+        for attempt in range(max_retries + 1):
+            start = perf_counter()
+            try:
+                with urlopen(req, timeout=timeout_seconds) as resp:
+                    body = json.loads(resp.read().decode("utf-8"))
+                latency_ms = round((perf_counter() - start) * 1000.0, 3)
+                break
+            except HTTPError as exc:
+                if exc.code in (429, 500, 502, 503, 504) and attempt < max_retries:
+                    retry_after = (
+                        exc.headers.get("Retry-After") if exc.headers else None
+                    )
+                    delay = (
+                        float(retry_after)
+                        if retry_after and retry_after.replace(".", "", 1).isdigit()
+                        else base_backoff_seconds * (2**attempt)
+                    )
+                    sleep(delay)
+                    continue
+                raise
+            except TimeoutError:
+                if attempt < max_retries:
+                    sleep(base_backoff_seconds * (2**attempt))
+                    continue
+                raise
+
+        if request_delay_seconds > 0:
+            sleep(request_delay_seconds)
+        assert body is not None
 
         text = body["candidates"][0]["content"]["parts"][0]["text"]
         parsed = json.loads(text)
@@ -161,6 +193,10 @@ def run_baseline(
     include_manual_baseline: bool = False,
     gemini_model: str = "gemini-2.5-flash",
     api_key: str | None = None,
+    input_cost_per_1m: float | None = None,
+    output_cost_per_1m: float | None = None,
+    max_retries: int = 4,
+    request_delay_seconds: float = 0.5,
 ) -> int:
     """Execute configured strategies on manifest and write evaluation reports."""
     manifest = DatasetManifest.model_validate_json(
@@ -179,12 +215,38 @@ def run_baseline(
         resolved_key = api_key or load_api_key_from_env(repo_root / ".env")
         if not resolved_key:
             raise ValueError("GEMINI_API_KEY is required when --live-vlm is enabled")
+        in_cost = (
+            input_cost_per_1m
+            if input_cost_per_1m is not None
+            else float(os.environ.get("NEXLENS_VLM_INPUT_COST_PER_1M", "0.10"))
+        )
+        out_cost = (
+            output_cost_per_1m
+            if output_cost_per_1m is not None
+            else float(os.environ.get("NEXLENS_VLM_OUTPUT_COST_PER_1M", "0.40"))
+        )
         vlm_strategy = VlmClientEvalStrategy(
-            make_gemini_rest_classifier(api_key=resolved_key, model=gemini_model),
+            make_gemini_rest_classifier(
+                api_key=resolved_key,
+                model=gemini_model,
+                max_retries=max_retries,
+                request_delay_seconds=request_delay_seconds,
+            ),
             repo_root=repo_root,
-            config=VlmEvalConfig(model_version=f"vlm-{gemini_model}"),
+            config=VlmEvalConfig(
+                model_version=f"vlm-{gemini_model}",
+                pricing=EvalPricingConfig(
+                    input_cost_per_1m_usd=in_cost,
+                    output_cost_per_1m_usd=out_cost,
+                ),
+            ),
         )
         prediction_sets.append(vlm_strategy.predict_batch(labelable_records))
+        if vlm_strategy.errors:
+            print(
+                f"WARNING: vision_classifier encountered {len(vlm_strategy.errors)} "
+                f"upstream/parse error(s): {vlm_strategy.errors[:5]}"
+            )
 
     if prefilter_predictions_path is not None:
         prediction_sets.append(
@@ -254,6 +316,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--live-vlm", action="store_true")
     parser.add_argument("--include-manual-baseline", action="store_true")
     parser.add_argument("--gemini-model", default="gemini-2.5-flash")
+    parser.add_argument("--input-cost-per-1m", type=float, default=None)
+    parser.add_argument("--output-cost-per-1m", type=float, default=None)
+    parser.add_argument("--max-retries", type=int, default=4)
+    parser.add_argument("--request-delay-seconds", type=float, default=0.5)
     args = parser.parse_args(argv)
 
     return run_baseline(
@@ -269,6 +335,10 @@ def main(argv: list[str] | None = None) -> int:
         live_vlm=args.live_vlm,
         include_manual_baseline=args.include_manual_baseline,
         gemini_model=args.gemini_model,
+        input_cost_per_1m=args.input_cost_per_1m,
+        output_cost_per_1m=args.output_cost_per_1m,
+        max_retries=args.max_retries,
+        request_delay_seconds=args.request_delay_seconds,
     )
 
 
