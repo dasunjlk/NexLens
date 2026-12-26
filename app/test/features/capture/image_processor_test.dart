@@ -191,4 +191,88 @@ void main() {
       await supportDir.delete(recursive: true);
     }
   });
+
+  group('ImageProcessor quality assessment (FR-17)', () {
+    test('detects dark, blurry, and small synthetic images', () async {
+      final tempDir = await Directory.systemTemp.createTemp('quality_issues');
+      try {
+        // 1. Dark + uniform (blurry) image
+        final darkImage = img.Image(width: 400, height: 300);
+        img.fill(darkImage, color: img.ColorRgb8(5, 5, 5));
+        final darkFile = File(p.join(tempDir.path, 'dark.png'));
+        await darkFile.writeAsBytes(img.encodePng(darkImage));
+
+        final darkReport = await ImageProcessor.assessQuality(darkFile.path);
+        expect(darkReport.isAcceptable, isFalse);
+        expect(darkReport.issues, contains(ImageQualityIssue.lowLight));
+        expect(darkReport.issues, contains(ImageQualityIssue.blurry));
+        expect(darkReport.warningMessage, isNotNull);
+
+        // 2. Bright but uniform/blurry image
+        final blurryImage = img.Image(width: 400, height: 300);
+        img.fill(blurryImage, color: img.ColorRgb8(180, 180, 180));
+        final blurryFile = File(p.join(tempDir.path, 'blurry.png'));
+        await blurryFile.writeAsBytes(img.encodePng(blurryImage));
+
+        final blurryReport = await ImageProcessor.assessQuality(
+          blurryFile.path,
+        );
+        expect(blurryReport.isAcceptable, isFalse);
+        expect(blurryReport.issues, [ImageQualityIssue.blurry]);
+
+        // 3. Small subject / low resolution image with sharp edges
+        final smallImage = img.Image(width: 100, height: 100);
+        for (var y = 0; y < smallImage.height; y++) {
+          for (var x = 0; x < smallImage.width; x++) {
+            final v = ((x + y) % 2 == 0) ? 240 : 20;
+            smallImage.setPixelRgb(x, y, v, v, v);
+          }
+        }
+        final smallFile = File(p.join(tempDir.path, 'small.png'));
+        await smallFile.writeAsBytes(img.encodePng(smallImage));
+
+        final smallReport = await ImageProcessor.assessQuality(smallFile.path);
+        expect(smallReport.isAcceptable, isFalse);
+        expect(smallReport.issues, contains(ImageQualityIssue.smallSubject));
+      } finally {
+        await tempDir.delete(recursive: true);
+      }
+    });
+
+    test('passes sharp, well-lit image and respects custom config', () async {
+      final tempDir = await Directory.systemTemp.createTemp('quality_pass');
+      try {
+        // High-contrast checkerboard simulates sharp edges and good lighting.
+        final sharpImage = img.Image(width: 400, height: 300);
+        for (var y = 0; y < sharpImage.height; y++) {
+          for (var x = 0; x < sharpImage.width; x++) {
+            final isWhite = ((x ~/ 8) + (y ~/ 8)) % 2 == 0;
+            final v = isWhite ? 230 : 30;
+            sharpImage.setPixelRgb(x, y, v, v, v);
+          }
+        }
+        final sharpFile = File(p.join(tempDir.path, 'sharp.png'));
+        await sharpFile.writeAsBytes(img.encodePng(sharpImage));
+
+        final result = await ImageProcessor.processWithQuality(
+          sharpFile.path,
+          outputDirectory: tempDir,
+        );
+        expect(result.file.existsSync(), isTrue);
+        expect(result.quality.isAcceptable, isTrue);
+        expect(result.quality.issues, isEmpty);
+        expect(result.quality.warningMessage, isNull);
+
+        // Custom strict threshold triggers warning without throwing.
+        final strictReport = await ImageProcessor.assessQuality(
+          sharpFile.path,
+          config: const ImageQualityConfig(minShortDimension: 500),
+        );
+        expect(strictReport.isAcceptable, isFalse);
+        expect(strictReport.issues, [ImageQualityIssue.smallSubject]);
+      } finally {
+        await tempDir.delete(recursive: true);
+      }
+    });
+  });
 }

@@ -3,6 +3,15 @@
 App releases are tagged `v<sprint>` at sprint end [Sprint Plan §1]; release notes per release are
 also delivered with the APK [SRS §2.6 Release notes].
 
+## [Unreleased] — SP02 Hotfix (BUG-036, #204)
+
+### Added
+- Added configurable `ImageQualityConfig`, `ImageQualityIssue`, `ImageQualityReport`, `ProcessedCaptureResult`, `ImageProcessor.processWithQuality`, and `ImageProcessor.assessQuality` in `app/lib/features/capture/domain/image_processor.dart` to check mean luminance, 3x3 Laplacian variance (blur), and minimum dimension (SRS FR-17).
+- Added `qualityWarning` and `clearQualityWarning` to `CaptureState` / `CaptureNotifier` (`app/lib/features/capture/providers/capture_provider.dart`) and a non-blocking `SnackBar` retake prompt in `CaptureScreen` (`app/lib/features/capture/presentation/capture_screen.dart`).
+- Added `isHandwritingDetected` to `OCRResult`, `TextPipeline.handwritingUnsupportedWarning` in `app/lib/features/text/pipeline/services/text_pipeline.dart`, and a warnings banner in `TextResultCard` (`app/lib/features/result/presentation/widgets/text_result_card.dart`) for SRS FR-42.
+- Added `ADR-13` in `docs/decisions.md` documenting deferral of automatic image-based handwriting classification until SP03/SP04 classifier/VLM evaluation.
+- Added unit and widget tests for dark/blurry/small synthetic images, capture quality warnings, FR-42 handwriting warnings, and `TextResultCard` warning rendering.
+
 ## [Unreleased] — SP02 Hotfix (BUG-017, #185)
 
 ### Added

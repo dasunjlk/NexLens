@@ -32,6 +32,31 @@ class CaptureScreen extends ConsumerWidget {
       recognitionProvider.select((state) => state.isRecognizing),
     );
 
+    ref.listen<CaptureState>(captureProvider, (previous, next) {
+      final warning = next.qualityWarning;
+      if (warning != null && warning != previous?.qualityWarning) {
+        final message = warning.warningMessage;
+        if (message != null) {
+          final messenger = ScaffoldMessenger.of(context);
+          final navigator = Navigator.of(context);
+          messenger.showSnackBar(
+            SnackBar(
+              content: Text(message),
+              action: SnackBarAction(
+                label: 'Retake',
+                onPressed: () {
+                  captureNotifier.clearQualityWarning();
+                  if (navigator.canPop()) {
+                    navigator.pop();
+                  }
+                },
+              ),
+            ),
+          );
+        }
+      }
+    });
+
     ref.listen<RecognitionState>(recognitionProvider, (previous, next) {
       if (next.persistenceWarning != null &&
           next.persistenceWarning != previous?.persistenceWarning) {

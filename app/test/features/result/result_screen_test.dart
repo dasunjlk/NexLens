@@ -88,6 +88,9 @@ void main() {
               'detected_languages': ['English'],
             },
             confidence: 0.98,
+            warnings: const [
+              'Handwritten text is not supported; results may be incomplete or inaccurate.',
+            ],
             dataSource: SourceAttribution(
               sourceName: 'On-device OCR',
               sourceType: 'on_device_ocr',
@@ -97,6 +100,16 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    expect(
+      find.byKey(const Key('text-result-warnings-banner')),
+      findsOneWidget,
+    );
+    expect(
+      find.text(
+        'Handwritten text is not supported; results may be incomplete or inaccurate.',
+      ),
+      findsOneWidget,
+    );
     expect(find.text('Live transcription from OCR'), findsOneWidget);
     await tester.tap(find.text('Summary'));
     await tester.pumpAndSettle();

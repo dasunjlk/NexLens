@@ -58,9 +58,19 @@ class TextPipeline implements CommonPipeline, TextProcessor {
   /// When OCR text is not already present in [PipelineInput.context], the
   /// on-device OCR service processes the first available local image reference.
   /// Summary and explanation requests are not made by this method.
+  /// Warning emitted when handwritten input is flagged (SRS FR-42).
+  static const String handwritingUnsupportedWarning =
+      'Handwritten text is not supported; results may be incomplete or inaccurate.';
+
   @override
   Future<UnifiedResult> recognize(PipelineInput input) async {
     final ocrResult = await _ocrResultFromInput(input);
+    final handwritingDetected =
+        ocrResult.isHandwritingDetected ||
+        input.context.metadata['handwriting_detected'] == true;
+    final warnings = <String>[
+      if (handwritingDetected) handwritingUnsupportedWarning,
+    ];
     final document = processText(ocrResult);
     if (document.transcription.isEmpty) {
       return UnifiedResult(
@@ -70,7 +80,7 @@ class TextPipeline implements CommonPipeline, TextProcessor {
         tierUsed: 'on_device_ocr',
         unresolved: true,
         uncertainty: 1,
-        warnings: const ['No text was detected in the input.'],
+        warnings: [...warnings, 'No text was detected in the input.'],
       );
     }
 
@@ -88,6 +98,7 @@ class TextPipeline implements CommonPipeline, TextProcessor {
         sourceType: 'on_device_ocr',
       ),
       tierUsed: 'on_device_ocr',
+      warnings: warnings,
     );
   }
 
