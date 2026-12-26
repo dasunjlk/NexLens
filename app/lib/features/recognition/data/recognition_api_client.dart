@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
 import '../../../domain/pipeline/contracts.dart';
@@ -58,7 +59,10 @@ class RecognizeResponse {
   };
 
   factory RecognizeResponse.fromJson(Map<String, Object?> json) {
-    final rawAction = json['action'] as String?;
+    final rawAction = json['action'];
+    if (rawAction is! String) {
+      throw FormatException('action must be a string: $rawAction');
+    }
     RoutingAction? action;
     for (final candidate in RoutingAction.values) {
       if (candidate.wireValue == rawAction) {
@@ -70,41 +74,73 @@ class RecognizeResponse {
       throw FormatException('Unknown routing action: $rawAction');
     }
 
+    final rawRouterOutput = json['router_output'];
+    if (rawRouterOutput is! Map) {
+      throw const FormatException('router_output must be an object');
+    }
     final routerOutput = RouterOutput.fromJson(
-      json['router_output'] as Map<String, Object?>,
+      Map<String, Object?>.from(rawRouterOutput),
     );
 
-    final rawPromptCandidates = json['prompt_candidates'] as List<dynamic>?;
+    final rawPromptCandidates = json['prompt_candidates'];
+    if (rawPromptCandidates != null && rawPromptCandidates is! List) {
+      throw const FormatException('prompt_candidates must be a list');
+    }
     final promptCandidates = rawPromptCandidates == null
         ? <RouterCandidate>[]
-        : rawPromptCandidates
-              .map((e) => RouterCandidate.fromJson(e as Map<String, Object?>))
-              .toList();
+        : (rawPromptCandidates as List<dynamic>).map((e) {
+            if (e is! Map) {
+              throw const FormatException(
+                'prompt_candidates items must be objects',
+              );
+            }
+            return RouterCandidate.fromJson(Map<String, Object?>.from(e));
+          }).toList();
 
-    final rawResults = json['results'] as Map<String, dynamic>?;
+    final rawResults = json['results'];
+    if (rawResults != null && rawResults is! Map) {
+      throw const FormatException('results must be an object');
+    }
     final results = <String, UnifiedResult>{};
-    if (rawResults != null) {
+    if (rawResults is Map) {
       for (final entry in rawResults.entries) {
-        results[entry.key] = UnifiedResult.fromJson(
-          entry.value as Map<String, Object?>,
+        if (entry.key is! String || entry.value is! Map) {
+          throw const FormatException(
+            'results entries must map string to object',
+          );
+        }
+        results[entry.key as String] = UnifiedResult.fromJson(
+          Map<String, Object?>.from(entry.value as Map),
         );
       }
     }
 
-    final rawErrors = json['errors'] as Map<String, dynamic>?;
+    final rawErrors = json['errors'];
+    if (rawErrors != null && rawErrors is! Map) {
+      throw const FormatException('errors must be an object');
+    }
     final errors = <String, String>{};
-    if (rawErrors != null) {
+    if (rawErrors is Map) {
       for (final entry in rawErrors.entries) {
-        errors[entry.key] = entry.value.toString();
+        if (entry.key is! String) {
+          throw const FormatException('errors keys must be strings');
+        }
+        errors[entry.key as String] = entry.value.toString();
       }
+    }
+
+    final rawFallback = json['general_description_fallback'];
+    if (rawFallback != null && rawFallback is! bool) {
+      throw const FormatException(
+        'general_description_fallback must be a boolean',
+      );
     }
 
     return RecognizeResponse(
       action: action,
       routerOutput: routerOutput,
       promptCandidates: promptCandidates,
-      generalDescriptionFallback:
-          json['general_description_fallback'] as bool? ?? true,
+      generalDescriptionFallback: rawFallback as bool? ?? true,
       results: results,
       errors: errors,
     );
@@ -122,6 +158,12 @@ class RecognitionApiException implements Exception {
       'RecognitionApiException: $message (status: $statusCode)';
 }
 
+typedef DiagnosticLogger = void Function(String message);
+
+void _defaultDiagnosticLogger(String message) {
+  debugPrint(message);
+}
+
 class RecognitionApiClient {
   final Uri baseUri;
   final http.Client _httpClient;
@@ -129,6 +171,7 @@ class RecognitionApiClient {
   final AccessTokenProvider? accessTokenProvider;
   final AccessTokenProvider? tokenRefresher;
   final Duration timeout;
+  final DiagnosticLogger _diagnosticLogger;
 
   RecognitionApiClient({
     String baseUrl = 'http://localhost:8000',
@@ -136,9 +179,11 @@ class RecognitionApiClient {
     this.accessTokenProvider,
     this.tokenRefresher,
     this.timeout = const Duration(seconds: 30),
+    DiagnosticLogger? diagnosticLogger,
   }) : baseUri = Uri.parse(baseUrl),
        _httpClient = httpClient ?? http.Client(),
-       _ownsHttpClient = httpClient == null {
+       _ownsHttpClient = httpClient == null,
+       _diagnosticLogger = diagnosticLogger ?? _defaultDiagnosticLogger {
     if ((baseUri.scheme != 'https' && baseUri.scheme != 'http') ||
         !baseUri.hasAuthority) {
       throw ArgumentError.value(baseUri, 'baseUrl', 'Must be an absolute URI');
@@ -195,13 +240,47 @@ class RecognitionApiClient {
       }
 
       if (response.statusCode == 200) {
-        final decoded = jsonDecode(response.body);
-        if (decoded is! Map<String, Object?>) {
+        final Object? decoded;
+        try {
+          decoded = jsonDecode(response.body);
+        } on FormatException catch (e) {
+          _logResponseDiagnostic(
+            url: url,
+            statusCode: response.statusCode,
+            body: response.body,
+            reason: 'JSON decode failed: $e',
+          );
           throw RecognitionApiException(
-            'Recognition backend returned an invalid response.',
+            'Recognition backend returned invalid JSON.',
+            statusCode: response.statusCode,
           );
         }
-        return RecognizeResponse.fromJson(decoded);
+        if (decoded is! Map) {
+          _logResponseDiagnostic(
+            url: url,
+            statusCode: response.statusCode,
+            body: response.body,
+            reason: 'Expected JSON object, got ${decoded.runtimeType}',
+          );
+          throw RecognitionApiException(
+            'Recognition backend returned invalid JSON response.',
+            statusCode: response.statusCode,
+          );
+        }
+        try {
+          return RecognizeResponse.fromJson(Map<String, Object?>.from(decoded));
+        } on Object catch (e) {
+          _logResponseDiagnostic(
+            url: url,
+            statusCode: response.statusCode,
+            body: response.body,
+            reason: 'Schema parse failed (${e.runtimeType}): $e',
+          );
+          throw RecognitionApiException(
+            'Recognition backend returned invalid JSON schema.',
+            statusCode: response.statusCode,
+          );
+        }
       } else if (response.statusCode == 429) {
         throw RecognitionApiException(
           'Rate limit exceeded. Please try again later.',
@@ -210,13 +289,29 @@ class RecognitionApiClient {
       } else {
         String errorMsg = 'HTTP error ${response.statusCode}';
         try {
-          final decoded = jsonDecode(response.body) as Map<String, dynamic>;
-          if (decoded.containsKey('message')) {
-            errorMsg = decoded['message'].toString();
-          } else if (decoded.containsKey('detail')) {
-            errorMsg = decoded['detail'].toString();
+          final decoded = jsonDecode(response.body);
+          if (decoded is Map<String, dynamic>) {
+            if (decoded.containsKey('message')) {
+              errorMsg = decoded['message'].toString();
+            } else if (decoded.containsKey('detail')) {
+              errorMsg = decoded['detail'].toString();
+            }
+          } else {
+            _logResponseDiagnostic(
+              url: url,
+              statusCode: response.statusCode,
+              body: response.body,
+              reason: 'Non-object JSON error response',
+            );
           }
-        } catch (_) {}
+        } catch (e) {
+          _logResponseDiagnostic(
+            url: url,
+            statusCode: response.statusCode,
+            body: response.body,
+            reason: 'Non-JSON error response ($e)',
+          );
+        }
         throw RecognitionApiException(
           errorMsg,
           statusCode: response.statusCode,
@@ -226,14 +321,31 @@ class RecognitionApiClient {
       throw RecognitionApiException('Recognition request timed out.');
     } on http.ClientException {
       throw RecognitionApiException('Unable to reach the recognition backend.');
-    } on FormatException catch (e) {
+    } on FormatException {
       throw RecognitionApiException(
-        'Recognition backend returned invalid JSON: $e',
+        'Recognition backend returned invalid JSON.',
       );
     } catch (e) {
       if (e is RecognitionApiException) rethrow;
       throw RecognitionApiException('Failed to connect to proxy server: $e');
     }
+  }
+
+  void _logResponseDiagnostic({
+    required Uri url,
+    required int statusCode,
+    required String body,
+    required String reason,
+  }) {
+    const maxSnippetLength = 512;
+    final compact = body.replaceAll(RegExp(r'\s+'), ' ').trim();
+    final snippet = compact.length <= maxSnippetLength
+        ? compact
+        : '${compact.substring(0, maxSnippetLength)}...';
+    _diagnosticLogger(
+      'RecognitionApiClient error [status=$statusCode, url=${url.origin}${url.path}] '
+      '$reason | body_snippet=$snippet',
+    );
   }
 
   void close() {
