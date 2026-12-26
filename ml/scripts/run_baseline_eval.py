@@ -84,6 +84,7 @@ def make_gemini_rest_classifier(
     max_retries: int = 4,
     base_backoff_seconds: float = 2.0,
     request_delay_seconds: float = 0.5,
+    max_output_tokens: int = 2048,
 ) -> Any:
     """Create a VlmClassifyFn calling Gemini generateContent over HTTPS."""
     url = f"{base_url.rstrip('/')}/models/{quote(model, safe='')}:generateContent"
@@ -112,7 +113,7 @@ def make_gemini_rest_classifier(
             ],
             "generationConfig": {
                 "temperature": 0.1,
-                "maxOutputTokens": 512,
+                "maxOutputTokens": max_output_tokens,
                 "responseMimeType": "application/json",
                 "responseSchema": _VLM_RESPONSE_SCHEMA,
             },
@@ -197,6 +198,7 @@ def run_baseline(
     output_cost_per_1m: float | None = None,
     max_retries: int = 4,
     request_delay_seconds: float = 0.5,
+    max_output_tokens: int = 2048,
 ) -> int:
     """Execute configured strategies on manifest and write evaluation reports."""
     manifest = DatasetManifest.model_validate_json(
@@ -231,6 +233,7 @@ def run_baseline(
                 model=gemini_model,
                 max_retries=max_retries,
                 request_delay_seconds=request_delay_seconds,
+                max_output_tokens=max_output_tokens,
             ),
             repo_root=repo_root,
             config=VlmEvalConfig(
@@ -320,6 +323,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--output-cost-per-1m", type=float, default=None)
     parser.add_argument("--max-retries", type=int, default=4)
     parser.add_argument("--request-delay-seconds", type=float, default=0.5)
+    parser.add_argument("--max-output-tokens", type=int, default=2048)
     args = parser.parse_args(argv)
 
     return run_baseline(
@@ -339,6 +343,7 @@ def main(argv: list[str] | None = None) -> int:
         output_cost_per_1m=args.output_cost_per_1m,
         max_retries=args.max_retries,
         request_delay_seconds=args.request_delay_seconds,
+        max_output_tokens=args.max_output_tokens,
     )
 
 
