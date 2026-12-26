@@ -81,6 +81,49 @@ void main() {
     }
   });
 
+  test('takePicture records qualityWarning on dark/blurry capture and clearQualityWarning clears it', () async {
+    final originalPlatform = CameraPlatform.instance;
+    CameraPlatform.instance = _NoCameraPlatform();
+    final supportDir = await Directory.systemTemp.createTemp('capture_quality');
+    final darkFile = File(p.join(supportDir.path, 'dark.png'));
+    final darkImage = img.Image(width: 400, height: 300);
+    img.fill(darkImage, color: img.ColorRgb8(5, 5, 5));
+    await darkFile.writeAsBytes(img.encodePng(darkImage));
+
+    const channel = MethodChannel('plugins.flutter.io/path_provider');
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, (call) async {
+          if (call.method == 'getApplicationSupportDirectory') {
+            return supportDir.path;
+          }
+          return supportDir.path;
+        });
+
+    final container = ProviderContainer();
+    final notifier = container.read(captureProvider.notifier);
+
+    try {
+      final path = await notifier.takePicture(darkFile.path);
+      expect(File(path).existsSync(), isTrue);
+
+      final state = container.read(captureProvider);
+      expect(state.qualityWarning, isNotNull);
+      expect(
+        state.qualityWarning!.issues,
+        contains(ImageQualityIssue.lowLight),
+      );
+
+      notifier.clearQualityWarning();
+      expect(container.read(captureProvider).qualityWarning, isNull);
+    } finally {
+      container.dispose();
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, null);
+      await supportDir.delete(recursive: true);
+      CameraPlatform.instance = originalPlatform;
+    }
+  });
+
   test('pickFromGallery returns null when cancelled and processes selected image without deleting source', () async {
     final originalPlatform = CameraPlatform.instance;
     CameraPlatform.instance = _NoCameraPlatform();

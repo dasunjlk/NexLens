@@ -38,6 +38,7 @@ class CaptureState {
   final CameraController? controller;
   final bool isCameraInitialized;
   final String? cameraError;
+  final ImageQualityReport? qualityWarning;
 
   const CaptureState({
     this.activeMode = CaptureMode.single,
@@ -48,6 +49,7 @@ class CaptureState {
     this.controller,
     this.isCameraInitialized = false,
     this.cameraError,
+    this.qualityWarning,
   });
 
   CaptureState copyWith({
@@ -59,9 +61,11 @@ class CaptureState {
     CameraController? controller,
     bool? isCameraInitialized,
     String? cameraError,
+    ImageQualityReport? qualityWarning,
     bool clearCapturedImagePath = false,
     bool clearController = false,
     bool clearCameraError = false,
+    bool clearQualityWarning = false,
   }) {
     return CaptureState(
       activeMode: activeMode ?? this.activeMode,
@@ -74,6 +78,9 @@ class CaptureState {
       controller: clearController ? null : controller ?? this.controller,
       isCameraInitialized: isCameraInitialized ?? this.isCameraInitialized,
       cameraError: clearCameraError ? null : cameraError ?? this.cameraError,
+      qualityWarning: clearQualityWarning
+          ? null
+          : qualityWarning ?? this.qualityWarning,
     );
   }
 }
@@ -264,6 +271,12 @@ class CaptureNotifier extends Notifier<CaptureState>
     return takePicture(pickedPath);
   }
 
+  void clearQualityWarning() {
+    if (!_disposed && state.qualityWarning != null) {
+      state = state.copyWith(clearQualityWarning: true);
+    }
+  }
+
   Future<String> takePicture([String? rawPath]) async {
     if (state.isCapturing) {
       throw const CaptureException('A capture is already in progress.');
@@ -272,17 +285,16 @@ class CaptureNotifier extends Notifier<CaptureState>
       isCapturing: true,
       clearCapturedImagePath: true,
       clearCameraError: true,
+      clearQualityWarning: true,
     );
 
     try {
-      late final String finalPath;
+      late final ProcessedCaptureResult processed;
       if (rawPath != null && rawPath.isNotEmpty) {
-        final processedFile = await ImageProcessor.process(rawPath);
-        finalPath = processedFile.path;
+        processed = await ImageProcessor.processWithQuality(rawPath);
       } else if (state.controller != null && state.isCameraInitialized) {
         final xFile = await state.controller!.takePicture();
-        final processedFile = await ImageProcessor.process(xFile.path);
-        finalPath = processedFile.path;
+        processed = await ImageProcessor.processWithQuality(xFile.path);
         // Clean up the raw temp file created by the camera plugin.
         try {
           await File(xFile.path).delete();
@@ -293,8 +305,16 @@ class CaptureNotifier extends Notifier<CaptureState>
         throw const CaptureException('Camera is not ready.');
       }
 
+      final finalPath = processed.file.path;
+      final qualityWarning = processed.quality.isAcceptable
+          ? null
+          : processed.quality;
       if (!_disposed) {
-        state = state.copyWith(capturedImagePath: finalPath);
+        state = state.copyWith(
+          capturedImagePath: finalPath,
+          qualityWarning: qualityWarning,
+          clearQualityWarning: qualityWarning == null,
+        );
       }
       return finalPath;
     } on CaptureException {

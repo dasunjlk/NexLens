@@ -126,6 +126,24 @@ ADR-09…ADR-12 record further decisions stated in the AI/ML specification. IDs 
   before inclusion [AI/ML §7.1–7.3; SRS FR-78 [E]; NFR-63].
 - Consequences: less training work, but component performance depends on public-dataset fit.
 
+## ADR-13: Defer automatic image-based handwriting classifier; keep FR-42 warning path wired
+- Status: Accepted (SP02 Hotfix BUG-036)
+- Context: SRS FR-42 (SHOULD) asks the system to detect handwritten input and inform the user that
+  handwriting is not supported [SRS §3.5.3 FR-42; §2.5.3]. On-device OCR uses Google ML Kit Text
+  Recognition v2 (`google_mlkit_text_recognition`), which does not expose a printed-vs-handwritten
+  classification signal.
+- Decision: wire the FR-42 warning path in `TextPipeline` (`UnifiedResult.warnings`) and
+  `TextResultCard` (triggered via `OCRResult.isHandwritingDetected` or
+  `ContextEnvelope.metadata['handwriting_detected']`), while deferring automatic image-based
+  handwriting classification until a dedicated classifier or VLM escalation signal is evaluated in
+  SP03/SP04.
+- Reasons: avoids brittle heuristic false positives on printed text and keeps on-device OCR fast
+  while satisfying the warning-display contract.
+- Consequences: handwriting is not automatically detected by ML Kit alone; once a classifier or
+  router signal sets `handwriting_detected`, the user sees the unsupported-handwriting notice without
+  further UI or pipeline contract changes.
+- Source: SRS §3.5.3 FR-42, §2.5.3; Issue #204 (BUG-036).
+
 ## Conflicts (decisions level)
 
 - **CF-1** — ADR-02's context line records that the Brief excludes accounts/training while the SRS
