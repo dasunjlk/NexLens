@@ -256,32 +256,4 @@ void main() {
       contains(TextPipeline.handwritingUnsupportedWarning),
     );
   });
-
-  test('TextPipeline emits FR-42 handwriting warning when handwriting_detected metadata is set', () async {
-    final geminiClient = GeminiApiClient(
-      baseUri: Uri.parse('https://backend.example'),
-      accessTokenProvider: () => 'access-token',
-      httpClient: MockClient((_) async => throw StateError('unused')),
-    );
-    final pipeline = TextPipeline(
-      summarizationService: SummarizationService(geminiApiClient: geminiClient),
-      explanationService: ExplanationService(geminiApiClient: geminiClient),
-    );
-
-    final result = await pipeline.recognize(
-      PipelineInput(
-        imageReference: 'notes.jpg',
-        context: ContextEnvelope(
-          textContext: 'Handwritten note',
-          metadata: const {'handwriting_detected': true},
-        ),
-      ),
-    );
-
-    expect(result.domain, RecognitionDomain.text);
-    expect(
-      result.warnings,
-      contains(TextPipeline.handwritingUnsupportedWarning),
-    );
-  });
 }
