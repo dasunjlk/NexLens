@@ -50,6 +50,21 @@ class _FakeBarcodeDecoderService implements BarcodeDecoderService {
   Future<void> dispose() async {}
 }
 
+LookupPipeline _httpBackedPipeline(
+  http.Client client, {
+  List<BarcodeResult> decoded = const [],
+}) {
+  return LookupPipeline(
+    productProvider: ProductLookupProvider(
+      client: OpenFoodFactsClient(client: client),
+    ),
+    publicationProvider: PublicationLookupProvider(
+      client: OpenLibraryClient(client: client),
+    ),
+    barcodeDecoder: _FakeBarcodeDecoderService(decoded),
+  );
+}
+
 void main() {
   group('LookupPipeline', () {
     test('routes valid ISBN-13 barcodes to publication lookup', () async {
@@ -182,6 +197,180 @@ void main() {
       expect(result.dataSource?.sourceName, 'Open Library');
       expect(result.payload['lookup_type'], 'publication');
       expect(result.payload['authors'], ['J.R.R. Tolkien']);
+    });
+
+    test('invalid checksum barcode does not make an HTTP request', () async {
+      var requests = 0;
+      final pipeline = _httpBackedPipeline(
+        MockClient((_) async {
+          requests++;
+          return http.Response('{}', 200);
+        }),
+        decoded: [
+          BarcodeResult(
+            value: '3017620422004',
+            format: 'ean13',
+            isValid: false,
+          ),
+        ],
+      );
+
+      final result = await pipeline.recognize(
+        PipelineInput(imageReference: '/tmp/invalid_barcode.jpg'),
+      );
+
+      expect(result.unresolved, isTrue);
+      expect(result.payload['reason'], 'invalid_checksum');
+      expect(result.warnings.single, contains('retake'));
+      expect(requests, 0);
+    });
+
+    test('OCR text alone is not treated as a barcode', () async {
+      var requests = 0;
+      final pipeline = _httpBackedPipeline(
+        MockClient((_) async {
+          requests++;
+          return http.Response('{}', 200);
+        }),
+      );
+
+      final result = await pipeline.recognize(
+        PipelineInput(
+          imageReference: '/tmp/ingredients.jpg',
+          context: ContextEnvelope(textContext: 'Ingredients: Water, Sugar'),
+        ),
+      );
+
+      expect(result.unresolved, isTrue);
+      expect(result.payload['reason'], 'no_barcode_found');
+      expect(result.entity, isNull);
+      expect(requests, 0);
+    });
+
+    test('valid barcode makes exactly one HTTP request and resolves', () async {
+      var requests = 0;
+      final pipeline = _httpBackedPipeline(
+        MockClient((_) async {
+          requests++;
+          return http.Response(
+            jsonEncode({
+              'status': 1,
+              'product': {'product_name': 'Nutella'},
+            }),
+            200,
+          );
+        }),
+        decoded: [
+          BarcodeResult(value: '3017620422003', format: 'ean13', isValid: true),
+        ],
+      );
+
+      final result = await pipeline.recognize(
+        PipelineInput(imageReference: '/tmp/nutella.jpg'),
+      );
+
+      expect(result.unresolved, isFalse);
+      expect(result.entity, 'Nutella');
+      expect(requests, 1);
+    });
+
+    test(
+      'selects the valid barcode when multiple barcodes are decoded',
+      () async {
+        final requestedUris = <Uri>[];
+        final pipeline = _httpBackedPipeline(
+          MockClient((request) async {
+            requestedUris.add(request.url);
+            return http.Response(
+              jsonEncode({
+                'status': 1,
+                'product': {'product_name': 'Nutella'},
+              }),
+              200,
+            );
+          }),
+          decoded: [
+            BarcodeResult(
+              value: '3017620422004',
+              format: 'ean13',
+              isValid: false,
+            ),
+            BarcodeResult(
+              value: '3017620422003',
+              format: 'ean13',
+              isValid: true,
+            ),
+          ],
+        );
+
+        final result = await pipeline.recognize(
+          PipelineInput(imageReference: '/tmp/multiple_barcodes.jpg'),
+        );
+
+        expect(result.unresolved, isFalse);
+        expect(requestedUris, hasLength(1));
+        expect(requestedUris.single.path, contains('3017620422003'));
+      },
+    );
+
+    test(
+      'all invalid decoded barcodes return invalid_checksum without HTTP',
+      () async {
+        var requests = 0;
+        final pipeline = _httpBackedPipeline(
+          MockClient((_) async {
+            requests++;
+            return http.Response('{}', 200);
+          }),
+          decoded: [
+            BarcodeResult(
+              value: '3017620422004',
+              format: 'ean13',
+              isValid: false,
+            ),
+            BarcodeResult(
+              value: '4006381333932',
+              format: 'ean13',
+              isValid: false,
+            ),
+          ],
+        );
+
+        final result = await pipeline.recognize(
+          PipelineInput(imageReference: '/tmp/invalid_barcodes.jpg'),
+        );
+
+        expect(result.unresolved, isTrue);
+        expect(result.payload['reason'], 'invalid_checksum');
+        expect(requests, 0);
+      },
+    );
+
+    test('metadata barcodes require an explicit valid flag', () async {
+      var requests = 0;
+      final pipeline = _httpBackedPipeline(
+        MockClient((_) async {
+          requests++;
+          return http.Response('{}', 200);
+        }),
+      );
+
+      final result = await pipeline.recognize(
+        PipelineInput(
+          imageReference: '/tmp/metadata_barcode.jpg',
+          context: ContextEnvelope(
+            metadata: {
+              'barcodes': [
+                {'value': '3017620422003', 'is_valid': false},
+              ],
+            },
+          ),
+        ),
+      );
+
+      expect(result.unresolved, isTrue);
+      expect(result.payload['reason'], 'invalid_checksum');
+      expect(requests, 0);
     });
 
     test(

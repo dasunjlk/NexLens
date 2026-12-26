@@ -94,17 +94,28 @@ class LookupPipeline implements CommonPipeline {
 
   @override
   Future<UnifiedResult> recognize(PipelineInput input) async {
-    final barcode = await _resolveBarcode(input);
+    final resolution = await _resolveBarcode(input);
+    final barcode = resolution.barcode;
     if (barcode == null) {
+      final invalidChecksum = resolution.invalidDetected;
       return UnifiedResult(
         domain: null,
-        label: 'Unresolved product or publication',
-        payload: const {'reason': 'no_barcode_found'},
+        label: invalidChecksum
+            ? 'Invalid barcode'
+            : 'Unresolved product or publication',
+        payload: {
+          'reason': invalidChecksum ? 'invalid_checksum' : 'no_barcode_found',
+        },
         confidence: 0.0,
         tierUsed: 'barcode_lookup',
         unresolved: true,
         uncertainty: 1.0,
-        warnings: const ['No barcode found in input.'],
+        warnings: [
+          if (invalidChecksum)
+            'The barcode could not be validated. Please retake the photo with the full barcode clearly in focus.'
+          else
+            'No barcode found in input.',
+        ],
       );
     }
 
@@ -189,50 +200,63 @@ class LookupPipeline implements CommonPipeline {
     );
   }
 
-  Future<String?> _resolveBarcode(PipelineInput input) async {
+  Future<({String? barcode, bool invalidDetected})> _resolveBarcode(
+    PipelineInput input,
+  ) async {
+    final validator = ChecksumValidator();
+    var invalidDetected = false;
     final metaBarcode = input.context.metadata['barcode'];
     if (metaBarcode is String && metaBarcode.trim().isNotEmpty) {
-      return metaBarcode.trim();
+      final value = metaBarcode.trim();
+      if (validator.validate(value)) {
+        return (barcode: value, invalidDetected: false);
+      }
+      invalidDetected = true;
     }
 
     final metaBarcodes = input.context.metadata['barcodes'];
     if (metaBarcodes is List) {
       for (final item in metaBarcodes) {
-        if (item is Map && item['value'] is String) {
-          final val = (item['value'] as String).trim();
-          if (val.isNotEmpty) {
-            return val;
+        if (item is Map) {
+          final candidate = item['value'];
+          if (candidate is String && candidate.trim().isNotEmpty) {
+            final value = candidate.trim();
+            if (item['is_valid'] == true && validator.validate(value)) {
+              return (barcode: value, invalidDetected: invalidDetected);
+            }
+            invalidDetected = true;
           }
         } else if (item is String && item.trim().isNotEmpty) {
-          return item.trim();
+          final value = item.trim();
+          if (validator.validate(value)) {
+            return (barcode: value, invalidDetected: invalidDetected);
+          }
+          invalidDetected = true;
         }
       }
     }
 
-    final textContext = input.context.textContext;
-    if (textContext != null && textContext.trim().isNotEmpty) {
-      return textContext.trim();
-    }
-
     final imagePath = _resolveImagePath(input);
     if (imagePath == null) {
-      return null;
+      return (barcode: null, invalidDetected: invalidDetected);
     }
 
     try {
       final decoder = barcodeDecoder ?? BarcodeDecoderService();
       final decoded = await decoder.decode(InputImage.fromFilePath(imagePath));
-      if (decoded.isEmpty) {
-        return null;
+      for (final barcode in decoded) {
+        final value = barcode.value.trim();
+        if (value.isEmpty) {
+          continue;
+        }
+        if (barcode.isValid && validator.validate(value)) {
+          return (barcode: value, invalidDetected: invalidDetected);
+        }
+        invalidDetected = true;
       }
-      final valid = decoded.where(
-        (b) => b.isValid && b.value.trim().isNotEmpty,
-      );
-      final selected = valid.isNotEmpty ? valid.first : decoded.first;
-      final value = selected.value.trim();
-      return value.isEmpty ? null : value;
+      return (barcode: null, invalidDetected: invalidDetected);
     } on Exception {
-      return null;
+      return (barcode: null, invalidDetected: invalidDetected);
     }
   }
 
