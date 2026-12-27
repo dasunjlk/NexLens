@@ -52,12 +52,9 @@ void main() {
 
     expect(
       service.transcribe(['  First   block\ncontinued ', 'Second\tblock']),
-      'First block\ncontinued\n\nSecond block',
+      'First block continued\n\nSecond block',
     );
-    expect(
-      service.transcribe([], fallbackLines: [' One  ', 'Two']),
-      'One\nTwo',
-    );
+    expect(service.transcribe([], fallbackLines: [' One  ', 'Two']), 'One Two');
   });
 
   test('pipeline does not call Gemini until requested', () async {
@@ -138,7 +135,7 @@ void main() {
 
       expect(result.domain, RecognitionDomain.text);
       expect(result.label, 'Transcribed text');
-      expect(result.payload['transcription'], 'Read this.\nNext line.');
+      expect(result.payload['transcription'], 'Read this. Next line.');
       expect(result.dataSource?.sourceName, 'On-device OCR');
       expect(result.confidence, 1);
       expect(result.unresolved, isFalse);
