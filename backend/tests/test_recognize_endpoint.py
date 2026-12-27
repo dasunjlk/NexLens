@@ -223,3 +223,38 @@ def test_recognize_rejects_oversized_image_base64(monkeypatch: object) -> None:
 
     resp = client.post("/v1/recognize", json=payload, headers=_auth_headers())
     assert resp.status_code == 413
+
+
+def test_recognize_isbn13_barcode_routes_to_packaged_product(
+    monkeypatch: object,
+) -> None:
+    client = _build_client(monkeypatch)
+    payload = {
+        "input": {
+            "image_reference": "img://isbn-9780201379624",
+            "context": {
+                "metadata": {
+                    "barcodes": [
+                        {
+                            "value": "9780201379624",
+                            "format": "ean13",
+                            "is_valid": True,
+                        }
+                    ],
+                    "ocr": {"text": "9780201379624", "blocks": ["9780201379624"]},
+                }
+            },
+        },
+        "strategy_id": "deterministic_prefilter",
+    }
+
+    resp = client.post("/v1/recognize", json=payload, headers=_auth_headers())
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["action"] == "auto_dispatch"
+    assert body["router_output"]["selected_domains"][0] == "packaged_product"
+    assert body["results"] == {}
+    assert (
+        body["errors"]["packaged_product"]
+        == "No pipeline registered for domain 'packaged_product'"
+    )
