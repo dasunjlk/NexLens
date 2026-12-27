@@ -2,6 +2,7 @@
 
 import asyncio
 import base64
+import binascii
 import json
 from typing import Any
 
@@ -47,9 +48,7 @@ class FoodPipeline(BasePipeline):
             version=version,
             capabilities=["identify_food", "estimate_ingredients"],
             health_status=(
-                health_status
-                if gemini_client is not None
-                else PipelineHealth.DEGRADED
+                health_status if gemini_client is not None else PipelineHealth.DEGRADED
             ),
         )
 
@@ -66,7 +65,9 @@ class FoodPipeline(BasePipeline):
             return self._unresolved_result(warnings)
 
         if not image_ref:
-            warnings.append("No image reference or crop was provided for food recognition.")
+            warnings.append(
+                "No image reference or crop was provided for food recognition."
+            )
             return self._unresolved_result(warnings)
 
         image_b64, mime_type = self._extract_image_payload(image_ref)
@@ -86,9 +87,15 @@ class FoodPipeline(BasePipeline):
             return self._unresolved_result(warnings)
 
         confidence = self._clamp_confidence(data.get("confidence", 0.5))
-        ingredients = [str(item) for item in data.get("ingredients", []) if str(item).strip()]
-        dietary_notes = [str(item) for item in data.get("dietary_notes", []) if str(item).strip()]
-        model_warnings = [str(item) for item in data.get("warnings", []) if str(item).strip()]
+        ingredients = [
+            str(item) for item in data.get("ingredients", []) if str(item).strip()
+        ]
+        dietary_notes = [
+            str(item) for item in data.get("dietary_notes", []) if str(item).strip()
+        ]
+        model_warnings = [
+            str(item) for item in data.get("warnings", []) if str(item).strip()
+        ]
         all_warnings = warnings + model_warnings
 
         candidates = [{"label": dish_name, "confidence": confidence}]
@@ -151,7 +158,7 @@ class FoodPipeline(BasePipeline):
             if reencoded != candidate.replace("\n", "").replace("\r", ""):
                 return None, None
             return reencoded, mime_type or "image/jpeg"
-        except Exception:
+        except (binascii.Error, ValueError, TypeError):
             return None, None
 
     async def _analyze_food(
@@ -211,4 +218,6 @@ class FoodPipeline(BasePipeline):
             asyncio.get_running_loop()
         except RuntimeError:
             return asyncio.run(coro)
-        raise RuntimeError("FoodPipeline.recognize cannot run inside an active event loop.")
+        raise RuntimeError(
+            "FoodPipeline.recognize cannot run inside an active event loop."
+        )

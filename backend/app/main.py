@@ -66,7 +66,9 @@ def create_app(
         from app.services.food_pipeline import FoodPipeline
 
         food_pipeline = FoodPipeline(gemini_client=application.state.gemini_client)
-        pipeline_registry.register(food_pipeline, domain=RecognitionDomain.PREPARED_FOOD)
+        pipeline_registry.register(
+            food_pipeline, domain=RecognitionDomain.PREPARED_FOOD
+        )
     except Exception as exc:
         logger.critical("Failed to register FoodPipeline: %s", exc, exc_info=True)
         application.state.food_pipeline_error = str(exc)
