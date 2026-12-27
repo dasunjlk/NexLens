@@ -11,6 +11,7 @@ import '../../recognition/presentation/widgets/uncertainty_dialog.dart';
 import '../../recognition/providers/recognition_provider.dart';
 import '../../result/presentation/result_screen.dart';
 import '../../router/uncertainty_policy.dart';
+import '../../settings/presentation/settings_screen.dart';
 import '../providers/capture_provider.dart';
 import 'widgets/app_navigation.dart';
 import 'widgets/camera_preview_stage.dart';
@@ -31,7 +32,38 @@ class CaptureScreen extends ConsumerWidget {
       recognitionProvider.select((state) => state.isRecognizing),
     );
 
+    ref.listen<CaptureState>(captureProvider, (previous, next) {
+      final warning = next.qualityWarning;
+      if (warning != null && warning != previous?.qualityWarning) {
+        final message = warning.warningMessage;
+        if (message != null) {
+          final messenger = ScaffoldMessenger.of(context);
+          final navigator = Navigator.of(context);
+          messenger.showSnackBar(
+            SnackBar(
+              content: Text(message),
+              action: SnackBarAction(
+                label: 'Retake',
+                onPressed: () {
+                  captureNotifier.clearQualityWarning();
+                  if (navigator.canPop()) {
+                    navigator.pop();
+                  }
+                },
+              ),
+            ),
+          );
+        }
+      }
+    });
+
     ref.listen<RecognitionState>(recognitionProvider, (previous, next) {
+      if (next.persistenceWarning != null &&
+          next.persistenceWarning != previous?.persistenceWarning) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(next.persistenceWarning!)));
+      }
+
       if (next.errorMessage != null &&
           next.errorMessage != previous?.errorMessage) {
         ScaffoldMessenger.of(context)
@@ -398,7 +430,7 @@ class _BottomControlCluster extends ConsumerWidget {
             ShutterControls(
               large: large,
               isCapturing: state.isCapturing || recognitionState.isRecognizing,
-              onGalleryTap: () => _showGallerySnack(context),
+              onGalleryTap: () => _pickFromGallery(context, notifier, ref),
               onShutterTap: () => _capturePhoto(context, notifier, ref),
               onSwitchCameraTap: notifier.switchCamera,
             ),
@@ -458,7 +490,7 @@ class _SideControlColumn extends ConsumerWidget {
                 large: large,
                 isCapturing:
                     state.isCapturing || recognitionState.isRecognizing,
-                onGalleryTap: () => _showGallerySnack(context),
+                onGalleryTap: () => _pickFromGallery(context, notifier, ref),
                 onShutterTap: () => _capturePhoto(context, notifier, ref),
                 onSwitchCameraTap: notifier.switchCamera,
               ),
@@ -470,9 +502,22 @@ class _SideControlColumn extends ConsumerWidget {
   }
 }
 
-void _showGallerySnack(BuildContext context) {
-  ScaffoldMessenger.of(context)
-      .showSnackBar(const SnackBar(content: Text('Gallery picker opened')));
+Future<void> _pickFromGallery(
+  BuildContext context,
+  CaptureNotifier notifier,
+  WidgetRef ref,
+) async {
+  try {
+    final path = await notifier.pickFromGallery();
+    if (path != null && context.mounted) {
+      await ref.read(recognitionProvider.notifier).recognizeImage(path);
+    }
+  } on CaptureException catch (error) {
+    if (context.mounted) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(error.message)));
+    }
+  }
 }
 
 Future<void> _toggleFlash(
@@ -512,6 +557,11 @@ void _onNavTabSelected(BuildContext context, int index) {
     Navigator.push(
       context,
       MaterialPageRoute(builder: (_) => const HistoryScreen()),
+    );
+  } else if (index == 2) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const SettingsScreen()),
     );
   }
 }

@@ -59,6 +59,14 @@ class DeterministicPrefilterRouter implements BaseRouterStrategy {
     ')',
   };
 
+  static final RegExp _weakMathPattern = RegExp(
+    r'(?:(?<![A-Za-z])[A-Za-z](?![A-Za-z])\s*[-/]\s*[A-Za-z0-9]+'
+    r'|[0-9]+\s*[-/]\s*(?<![A-Za-z])[A-Za-z](?![A-Za-z])'
+    r'|[0-9]+\s*/\s*[0-9]+)',
+  );
+  static final RegExp _proseWordPattern = RegExp(r'^[A-Za-z]{3,}$');
+  static const double _minProseWordRatio = 0.35;
+
   @override
   RouterStrategyMetadata get metadata => _metadata;
 
@@ -123,9 +131,7 @@ class DeterministicPrefilterRouter implements BaseRouterStrategy {
 
     final trimmedText = ocrResult.text.trim();
     if (trimmedText.isNotEmpty) {
-      final hasSufficientText =
-          trimmedText.length >= config.minTextChars ||
-          ocrResult.blocks.length >= config.minTextBlocks;
+      final hasSufficientText = trimmedText.length >= config.minTextChars;
 
       final isMathHeavy = _isMathHeavy(trimmedText, config);
       if (isMathHeavy) {
@@ -136,11 +142,16 @@ class DeterministicPrefilterRouter implements BaseRouterStrategy {
             rationale: 'ocr_math_symbols',
           ),
         );
-        if (trimmedText.length >= config.minTextChars * 2) {
+        if (trimmedText.length >= config.minTextChars * 2 &&
+            _proseWordRatio(trimmedText) >= _minProseWordRatio) {
+          final textConfidence =
+              config.ocrTextConfidence < config.mathSymbolConfidence
+              ? config.ocrTextConfidence
+              : config.mathSymbolConfidence;
           candidates.add(
             RouterCandidate(
               domain: RecognitionDomain.text,
-              confidence: config.ocrTextConfidence,
+              confidence: textConfidence,
               rationale: 'ocr_text_detected',
             ),
           );
@@ -157,6 +168,26 @@ class DeterministicPrefilterRouter implements BaseRouterStrategy {
     }
 
     return candidates;
+  }
+
+  static double _proseWordRatio(String text) {
+    final tokens = text.split(RegExp(r'\s+')).where((t) => t.isNotEmpty);
+    var total = 0;
+    var proseCount = 0;
+    for (final token in tokens) {
+      total++;
+      final cleaned = token.replaceAll(
+        RegExp(r'''^[.,;:!?"'()\[\]{}]+|[.,;:!?"'()\[\]{}]+$'''),
+        '',
+      );
+      if (_proseWordPattern.hasMatch(cleaned)) {
+        proseCount++;
+      }
+    }
+    if (total == 0) {
+      return 0.0;
+    }
+    return proseCount / total;
   }
 
   static bool _isMathHeavy(String text, PrefilterConfig config) {
@@ -177,7 +208,8 @@ class DeterministicPrefilterRouter implements BaseRouterStrategy {
       }
     }
 
-    if (!hasStrongOperator) {
+    final hasWeakMath = _weakMathPattern.hasMatch(text);
+    if (!hasStrongOperator && !hasWeakMath) {
       return false;
     }
     final ratio = mathCharCount / nonWhitespace.length;

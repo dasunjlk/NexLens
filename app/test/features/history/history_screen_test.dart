@@ -7,6 +7,7 @@ import 'package:nexlens/data/local/database_provider.dart';
 import 'package:nexlens/domain/pipeline/contracts.dart';
 import 'package:nexlens/features/history/data/history_repository.dart';
 import 'package:nexlens/features/history/presentation/history_screen.dart';
+import 'package:nexlens/features/history/providers/history_provider.dart';
 import 'package:nexlens/features/result/presentation/result_screen.dart';
 
 void main() {
@@ -87,4 +88,86 @@ void main() {
       expect(find.text('No recognition history yet'), findsOneWidget);
     },
   );
+
+  testWidgets(
+    'HistoryScreen displays friendly error copy without leaking raw exception details',
+    (tester) async {
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            historyRepositoryProvider.overrideWith(
+              (ref) async => throw StateError('SqliteException(14): /data/db'),
+            ),
+          ],
+          child: const MaterialApp(home: HistoryScreen()),
+        ),
+      );
+
+      await tester.pumpAndSettle();
+
+      expect(find.text('Unable to load history'), findsOneWidget);
+      expect(
+        find.text('Your saved history could not be loaded. Please try again.'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('StateError'), findsNothing);
+      expect(find.textContaining('SqliteException'), findsNothing);
+    },
+  );
+
+  testWidgets('HistoryScreen shows a snackbar when deleting an item fails', (
+    tester,
+  ) async {
+    final db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+    final repository = _FailingDeleteHistoryRepository(database: db);
+
+    await repository.saveRecognition(
+      userId: 'local',
+      imagePath: '',
+      result: UnifiedResult(
+        domain: RecognitionDomain.text,
+        entity: 'Receipt',
+        label: 'Grocery Receipt',
+        payload: {'transcription': 'Milk \$3.50'},
+        confidence: 0.91,
+        dataSource: SourceAttribution(
+          sourceName: 'ML Kit OCR',
+          sourceType: 'on_device',
+        ),
+      ),
+    );
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          historyRepositoryProvider.overrideWith((ref) async => repository),
+        ],
+        child: const MaterialApp(home: HistoryScreen()),
+      ),
+    );
+
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(Icons.delete_outline));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Delete'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('Unable to delete this history item. Please try again.'),
+      findsOneWidget,
+    );
+    expect(find.text('Grocery Receipt'), findsOneWidget);
+  });
+}
+
+class _FailingDeleteHistoryRepository extends HistoryRepository {
+  const _FailingDeleteHistoryRepository({required super.database});
+
+  @override
+  Future<void> deleteHistoryItem(int captureId, String userId) async {
+    throw StateError('Simulated delete failure');
+  }
 }

@@ -4,6 +4,9 @@ class TranscriptionService {
   static final RegExp _whitespacePattern = RegExp(r'[ \t\f]+');
   static final RegExp _softHyphenEndPattern = RegExp(r'[\w]-$');
   static final RegExp _startsLowerPattern = RegExp(r'^[a-z]');
+  static final RegExp _structuredLinePattern = RegExp(
+    r'^(?:[-*•]\s+|\d+[.)]\s+|\|)',
+  );
 
   /// Combines [orderedBlocks], preserving line and block boundaries while
   /// joining soft-hyphenated line wraps.
@@ -55,12 +58,15 @@ class TranscriptionService {
       }
 
       final previous = segments.last;
-      if (_softHyphenEndPattern.hasMatch(previous) &&
+      if (_structuredLinePattern.hasMatch(previous) ||
+          _structuredLinePattern.hasMatch(line)) {
+        segments.add(line);
+      } else if (_softHyphenEndPattern.hasMatch(previous) &&
           _startsLowerPattern.hasMatch(line)) {
         final trimmedPrev = previous.substring(0, previous.length - 1);
         segments[segments.length - 1] = '$trimmedPrev$line';
       } else {
-        segments.add(line);
+        segments[segments.length - 1] = '$previous $line';
       }
     }
 

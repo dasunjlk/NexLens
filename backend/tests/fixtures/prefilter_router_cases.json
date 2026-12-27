@@ -49,5 +49,41 @@
     "ocr": { "text": "", "blocks": [] },
     "expected_selected_domains": [],
     "expected_unresolved": true
+  },
+  "long_algebraic_equation": {
+    "barcodes": [],
+    "ocr": {
+      "text": "x^2 + 2x + 1 + 3x^3 - 4x^2 + 5x = 0",
+      "blocks": ["x^2 + 2x + 1 + 3x^3 - 4x^2 + 5x = 0"]
+    },
+    "expected_selected_domains": ["equation"],
+    "expected_unresolved": false
+  },
+  "subtraction_expression": {
+    "barcodes": [],
+    "ocr": {
+      "text": "3x - 5",
+      "blocks": ["3x - 5"]
+    },
+    "expected_selected_domains": ["equation"],
+    "expected_unresolved": false
+  },
+  "division_expression": {
+    "barcodes": [],
+    "ocr": {
+      "text": "x/2",
+      "blocks": ["x/2"]
+    },
+    "expected_selected_domains": ["equation"],
+    "expected_unresolved": false
+  },
+  "single_stray_char_block": {
+    "barcodes": [],
+    "ocr": {
+      "text": "a|",
+      "blocks": ["a|"]
+    },
+    "expected_selected_domains": [],
+    "expected_unresolved": true
   }
 }

@@ -6,6 +6,7 @@ import 'core/theme/app_theme.dart';
 import 'features/auth/presentation/auth_screens.dart';
 import 'features/capture/presentation/capture_screen.dart';
 import 'features/history/presentation/history_screen.dart';
+import 'features/settings/presentation/settings_screen.dart';
 import 'features/splash/presentation/splash_screen.dart';
 
 Future<void> main() async {
@@ -40,6 +41,7 @@ class NexLensApp extends StatelessWidget {
         '/register': (_) => const RegisterScreen(),
         '/capture': (_) => const CaptureScreen(),
         '/history': (_) => const HistoryScreen(),
+        '/settings': (_) => const SettingsScreen(),
       },
     );
   }

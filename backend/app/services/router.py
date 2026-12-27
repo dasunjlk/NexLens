@@ -30,7 +30,7 @@ class BaseRouterStrategy(ABC):
     def route(
         self,
         pipeline_input: PipelineInput,
-        threshold: float = 0.5,
+        threshold: float | None = None,
     ) -> RouterOutput:
         """Score domains for pipeline_input and return a RouterOutput v1."""
 
@@ -63,11 +63,15 @@ class RouterStrategyRegistry:
         self,
         strategy_id: str,
         pipeline_input: PipelineInput,
-        threshold: float = 0.5,
+        threshold: float | None = None,
     ) -> RouterOutput:
         """Execute a registered routing strategy and verify the RouterOutput contract."""
         strategy = self.get(strategy_id)
-        output = strategy.route(pipeline_input, threshold=threshold)
+        output = (
+            strategy.route(pipeline_input, threshold=threshold)
+            if threshold is not None
+            else strategy.route(pipeline_input)
+        )
         if not isinstance(output, RouterOutput):
             raise TypeError(f"router strategy {strategy_id!r} must return RouterOutput")
         return output

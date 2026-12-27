@@ -43,10 +43,10 @@ void main() {
     test('reflows wrapped prose and de-hyphenates soft line breaks', () {
       final service = TranscriptionService();
       final output = service.transcribe([
-        'This is a docu-\nment with soft-\nwrapped prose.',
+        'This is a docu-\nment with\nwrapped prose.',
       ]);
 
-      expect(output, 'This is a document with softwrapped prose.');
+      expect(output, 'This is a document with wrapped prose.');
     });
 
     test('preserves bullet lists and table rows', () {

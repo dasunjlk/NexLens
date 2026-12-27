@@ -19,6 +19,16 @@ String _generateSecure256BitKey() {
   return base64Url.encode(values);
 }
 
+class DatabaseEncryptionKeyMissingException implements Exception {
+  const DatabaseEncryptionKeyMissingException({required this.dbPath});
+
+  final String dbPath;
+
+  @override
+  String toString() =>
+      'DatabaseEncryptionKeyMissingException: Missing db_encryption_key for existing database at $dbPath.';
+}
+
 @DriftDatabase(
   tables: [
     UserProfiles,
@@ -51,24 +61,30 @@ class AppDatabase extends _$AppDatabase {
     String dbName = 'nexlens_encrypted.sqlite',
     Directory? dbFolder,
   }) async {
-    // 1. Retrieve or generate cryptographically secure 256-bit key from Android KeyStore
+    // 1. Resolve database file path before key generation so key-loss is detected
+    final folder = dbFolder ?? await getApplicationDocumentsDirectory();
+    final file = File(p.join(folder.path, dbName));
+
+    // 2. Retrieve or generate cryptographically secure 256-bit key from Android KeyStore
     String? encryptionKey = await storage.read(key: 'db_encryption_key');
-    if (encryptionKey == null) {
+    if (encryptionKey == null || encryptionKey.isEmpty) {
+      if (await file.exists()) {
+        throw DatabaseEncryptionKeyMissingException(dbPath: file.path);
+      }
       encryptionKey = _generateSecure256BitKey();
       await storage.write(key: 'db_encryption_key', value: encryptionKey);
     }
 
-    // 2. Open encrypted SQLite database with SQLCipher (256-bit AES)
+    // 3. Open encrypted SQLite database with SQLCipher (256-bit AES)
     if (Platform.isAndroid) {
       await applyWorkaroundToOpenSqlCipherOnOldAndroidVersions();
     }
-    final folder = dbFolder ?? await getApplicationDocumentsDirectory();
-    final file = File(p.join(folder.path, dbName));
 
     final executor = NativeDatabase.createInBackground(
       file,
       setup: (rawDb) {
         rawDb.execute("PRAGMA key = '$encryptionKey';");
+        rawDb.execute('PRAGMA foreign_keys = ON;');
       },
     );
 
@@ -88,12 +104,27 @@ class AppDatabase extends _$AppDatabase {
     recognitionResults,
   )..where((r) => r.captureId.equals(captureId))).getSingleOrNull();
 
-  Future<ApiCache?> getApiCache(String cacheKey) => (select(
-    apiCaches,
-  )..where((cache) => cache.cacheKey.equals(cacheKey))).getSingleOrNull();
+  static String scopedApiCacheKey(String provider, String cacheKey) =>
+      '$provider:$cacheKey';
 
-  Future<int> saveApiCache(ApiCachesCompanion cache) =>
-      into(apiCaches).insertOnConflictUpdate(cache);
+  Future<ApiCache?> getApiCache(String cacheKey, {String? provider}) {
+    final effectiveKey = provider == null
+        ? cacheKey
+        : scopedApiCacheKey(provider, cacheKey);
+    return (select(
+      apiCaches,
+    )..where((cache) => cache.cacheKey.equals(effectiveKey))).getSingleOrNull();
+  }
+
+  Future<int> saveApiCache(ApiCachesCompanion cache) {
+    final provider = cache.provider.present ? cache.provider.value : null;
+    final rawKey = cache.cacheKey.present ? cache.cacheKey.value : null;
+    final effectiveCache =
+        (provider != null && rawKey != null && !rawKey.startsWith('$provider:'))
+        ? cache.copyWith(cacheKey: Value(scopedApiCacheKey(provider, rawKey)))
+        : cache;
+    return into(apiCaches).insertOnConflictUpdate(effectiveCache);
+  }
 
   Future<int> deleteExpiredCaches() =>
       (delete(apiCaches)..where(
@@ -116,8 +147,14 @@ class AppDatabase extends _$AppDatabase {
           .get();
 
   Future<List<({Capture capture, RecognitionResult result})>> getHistoryForUser(
-    String userId,
-  ) async {
+    String userId, {
+    int? limit,
+    int offset = 0,
+  }) async {
+    if (limit != null && limit <= 0) {
+      return const [];
+    }
+
     final query =
         select(captures).join([
             innerJoin(
@@ -131,6 +168,10 @@ class AppDatabase extends _$AppDatabase {
             OrderingTerm.desc(captures.id),
           ]);
 
+    if (limit != null) {
+      query.limit(limit, offset: offset < 0 ? 0 : offset);
+    }
+
     final rows = await query.get();
     return rows
         .map(
@@ -142,15 +183,15 @@ class AppDatabase extends _$AppDatabase {
         .toList(growable: false);
   }
 
-  Future<void> deleteCaptureAndRelated(int captureId, String userId) {
-    return transaction(() async {
+  Future<String?> deleteCaptureAndRelated(int captureId, String userId) async {
+    final imagePath = await transaction<String?>(() async {
       final owned =
           await (select(
                 captures,
               )..where((c) => c.id.equals(captureId) & c.userId.equals(userId)))
               .getSingleOrNull();
       if (owned == null) {
-        return;
+        return null;
       }
 
       await (delete(
@@ -163,6 +204,62 @@ class AppDatabase extends _$AppDatabase {
         routingDecisionLogs,
       )..where((l) => l.captureId.equals(captureId))).go();
       await (delete(captures)..where((c) => c.id.equals(captureId))).go();
+      return owned.imagePath;
     });
+
+    if (imagePath != null && imagePath.trim().isNotEmpty) {
+      await _deleteFileSafely(imagePath);
+    }
+    return imagePath;
+  }
+
+  /// Deletes all local captures, results, conversations, routing logs,
+  /// consent records, profile rows, and image files belonging to [userId]
+  /// (SRS FR-07; HLD §7.4).
+  Future<void> deleteAllDataForUser(String userId) async {
+    final imagePaths = await transaction<List<String>>(() async {
+      final userCaptures = await (select(
+        captures,
+      )..where((c) => c.userId.equals(userId))).get();
+      final captureIds = userCaptures.map((c) => c.id).toList(growable: false);
+
+      if (captureIds.isNotEmpty) {
+        await (delete(
+          conversationMessages,
+        )..where((m) => m.captureId.isIn(captureIds))).go();
+        await (delete(
+          recognitionResults,
+        )..where((r) => r.captureId.isIn(captureIds))).go();
+      }
+
+      await (delete(
+        routingDecisionLogs,
+      )..where((l) => l.userId.equals(userId))).go();
+      await (delete(captures)..where((c) => c.userId.equals(userId))).go();
+      await (delete(
+        consentRecords,
+      )..where((c) => c.userId.equals(userId))).go();
+      await (delete(userProfiles)..where((p) => p.id.equals(userId))).go();
+
+      return userCaptures
+          .map((c) => c.imagePath)
+          .where((path) => path.trim().isNotEmpty)
+          .toList(growable: false);
+    });
+
+    for (final path in imagePaths) {
+      await _deleteFileSafely(path);
+    }
+  }
+
+  Future<void> _deleteFileSafely(String imagePath) async {
+    try {
+      final file = File(imagePath);
+      if (await file.exists()) {
+        await file.delete();
+      }
+    } on FileSystemException {
+      // Ignore filesystem errors after DB rows are already deleted.
+    }
   }
 }

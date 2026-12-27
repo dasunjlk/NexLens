@@ -2,9 +2,11 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_mlkit_barcode_scanning/google_mlkit_barcode_scanning.dart';
 
+import '../../../core/errors/error_message_mapper.dart';
 import '../../../data/local/database_provider.dart';
 import '../../../domain/pipeline/contracts.dart';
 import '../../auth/providers/auth_provider.dart';
@@ -43,8 +45,10 @@ final recognitionApiClientProvider = Provider<RecognitionApiClient>((ref) {
 
   final client = RecognitionApiClient(
     baseUrl: backendBaseUrl,
-    accessTokenProvider: () async =>
-        ref.read(authProvider).session?.accessToken,
+    accessTokenProvider: () =>
+        ref.read(authProvider.notifier).getValidAccessToken(),
+    tokenRefresher: () =>
+        ref.read(authProvider.notifier).refreshAndGetAccessToken(),
   );
   ref.onDispose(client.close);
   return client;
@@ -84,6 +88,7 @@ class RecognitionNotifier extends Notifier<RecognitionState> {
       isRecognizing: true,
       capturedImagePath: imagePath,
       clearError: true,
+      clearPersistenceWarning: true,
       clearResponse: true,
       clearActiveResult: true,
       clearDetectedText: true,
@@ -113,37 +118,54 @@ class RecognitionNotifier extends Notifier<RecognitionState> {
         ),
         'detected_languages': _tryReadDynamic(rawOcr, 'detectedLanguages'),
       };
-      final context = ContextEnvelope(
-        sceneImageReference: imagePath,
-        textContext: ocrResult.text,
-        metadata: {
-          'image_base64': base64Encode(imageBytes),
-          'image_mime_type': 'image/jpeg',
-          'barcodes': barcodes
-              .map(
-                (barcode) => {
-                  'value': barcode.value,
-                  'format': barcode.format,
-                  'is_valid': barcode.isValid,
-                },
-              )
-              .toList(growable: false),
-          'ocr': ocrMetadata,
-        },
+      final baseMetadata = <String, dynamic>{
+        'barcodes': barcodes
+            .map(
+              (barcode) => {
+                'value': barcode.value,
+                'format': barcode.format,
+                'is_valid': barcode.isValid,
+              },
+            )
+            .toList(growable: false),
+        'ocr': ocrMetadata,
+      };
+
+      PipelineInput buildInput({required bool includeImage}) {
+        final metadata = includeImage
+            ? <String, dynamic>{
+                ...baseMetadata,
+                'image_base64': base64Encode(imageBytes),
+                'image_mime_type': detectImageMimeType(imageBytes, imagePath),
+              }
+            : baseMetadata;
+        return PipelineInput(
+          imageReference: imagePath,
+          context: ContextEnvelope(
+            sceneImageReference: imagePath,
+            textContext: ocrResult.text,
+            metadata: metadata,
+          ),
+        );
+      }
+
+      final prefilterInput = buildInput(
+        includeImage: overrideDomain == RecognitionDomain.equation,
       );
-      final input = PipelineInput(imageReference: imagePath, context: context);
       final prefilterRequest = RecognizeRequest(
-        input: input,
+        input: prefilterInput,
         strategyId: RouterStrategy.deterministicPrefilter.wireValue,
         overrideDomain: overrideDomain,
       );
 
       var response = await client.recognize(prefilterRequest);
+      var activeInput = prefilterInput;
       if (overrideDomain == null &&
           response.action == RoutingAction.generalDescriptionOnly) {
+        activeInput = buildInput(includeImage: true);
         response = await client.recognize(
           RecognizeRequest(
-            input: input,
+            input: activeInput,
             strategyId: RouterStrategy.visionClassifier.wireValue,
           ),
         );
@@ -153,7 +175,7 @@ class RecognitionNotifier extends Notifier<RecognitionState> {
 
       if (response.action == RoutingAction.autoDispatch) {
         if (response.results.isNotEmpty) {
-          final result = response.results.values.first;
+          final result = selectPrimaryResult(response);
           if (result.unresolved) {
             final detail = result.warnings.isEmpty
                 ? result.label ??
@@ -163,7 +185,7 @@ class RecognitionNotifier extends Notifier<RecognitionState> {
           }
           activeResult = result;
         } else {
-          activeResult = await _runLocalPipeline(response, input);
+          activeResult = await _runLocalPipeline(response, activeInput);
           if (activeResult == null) {
             final errors = response.errors.entries
                 .map((entry) => '${entry.key}: ${entry.value}')
@@ -191,7 +213,7 @@ class RecognitionNotifier extends Notifier<RecognitionState> {
         latencyMs: response.routerOutput.latencyMs,
       );
 
-      await _persistRecognition(
+      final persistenceWarning = await _persistRecognition(
         imagePath: imagePath,
         activeResult: activeResult,
         decisionLog: decisionLog,
@@ -202,13 +224,17 @@ class RecognitionNotifier extends Notifier<RecognitionState> {
         detectedTextPreview: ocrResult.text,
         response: response,
         activeResult: activeResult,
+        persistenceWarning: persistenceWarning,
         routingLogs: List<RoutingDecisionLog>.unmodifiable([
           ...state.routingLogs,
           decisionLog,
         ]),
       );
     } catch (e) {
-      state = state.copyWith(isRecognizing: false, errorMessage: e.toString());
+      state = state.copyWith(
+        isRecognizing: false,
+        errorMessage: ErrorMessageMapper.toRecognitionMessage(e),
+      );
     }
   }
 
@@ -261,7 +287,7 @@ class RecognitionNotifier extends Notifier<RecognitionState> {
     return rects;
   }
 
-  Future<void> _persistRecognition({
+  Future<String?> _persistRecognition({
     required String imagePath,
     required UnifiedResult? activeResult,
     required RoutingDecisionLog decisionLog,
@@ -283,9 +309,12 @@ class RecognitionNotifier extends Notifier<RecognitionState> {
         log: decisionLog,
         captureId: captureId,
       );
-    } catch (_) {
+      return null;
+    } catch (e) {
       // Local persistence is best-effort so transient storage errors never
       // discard a live recognition result.
+      debugPrint('History persistence failed: ${e.runtimeType}');
+      return 'Result could not be saved to history.';
     }
   }
 
@@ -327,4 +356,63 @@ class RecognitionNotifier extends Notifier<RecognitionState> {
   void reset() {
     state = const RecognitionState();
   }
+}
+
+/// Selects the primary result from a multi-label [RecognizeResponse],
+/// preferring specific domains over generic `text` when both are present.
+UnifiedResult selectPrimaryResult(RecognizeResponse response) {
+  const priorityOrder = [
+    RecognitionDomain.packagedProduct,
+    RecognitionDomain.equation,
+    RecognitionDomain.preparedFood,
+    RecognitionDomain.floraFauna,
+    RecognitionDomain.text,
+  ];
+  for (final domain in priorityOrder) {
+    final result = response.results[domain.wireValue];
+    if (result != null) {
+      return result;
+    }
+  }
+  return response.results.values.first;
+}
+
+/// Detects the MIME type from image magic bytes with a file-extension fallback.
+String detectImageMimeType(Uint8List bytes, String imagePath) {
+  if (bytes.length >= 8 &&
+      bytes[0] == 0x89 &&
+      bytes[1] == 0x50 &&
+      bytes[2] == 0x4E &&
+      bytes[3] == 0x47 &&
+      bytes[4] == 0x0D &&
+      bytes[5] == 0x0A &&
+      bytes[6] == 0x1A &&
+      bytes[7] == 0x0A) {
+    return 'image/png';
+  }
+  if (bytes.length >= 12 &&
+      bytes[0] == 0x52 &&
+      bytes[1] == 0x49 &&
+      bytes[2] == 0x46 &&
+      bytes[3] == 0x46 &&
+      bytes[8] == 0x57 &&
+      bytes[9] == 0x45 &&
+      bytes[10] == 0x42 &&
+      bytes[11] == 0x50) {
+    return 'image/webp';
+  }
+  if (bytes.length >= 3 &&
+      bytes[0] == 0xFF &&
+      bytes[1] == 0xD8 &&
+      bytes[2] == 0xFF) {
+    return 'image/jpeg';
+  }
+  final lowerPath = imagePath.toLowerCase();
+  if (lowerPath.endsWith('.png')) {
+    return 'image/png';
+  }
+  if (lowerPath.endsWith('.webp')) {
+    return 'image/webp';
+  }
+  return 'image/jpeg';
 }

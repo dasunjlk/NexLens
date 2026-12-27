@@ -3,6 +3,8 @@ import 'package:google_mlkit_barcode_scanning/google_mlkit_barcode_scanning.dart
 import '../models/barcode_results.dart';
 import '../validators/checksum_validator.dart';
 
+/// Decodes barcodes on-device and validates checksums for supported retail
+/// formats (`ean13`, `upca`). Other formats are returned with `isValid: false`.
 class BarcodeDecoderService {
   final BarcodeScanner scanner;
   final ChecksumValidator _validator = ChecksumValidator();

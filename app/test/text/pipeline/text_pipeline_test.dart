@@ -52,11 +52,11 @@ void main() {
 
     expect(
       service.transcribe(['  First   block\ncontinued ', 'Second\tblock']),
-      'First block\ncontinued\n\nSecond block',
+      'First block continued\n\nSecond block',
     );
     expect(
       service.transcribe([], fallbackLines: [' One  ', 'Two']),
-      'One\nTwo',
+      'One Two',
     );
   });
 
@@ -138,7 +138,7 @@ void main() {
 
       expect(result.domain, RecognitionDomain.text);
       expect(result.label, 'Transcribed text');
-      expect(result.payload['transcription'], 'Read this.\nNext line.');
+      expect(result.payload['transcription'], 'Read this. Next line.');
       expect(result.dataSource?.sourceName, 'On-device OCR');
       expect(result.confidence, 1);
       expect(result.unresolved, isFalse);
@@ -196,6 +196,64 @@ void main() {
             .having((error) => error.statusCode, 'statusCode', 429)
             .having((error) => error.message, 'message', 'Rate limited'),
       ),
+    );
+  });
+
+  test(
+    'GeminiApiClient refreshes token and retries once on HTTP 401',
+    () async {
+      var calls = 0;
+      var refreshCalls = 0;
+      final client = GeminiApiClient(
+        baseUri: Uri.parse('https://backend.example'),
+        accessTokenProvider: () => 'expired-token',
+        tokenRefresher: () async {
+          refreshCalls += 1;
+          return 'fresh-token';
+        },
+        httpClient: MockClient((request) async {
+          calls += 1;
+          if (calls == 1) {
+            expect(request.headers['authorization'], 'Bearer expired-token');
+            return http.Response('{"detail":"Token expired"}', 401);
+          }
+          expect(request.headers['authorization'], 'Bearer fresh-token');
+          return http.Response('{"text":"Refreshed"}', 200);
+        }),
+      );
+
+      final text = await client.generate(prompt: 'A prompt');
+      expect(text, 'Refreshed');
+      expect(calls, 2);
+      expect(refreshCalls, 1);
+    },
+  );
+
+  test('TextPipeline emits FR-42 handwriting warning when handwriting_detected metadata is set', () async {
+    final geminiClient = GeminiApiClient(
+      baseUri: Uri.parse('https://backend.example'),
+      accessTokenProvider: () => 'access-token',
+      httpClient: MockClient((_) async => throw StateError('unused')),
+    );
+    final pipeline = TextPipeline(
+      summarizationService: SummarizationService(geminiApiClient: geminiClient),
+      explanationService: ExplanationService(geminiApiClient: geminiClient),
+    );
+
+    final result = await pipeline.recognize(
+      PipelineInput(
+        imageReference: 'notes.jpg',
+        context: ContextEnvelope(
+          textContext: 'Handwritten note',
+          metadata: const {'handwriting_detected': true},
+        ),
+      ),
+    );
+
+    expect(result.domain, RecognitionDomain.text);
+    expect(
+      result.warnings,
+      contains(TextPipeline.handwritingUnsupportedWarning),
     );
   });
 }

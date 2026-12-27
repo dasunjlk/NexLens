@@ -47,7 +47,7 @@ class ChecksumValidator {
       }
     }
 
-    final last = code[9];
+    final last = code[9].toUpperCase();
     if (!_isDigit(last) && last != 'X') {
       return false;
     }

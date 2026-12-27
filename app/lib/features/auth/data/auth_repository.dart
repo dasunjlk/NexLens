@@ -1,12 +1,16 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 
 class AuthException implements Exception {
-  const AuthException(this.message);
+  const AuthException(this.message, {this.statusCode});
 
   final String message;
+  final int? statusCode;
+
+  bool get isRateLimited => statusCode == 429;
 }
 
 class AuthSession {
@@ -53,6 +57,17 @@ abstract interface class AuthRepository {
   Future<AuthSession> refreshSession(String refreshToken);
 
   Future<void> signOut(String? accessToken);
+
+  Future<void> resetPassword({required String email});
+
+  Future<AuthSession> updateCredentials({
+    required String accessToken,
+    required String refreshToken,
+    String? email,
+    String? password,
+  });
+
+  Future<void> deleteAccount(String accessToken);
 }
 
 class SecureSessionStorage {
@@ -88,17 +103,30 @@ class SupabaseAuthRepository implements AuthRepository {
     SecureSessionStorage? sessionStorage,
     String? supabaseUrl,
     String? anonKey,
+    Duration? requestTimeout,
   }) : _client = httpClient ?? http.Client(),
        _storage = sessionStorage ?? SecureSessionStorage(),
        _supabaseUrl =
            (supabaseUrl ?? const String.fromEnvironment('SUPABASE_URL'))
                .replaceAll(RegExp(r'/+$'), ''),
-       _anonKey = anonKey ?? const String.fromEnvironment('SUPABASE_ANON_KEY');
+       _anonKey = anonKey ?? const String.fromEnvironment('SUPABASE_ANON_KEY'),
+       _requestTimeout =
+           requestTimeout ??
+           const Duration(
+             seconds: int.fromEnvironment(
+               'AUTH_REQUEST_TIMEOUT_SECONDS',
+               defaultValue: 15,
+             ),
+           );
 
   final http.Client _client;
   final SecureSessionStorage _storage;
   final String _supabaseUrl;
   final String _anonKey;
+  final Duration _requestTimeout;
+
+  static bool _isInvalidSessionError(int? statusCode) =>
+      statusCode == 400 || statusCode == 401 || statusCode == 403;
 
   @override
   Future<AuthSession?> restoreSession() async {
@@ -107,9 +135,14 @@ class SupabaseAuthRepository implements AuthRepository {
     if (_supabaseUrl.isEmpty || _anonKey.isEmpty) return stored;
     try {
       return await refreshSession(stored.refreshToken);
-    } on AuthException {
-      await _storage.clear();
-      return null;
+    } on AuthException catch (error) {
+      if (_isInvalidSessionError(error.statusCode)) {
+        await _storage.clear();
+        return null;
+      }
+      return stored;
+    } on Object {
+      return stored;
     }
   }
 
@@ -148,14 +181,71 @@ class SupabaseAuthRepository implements AuthRepository {
       if (_supabaseUrl.isNotEmpty &&
           _anonKey.isNotEmpty &&
           (accessToken?.isNotEmpty ?? false)) {
-        await _client.post(
-          Uri.parse('$_supabaseUrl/auth/v1/logout'),
-          headers: _headers(accessToken!),
-        );
+        await _client
+            .post(
+              Uri.parse('$_supabaseUrl/auth/v1/logout'),
+              headers: _headers(accessToken!),
+            )
+            .timeout(_requestTimeout);
       }
+    } on Object {
+      // Best-effort remote logout; always clear the local session.
     } finally {
       await _storage.clear();
     }
+  }
+
+  @override
+  Future<void> resetPassword({required String email}) async {
+    await _sendJsonRequest(
+      method: 'POST',
+      path: '/auth/v1/recover',
+      bearer: _anonKey,
+      body: <String, dynamic>{'email': email},
+      fallbackError: 'Unable to send password reset email.',
+    );
+  }
+
+  @override
+  Future<AuthSession> updateCredentials({
+    required String accessToken,
+    required String refreshToken,
+    String? email,
+    String? password,
+  }) async {
+    final body = <String, dynamic>{
+      if (email != null && email.isNotEmpty) 'email': email,
+      if (password != null && password.isNotEmpty) 'password': password,
+    };
+    if (body.isEmpty) {
+      throw const AuthException('No credential changes provided.');
+    }
+    final payload = await _sendJsonRequest(
+      method: 'PUT',
+      path: '/auth/v1/user',
+      bearer: accessToken,
+      body: body,
+      fallbackError: 'Unable to update credentials.',
+    );
+    final updatedSession = AuthSession(
+      accessToken: (payload['access_token'] as String?) ?? accessToken,
+      refreshToken: (payload['refresh_token'] as String?) ?? refreshToken,
+      email: (payload['email'] as String?) ?? email,
+    );
+    await _storage.write(updatedSession);
+    return updatedSession;
+  }
+
+  @override
+  Future<void> deleteAccount(String accessToken) async {
+    await _sendJsonRequest(
+      method: 'POST',
+      path: '/rest/v1/rpc/delete_own_account',
+      bearer: accessToken,
+      body: const <String, dynamic>{},
+      fallbackError: 'Unable to delete account.',
+    );
+    await _storage.clear();
   }
 
   Future<AuthSession> _authenticate({
@@ -164,25 +254,13 @@ class SupabaseAuthRepository implements AuthRepository {
     required String fallbackError,
     String? fallbackEmail,
   }) async {
-    if (_supabaseUrl.isEmpty || _anonKey.isEmpty) {
-      throw const AuthException('Supabase configuration is missing.');
-    }
-    final response = await _client.post(
-      Uri.parse('$_supabaseUrl$path'),
-      headers: _headers(_anonKey),
-      body: jsonEncode(body),
+    final payload = await _sendJsonRequest(
+      method: 'POST',
+      path: path,
+      bearer: _anonKey,
+      body: body,
+      fallbackError: fallbackError,
     );
-    final payload = response.body.isEmpty
-        ? const <String, dynamic>{}
-        : jsonDecode(response.body) as Map<String, dynamic>;
-    if (response.statusCode < 200 || response.statusCode >= 300) {
-      final msg =
-          payload['msg'] ??
-          payload['error_description'] ??
-          payload['message'] ??
-          fallbackError;
-      throw AuthException('$msg');
-    }
     final user = payload['user'] as Map<String, dynamic>?;
     final accessToken = payload['access_token'] as String? ?? '';
     final refreshToken = payload['refresh_token'] as String? ?? '';
@@ -196,6 +274,64 @@ class SupabaseAuthRepository implements AuthRepository {
     );
     await _storage.write(session);
     return session;
+  }
+
+  Future<Map<String, dynamic>> _sendJsonRequest({
+    required String method,
+    required String path,
+    required String bearer,
+    required Map<String, dynamic> body,
+    required String fallbackError,
+  }) async {
+    if (_supabaseUrl.isEmpty || _anonKey.isEmpty) {
+      throw const AuthException('Supabase configuration is missing.');
+    }
+    final uri = Uri.parse('$_supabaseUrl$path');
+    final headers = _headers(bearer);
+    final encodedBody = jsonEncode(body);
+    final http.Response response;
+    try {
+      response = switch (method) {
+        'PUT' =>
+          await _client
+              .put(uri, headers: headers, body: encodedBody)
+              .timeout(_requestTimeout),
+        _ =>
+          await _client
+              .post(uri, headers: headers, body: encodedBody)
+              .timeout(_requestTimeout),
+      };
+    } on TimeoutException {
+      throw const AuthException(
+        'Authentication request timed out. Please try again.',
+      );
+    } on Exception {
+      throw const AuthException(
+        'Unable to reach authentication service. Check your connection.',
+      );
+    }
+
+    var payload = const <String, dynamic>{};
+    if (response.body.isNotEmpty) {
+      try {
+        final decoded = jsonDecode(response.body);
+        if (decoded is Map<String, dynamic>) {
+          payload = decoded;
+        }
+      } on FormatException {
+        payload = const <String, dynamic>{};
+      }
+    }
+
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      final msg =
+          payload['msg'] ??
+          payload['error_description'] ??
+          payload['message'] ??
+          fallbackError;
+      throw AuthException('$msg', statusCode: response.statusCode);
+    }
+    return payload;
   }
 
   Map<String, String> _headers(String bearer) => <String, String>{

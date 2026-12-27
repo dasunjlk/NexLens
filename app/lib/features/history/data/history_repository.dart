@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:drift/drift.dart';
+import 'package:flutter/foundation.dart';
 
 import '../../../data/local/app_database.dart' as db;
 import '../../../domain/pipeline/contracts.dart';
@@ -101,19 +102,35 @@ class HistoryRepository {
     );
   }
 
-  Future<List<HistoryItem>> getHistoryForUser(String userId) async {
-    final rows = await database.getHistoryForUser(userId);
-    return rows
-        .map(
-          (row) => HistoryItem(
+  Future<List<HistoryItem>> getHistoryForUser(
+    String userId, {
+    int? limit,
+    int offset = 0,
+  }) async {
+    final rows = await database.getHistoryForUser(
+      userId,
+      limit: limit,
+      offset: offset,
+    );
+    final items = <HistoryItem>[];
+    for (final row in rows) {
+      try {
+        items.add(
+          HistoryItem(
             captureId: row.capture.id,
             userId: row.capture.userId,
             imagePath: row.capture.imagePath,
             createdAt: row.capture.createdAt,
             result: _decodeUnifiedResult(row.result),
           ),
-        )
-        .toList(growable: false);
+        );
+      } catch (e) {
+        debugPrint(
+          'Skipping corrupt history row ${row.capture.id}: ${e.runtimeType}',
+        );
+      }
+    }
+    return List<HistoryItem>.unmodifiable(items);
   }
 
   Future<void> deleteHistoryItem(int captureId, String userId) {

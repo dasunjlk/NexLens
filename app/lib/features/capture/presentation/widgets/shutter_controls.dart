@@ -5,7 +5,7 @@ import 'capture_panel_metrics.dart';
 
 /// Gallery / shutter / flip controls that scale from available space.
 class ShutterControls extends StatelessWidget {
-  final VoidCallback onGalleryTap;
+  final VoidCallback? onGalleryTap;
   final VoidCallback onShutterTap;
   final VoidCallback onSwitchCameraTap;
   final bool isCapturing;
@@ -15,7 +15,7 @@ class ShutterControls extends StatelessWidget {
 
   const ShutterControls({
     super.key,
-    required this.onGalleryTap,
+    this.onGalleryTap,
     required this.onShutterTap,
     required this.onSwitchCameraTap,
     this.isCapturing = false,
@@ -36,7 +36,8 @@ class ShutterControls extends StatelessWidget {
             buttonKey: const Key('gallery-control'),
             icon: Icons.photo_library_outlined,
             size: sizes.secondary,
-            onTap: onGalleryTap,
+            onTap: isCapturing ? null : onGalleryTap,
+            disabledTooltip: 'Gallery import unavailable in this build',
           ),
           _ShutterButton(
             size: sizes.shutter,
@@ -152,18 +153,21 @@ class _SecondaryButton extends StatelessWidget {
   final Key? buttonKey;
   final IconData icon;
   final double size;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
+  final String? disabledTooltip;
 
   const _SecondaryButton({
     this.buttonKey,
     required this.icon,
     required this.size,
     required this.onTap,
+    this.disabledTooltip,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Material(
+    final enabled = onTap != null;
+    final button = Material(
       key: buttonKey,
       color: CaptureColors.surfaceElevated,
       borderRadius: BorderRadius.circular(12),
@@ -173,9 +177,25 @@ class _SecondaryButton extends StatelessWidget {
         child: SizedBox(
           width: size,
           height: size,
-          child: Icon(icon, color: CaptureColors.onSurface, size: size * 0.45),
+          child: Icon(
+            icon,
+            color: enabled
+                ? CaptureColors.onSurface
+                : CaptureColors.onSurface.withValues(alpha: 0.38),
+            size: size * 0.45,
+          ),
         ),
       ),
+    );
+
+    if (enabled || disabledTooltip == null) {
+      return button;
+    }
+    return Semantics(
+      button: true,
+      enabled: false,
+      label: disabledTooltip,
+      child: Tooltip(message: disabledTooltip!, child: button),
     );
   }
 }
