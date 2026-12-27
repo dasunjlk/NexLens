@@ -54,10 +54,7 @@ void main() {
       service.transcribe(['  First   block\ncontinued ', 'Second\tblock']),
       'First block continued\n\nSecond block',
     );
-    expect(
-      service.transcribe([], fallbackLines: [' One  ', 'Two']),
-      'One Two',
-    );
+    expect(service.transcribe([], fallbackLines: [' One  ', 'Two']), 'One Two');
   });
 
   test('pipeline does not call Gemini until requested', () async {
