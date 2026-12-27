@@ -27,7 +27,7 @@ interfaces: [none]
   - Batch 2 (100 images, T025 still in `Review`) and on-device ML Kit signal export for `deterministic_prefilter` (pending device capture). [Doc]
 
 ## 3. Observed Baseline Results (Run 1, 50 Batch 1 Images)
-- **`vision_classifier` (`vlm-gemini-3-flash-preview`):** Exact Acc `0.2800`, Macro-F1 `0.4174`, Micro-F1 `0.4054`, ECE `0.0147`, Unresolved `0.7000`, p50 `32673.44 ms`, p95 `42726.65 ms`, Mean Cost `\$0.000042`. `VlmClientEvalStrategy.errors` recorded **35** `JSONDecodeError`s (truncated JSON at `maxOutputTokens: 512` on `gemini-3-flash-preview`). [Test] (docs/evidence/router_eval_run1.md)
+- **`vision_classifier` (`vlm-gemini-3-flash-preview`, `maxOutputTokens=2048`):** First **21** images (`b1_0001`–`b1_0021`) completed with **0** `JSONDecodeError`s; the remaining **29** (`b1_0022`–`b1_0050`) hit `HTTP 429: Too Many Requests` (free-tier daily RPD quota). Recorded metrics across all 50: Exact Acc `0.4200` (21/50), Macro-F1 `0.5762`, Micro-F1 `0.5833`, ECE `0.0040`, Unresolved `0.5800` (the 29 rate-limited items), p50 `45979.22 ms`, p95 `55666.08 ms`, Mean Cost `\$0.000083`. [Test] (docs/evidence/router_eval_run1.md)
 - **`manual_baseline` (`manual-baseline-v1`):** Exact Acc `1.0000`, p50/p95 `1500.00 ms`, Mean Cost `\$0.000000`. [Test]
 - **`deterministic_prefilter` (T022):** Deferred — on-device ML Kit barcode/OCR signals for `b1_0001`–`b1_0050` are not yet exported from the Flutter app; will be evaluated via `--prefilter-signals` in a follow-up run. [Doc]
 
