@@ -108,6 +108,11 @@ also delivered with the APK [SRS §2.6 Release notes].
 ### Added
 - Equation pipeline (T030): implemented `EquationPipeline` in `backend/app/services/equation_pipeline.py` (inheriting `BasePipeline` for `RecognitionDomain.EQUATION`) with expression extraction via `text_context`, `metadata["expression"]`, custom `parser_fn`, or `GeminiClient` (including `image_base64` + `image_mime_type` forwarding and `EQUATION_EXTRACTION_SCHEMA`), SymPy symbolic parsing/solving/simplification (`sympy>=1.13,<2.0`), step-by-step explanations with confirmation prompts, and unit tests in `backend/tests/test_equation_pipeline.py`.
 
+## [Unreleased] — SP03 (T036, #49)
+
+### Added
+- Router baseline evaluation run 1 (T036): added `EvalStrategy` adapters (`ml/evaluation/adapters.py`), baseline CLI runner (`ml/scripts/run_baseline_eval.py`), unit tests (`ml/tests/test_eval_adapters.py`, `ml/tests/test_run_baseline_eval.py`), and recorded Run 1 evidence on `ml/datasets/eval_manifest.json` (`docs/evidence/router_eval_run1.json`, `docs/evidence/router_eval_run1.md`, `docs/evidence/predictions_run1/`).
+
 ## [Unreleased] — SP02 (T024, #37)
 
 ### Added
