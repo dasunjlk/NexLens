@@ -1,77 +1,77 @@
 {
   "manifest_split": "eval",
-  "generated_at": "2026-12-27T04:23:15.264970Z",
+  "generated_at": "2026-12-27T04:30:46.645908Z",
   "reports": [
     {
       "strategy": "vision_classifier",
-      "model_version": "vlm-gemini-3-flash-preview",
-      "evaluated_at": "2026-12-27T04:23:15.253587Z",
+      "model_version": "vlm-gemini-3-flash-preview+3.1-flash-lite-preview",
+      "evaluated_at": "2026-12-27T04:30:46.629453Z",
       "total_records": 50,
       "labelable_domain_records": 50,
       "excluded_unlabelable": 0,
       "general_fallback_records": 0,
       "handwritten_negative_records": 0,
-      "exact_match_accuracy": 0.32,
-      "macro_f1": 0.5845,
-      "micro_f1": 0.5682,
-      "ece": 0.0181,
-      "unresolved_rate": 0.58,
+      "exact_match_accuracy": 0.66,
+      "macro_f1": 0.8768,
+      "micro_f1": 0.8467,
+      "ece": 0.0244,
+      "unresolved_rate": 0.0,
       "fallback_accuracy": null,
       "handwritten_negative_rejection_rate": null,
       "per_domain": {
         "text": {
           "domain": "text",
-          "tp": 6,
-          "fp": 3,
-          "fn": 11,
-          "tn": 30,
-          "precision": 0.6667,
-          "recall": 0.3529,
-          "f1": 0.4615,
+          "tp": 17,
+          "fp": 12,
+          "fn": 0,
+          "tn": 21,
+          "precision": 0.5862,
+          "recall": 1.0,
+          "f1": 0.7391,
           "support": 17
         },
         "packaged_product": {
           "domain": "packaged_product",
-          "tp": 5,
-          "fp": 1,
-          "fn": 6,
-          "tn": 38,
-          "precision": 0.8333,
-          "recall": 0.4545,
-          "f1": 0.5882,
+          "tp": 11,
+          "fp": 4,
+          "fn": 0,
+          "tn": 35,
+          "precision": 0.7333,
+          "recall": 1.0,
+          "f1": 0.8462,
           "support": 11
         },
         "prepared_food": {
           "domain": "prepared_food",
-          "tp": 5,
-          "fp": 0,
-          "fn": 6,
-          "tn": 39,
-          "precision": 1.0,
-          "recall": 0.4545,
-          "f1": 0.625,
+          "tp": 11,
+          "fp": 4,
+          "fn": 0,
+          "tn": 35,
+          "precision": 0.7333,
+          "recall": 1.0,
+          "f1": 0.8462,
           "support": 11
         },
         "flora_fauna": {
           "domain": "flora_fauna",
-          "tp": 4,
+          "tp": 10,
           "fp": 1,
-          "fn": 6,
+          "fn": 0,
           "tn": 39,
-          "precision": 0.8,
-          "recall": 0.4,
-          "f1": 0.5333,
+          "precision": 0.9091,
+          "recall": 1.0,
+          "f1": 0.9524,
           "support": 10
         },
         "equation": {
           "domain": "equation",
-          "tp": 5,
+          "tp": 9,
           "fp": 0,
-          "fn": 4,
+          "fn": 0,
           "tn": 41,
           "precision": 1.0,
-          "recall": 0.5556,
-          "f1": 0.7143,
+          "recall": 1.0,
+          "f1": 1.0,
           "support": 9
         }
       },
@@ -86,44 +86,44 @@
         ],
         "matrix": [
           [
+            8,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            11,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
             2,
             0,
+            9,
             0,
             0,
-            0,
-            7
+            0
           ],
           [
             0,
-            5,
+            1,
             0,
+            9,
             0,
-            0,
-            6
-          ],
-          [
-            0,
-            0,
-            5,
-            0,
-            0,
-            6
-          ],
-          [
-            0,
-            0,
-            0,
-            4,
-            0,
-            6
+            0
           ],
           [
             0,
             0,
             0,
             0,
-            5,
-            4
+            9,
+            0
           ],
           [
             0,
@@ -136,79 +136,79 @@
         ]
       },
       "latency": {
-        "mean_ms": 28453.807,
-        "p50_ms": 34609.679,
-        "p95_ms": 65926.396,
-        "min_ms": 3193.328,
-        "max_ms": 91069.994
+        "mean_ms": 4407.036,
+        "p50_ms": 3908.87,
+        "p95_ms": 7207.271,
+        "min_ms": 1492.704,
+        "max_ms": 15669.367
       },
       "cost": {
-        "total_usd": 0.003101,
-        "mean_usd": 0.000062
+        "total_usd": 0.007978,
+        "mean_usd": 0.00016
       },
       "threshold_sweep": [
         {
           "threshold": 0.1,
-          "auto_accuracy": 0.4286,
-          "coverage": 0.42,
-          "macro_f1": 0.5457,
-          "unresolved_rate": 0.58
+          "auto_accuracy": 0.42,
+          "coverage": 1.0,
+          "macro_f1": 0.7975,
+          "unresolved_rate": 0.0
         },
         {
           "threshold": 0.2,
-          "auto_accuracy": 0.5238,
-          "coverage": 0.42,
-          "macro_f1": 0.5583,
-          "unresolved_rate": 0.58
+          "auto_accuracy": 0.5,
+          "coverage": 1.0,
+          "macro_f1": 0.8247,
+          "unresolved_rate": 0.0
         },
         {
           "threshold": 0.3,
-          "auto_accuracy": 0.5238,
-          "coverage": 0.42,
-          "macro_f1": 0.5583,
-          "unresolved_rate": 0.58
+          "auto_accuracy": 0.52,
+          "coverage": 1.0,
+          "macro_f1": 0.831,
+          "unresolved_rate": 0.0
         },
         {
           "threshold": 0.4,
-          "auto_accuracy": 0.6667,
-          "coverage": 0.42,
-          "macro_f1": 0.5705,
-          "unresolved_rate": 0.58
+          "auto_accuracy": 0.58,
+          "coverage": 1.0,
+          "macro_f1": 0.8423,
+          "unresolved_rate": 0.0
         },
         {
           "threshold": 0.5,
-          "auto_accuracy": 0.7619,
-          "coverage": 0.42,
-          "macro_f1": 0.5845,
-          "unresolved_rate": 0.58
+          "auto_accuracy": 0.66,
+          "coverage": 1.0,
+          "macro_f1": 0.8768,
+          "unresolved_rate": 0.0
         },
         {
           "threshold": 0.6,
-          "auto_accuracy": 0.7619,
-          "coverage": 0.42,
-          "macro_f1": 0.5845,
-          "unresolved_rate": 0.58
+          "auto_accuracy": 0.66,
+          "coverage": 1.0,
+          "macro_f1": 0.8768,
+          "unresolved_rate": 0.0
         },
         {
           "threshold": 0.7,
-          "auto_accuracy": 0.8095,
-          "coverage": 0.42,
-          "macro_f1": 0.5921,
-          "unresolved_rate": 0.58
+          "auto_accuracy": 0.7,
+          "coverage": 1.0,
+          "macro_f1": 0.8896,
+          "unresolved_rate": 0.0
         },
         {
           "threshold": 0.8,
-          "auto_accuracy": 0.8095,
-          "coverage": 0.42,
-          "macro_f1": 0.5921,
-          "unresolved_rate": 0.58
+          "auto_accuracy": 0.7,
+          "coverage": 1.0,
+          "macro_f1": 0.9037,
+          "unresolved_rate": 0.0
         },
         {
           "threshold": 0.9,
-          "auto_accuracy": 0.9524,
-          "coverage": 0.42,
-          "macro_f1": 0.6071,
-          "unresolved_rate": 0.58
+          "auto_accuracy": 0.88,
+          "coverage": 1.0,
+          "macro_f1": 0.9493,
+          "unresolved_rate": 0.0
         }
       ],
       "recommended_threshold": 0.9
@@ -216,7 +216,7 @@
     {
       "strategy": "manual_baseline",
       "model_version": "manual-baseline-v1",
-      "evaluated_at": "2026-12-27T04:23:15.254214Z",
+      "evaluated_at": "2026-12-27T04:30:46.631500Z",
       "total_records": 50,
       "labelable_domain_records": 50,
       "excluded_unlabelable": 0,

@@ -1,6 +1,6 @@
 {
   "strategy": "vision_classifier",
-  "model_version": "vlm-gemini-3-flash-preview",
+  "model_version": "vlm-gemini-3-flash-preview+3.1-flash-lite-preview",
   "predictions": [
     {
       "image_id": "b1_0001",
@@ -400,235 +400,566 @@
     },
     {
       "image_id": "b1_0022",
-      "candidates": [],
-      "predicted_domains": [],
-      "unresolved": true,
-      "latency_ms": 37018.7482,
-      "cost_usd": 0.0
+      "candidates": [
+        {
+          "domain": "prepared_food",
+          "confidence": 0.98
+        },
+        {
+          "domain": "packaged_product",
+          "confidence": 0.2
+        }
+      ],
+      "predicted_domains": [
+        "prepared_food"
+      ],
+      "unresolved": false,
+      "latency_ms": 2056.087,
+      "cost_usd": 0.0001689
     },
     {
       "image_id": "b1_0023",
-      "candidates": [],
-      "predicted_domains": [],
-      "unresolved": true,
-      "latency_ms": 43869.457,
-      "cost_usd": 0.0
+      "candidates": [
+        {
+          "domain": "flora_fauna",
+          "confidence": 1.0
+        }
+      ],
+      "predicted_domains": [
+        "flora_fauna"
+      ],
+      "unresolved": false,
+      "latency_ms": 4906.816,
+      "cost_usd": 0.0001436
     },
     {
       "image_id": "b1_0024",
-      "candidates": [],
-      "predicted_domains": [],
-      "unresolved": true,
-      "latency_ms": 42608.0253,
-      "cost_usd": 0.0
+      "candidates": [
+        {
+          "domain": "text",
+          "confidence": 1.0
+        }
+      ],
+      "predicted_domains": [
+        "text"
+      ],
+      "unresolved": false,
+      "latency_ms": 15669.367,
+      "cost_usd": 0.0001432
     },
     {
       "image_id": "b1_0025",
-      "candidates": [],
-      "predicted_domains": [],
-      "unresolved": true,
-      "latency_ms": 36563.7566,
-      "cost_usd": 0.0
+      "candidates": [
+        {
+          "domain": "packaged_product",
+          "confidence": 0.98
+        },
+        {
+          "domain": "text",
+          "confidence": 0.85
+        },
+        {
+          "domain": "prepared_food",
+          "confidence": 0.7
+        }
+      ],
+      "predicted_domains": [
+        "packaged_product",
+        "prepared_food",
+        "text"
+      ],
+      "unresolved": false,
+      "latency_ms": 3261.285,
+      "cost_usd": 0.0001909
     },
     {
       "image_id": "b1_0026",
-      "candidates": [],
-      "predicted_domains": [],
-      "unresolved": true,
-      "latency_ms": 39705.6966,
-      "cost_usd": 0.0
+      "candidates": [
+        {
+          "domain": "flora_fauna",
+          "confidence": 1.0
+        }
+      ],
+      "predicted_domains": [
+        "flora_fauna"
+      ],
+      "unresolved": false,
+      "latency_ms": 2889.78,
+      "cost_usd": 0.0001476
     },
     {
       "image_id": "b1_0027",
-      "candidates": [],
-      "predicted_domains": [],
-      "unresolved": true,
-      "latency_ms": 37395.5939,
-      "cost_usd": 0.0
+      "candidates": [
+        {
+          "domain": "flora_fauna",
+          "confidence": 0.98
+        }
+      ],
+      "predicted_domains": [
+        "flora_fauna"
+      ],
+      "unresolved": false,
+      "latency_ms": 3810.365,
+      "cost_usd": 0.0001437
     },
     {
       "image_id": "b1_0028",
-      "candidates": [],
-      "predicted_domains": [],
-      "unresolved": true,
-      "latency_ms": 34554.7328,
-      "cost_usd": 0.0
+      "candidates": [
+        {
+          "domain": "prepared_food",
+          "confidence": 0.98
+        },
+        {
+          "domain": "text",
+          "confidence": 0.85
+        }
+      ],
+      "predicted_domains": [
+        "prepared_food",
+        "text"
+      ],
+      "unresolved": false,
+      "latency_ms": 3087.532,
+      "cost_usd": 0.0001709
     },
     {
       "image_id": "b1_0029",
-      "candidates": [],
-      "predicted_domains": [],
-      "unresolved": true,
-      "latency_ms": 34394.6913,
-      "cost_usd": 0.0
+      "candidates": [
+        {
+          "domain": "prepared_food",
+          "confidence": 0.99
+        },
+        {
+          "domain": "flora_fauna",
+          "confidence": 0.15
+        }
+      ],
+      "predicted_domains": [
+        "prepared_food"
+      ],
+      "unresolved": false,
+      "latency_ms": 2830.285,
+      "cost_usd": 0.0001757
     },
     {
       "image_id": "b1_0030",
-      "candidates": [],
-      "predicted_domains": [],
-      "unresolved": true,
-      "latency_ms": 38466.6136,
-      "cost_usd": 0.0
+      "candidates": [
+        {
+          "domain": "text",
+          "confidence": 1.0
+        }
+      ],
+      "predicted_domains": [
+        "text"
+      ],
+      "unresolved": false,
+      "latency_ms": 3683.393,
+      "cost_usd": 0.000147
     },
     {
       "image_id": "b1_0031",
-      "candidates": [],
-      "predicted_domains": [],
-      "unresolved": true,
-      "latency_ms": 42086.8774,
-      "cost_usd": 0.0
+      "candidates": [
+        {
+          "domain": "text",
+          "confidence": 0.98
+        },
+        {
+          "domain": "equation",
+          "confidence": 0.4
+        }
+      ],
+      "predicted_domains": [
+        "text"
+      ],
+      "unresolved": false,
+      "latency_ms": 4403.3,
+      "cost_usd": 0.0001752
     },
     {
       "image_id": "b1_0032",
-      "candidates": [],
-      "predicted_domains": [],
-      "unresolved": true,
-      "latency_ms": 34664.6245,
-      "cost_usd": 0.0
+      "candidates": [
+        {
+          "domain": "packaged_product",
+          "confidence": 0.98
+        },
+        {
+          "domain": "text",
+          "confidence": 0.95
+        }
+      ],
+      "predicted_domains": [
+        "packaged_product",
+        "text"
+      ],
+      "unresolved": false,
+      "latency_ms": 2303.493,
+      "cost_usd": 0.0001701
     },
     {
       "image_id": "b1_0033",
-      "candidates": [],
-      "predicted_domains": [],
-      "unresolved": true,
-      "latency_ms": 48973.9958,
-      "cost_usd": 0.0
+      "candidates": [
+        {
+          "domain": "flora_fauna",
+          "confidence": 1.0
+        }
+      ],
+      "predicted_domains": [
+        "flora_fauna"
+      ],
+      "unresolved": false,
+      "latency_ms": 2862.159,
+      "cost_usd": 0.0001548
     },
     {
       "image_id": "b1_0034",
-      "candidates": [],
-      "predicted_domains": [],
-      "unresolved": true,
-      "latency_ms": 91069.9939,
-      "cost_usd": 0.0
+      "candidates": [
+        {
+          "domain": "text",
+          "confidence": 1.0
+        }
+      ],
+      "predicted_domains": [
+        "text"
+      ],
+      "unresolved": false,
+      "latency_ms": 6234.119,
+      "cost_usd": 0.0001486
     },
     {
       "image_id": "b1_0035",
-      "candidates": [],
-      "predicted_domains": [],
-      "unresolved": true,
-      "latency_ms": 36734.9581,
-      "cost_usd": 0.0
+      "candidates": [
+        {
+          "domain": "equation",
+          "confidence": 0.98
+        },
+        {
+          "domain": "text",
+          "confidence": 0.02
+        }
+      ],
+      "predicted_domains": [
+        "equation"
+      ],
+      "unresolved": false,
+      "latency_ms": 2198.575,
+      "cost_usd": 0.00017
     },
     {
       "image_id": "b1_0036",
-      "candidates": [],
-      "predicted_domains": [],
-      "unresolved": true,
-      "latency_ms": 51292.1105,
-      "cost_usd": 0.0
+      "candidates": [
+        {
+          "domain": "packaged_product",
+          "confidence": 0.98
+        },
+        {
+          "domain": "text",
+          "confidence": 0.95
+        }
+      ],
+      "predicted_domains": [
+        "packaged_product",
+        "text"
+      ],
+      "unresolved": false,
+      "latency_ms": 4709.999,
+      "cost_usd": 0.0001746
     },
     {
       "image_id": "b1_0037",
-      "candidates": [],
-      "predicted_domains": [],
-      "unresolved": true,
-      "latency_ms": 71332.446,
-      "cost_usd": 0.0
+      "candidates": [
+        {
+          "domain": "text",
+          "confidence": 1.0
+        }
+      ],
+      "predicted_domains": [
+        "text"
+      ],
+      "unresolved": false,
+      "latency_ms": 3774.164,
+      "cost_usd": 0.000145
     },
     {
       "image_id": "b1_0038",
-      "candidates": [],
-      "predicted_domains": [],
-      "unresolved": true,
-      "latency_ms": 24178.0866,
-      "cost_usd": 0.0
+      "candidates": [
+        {
+          "domain": "text",
+          "confidence": 0.98
+        },
+        {
+          "domain": "prepared_food",
+          "confidence": 0.95
+        }
+      ],
+      "predicted_domains": [
+        "prepared_food",
+        "text"
+      ],
+      "unresolved": false,
+      "latency_ms": 5793.201,
+      "cost_usd": 0.0001705
     },
     {
       "image_id": "b1_0039",
-      "candidates": [],
-      "predicted_domains": [],
-      "unresolved": true,
-      "latency_ms": 23631.6503,
-      "cost_usd": 0.0
+      "candidates": [
+        {
+          "domain": "flora_fauna",
+          "confidence": 0.98
+        },
+        {
+          "domain": "prepared_food",
+          "confidence": 0.15
+        }
+      ],
+      "predicted_domains": [
+        "flora_fauna"
+      ],
+      "unresolved": false,
+      "latency_ms": 3672.006,
+      "cost_usd": 0.0001761
     },
     {
       "image_id": "b1_0040",
-      "candidates": [],
-      "predicted_domains": [],
-      "unresolved": true,
-      "latency_ms": 83032.0701,
-      "cost_usd": 0.0
+      "candidates": [
+        {
+          "domain": "packaged_product",
+          "confidence": 0.98
+        },
+        {
+          "domain": "text",
+          "confidence": 0.95
+        },
+        {
+          "domain": "prepared_food",
+          "confidence": 0.85
+        }
+      ],
+      "predicted_domains": [
+        "packaged_product",
+        "prepared_food",
+        "text"
+      ],
+      "unresolved": false,
+      "latency_ms": 2980.398,
+      "cost_usd": 0.0001933
     },
     {
       "image_id": "b1_0041",
-      "candidates": [],
-      "predicted_domains": [],
-      "unresolved": true,
-      "latency_ms": 40415.6907,
-      "cost_usd": 0.0
+      "candidates": [
+        {
+          "domain": "prepared_food",
+          "confidence": 0.98
+        },
+        {
+          "domain": "packaged_product",
+          "confidence": 0.95
+        },
+        {
+          "domain": "text",
+          "confidence": 0.85
+        }
+      ],
+      "predicted_domains": [
+        "packaged_product",
+        "prepared_food",
+        "text"
+      ],
+      "unresolved": false,
+      "latency_ms": 3839.544,
+      "cost_usd": 0.0001949
     },
     {
       "image_id": "b1_0042",
-      "candidates": [],
-      "predicted_domains": [],
-      "unresolved": true,
-      "latency_ms": 53949.4325,
-      "cost_usd": 0.0
+      "candidates": [
+        {
+          "domain": "packaged_product",
+          "confidence": 0.98
+        },
+        {
+          "domain": "text",
+          "confidence": 0.85
+        },
+        {
+          "domain": "flora_fauna",
+          "confidence": 0.4
+        }
+      ],
+      "predicted_domains": [
+        "packaged_product",
+        "text"
+      ],
+      "unresolved": false,
+      "latency_ms": 1984.338,
+      "cost_usd": 0.0001877
     },
     {
       "image_id": "b1_0043",
-      "candidates": [],
-      "predicted_domains": [],
-      "unresolved": true,
-      "latency_ms": 59319.0024,
-      "cost_usd": 0.0
+      "candidates": [
+        {
+          "domain": "text",
+          "confidence": 0.98
+        },
+        {
+          "domain": "prepared_food",
+          "confidence": 0.85
+        }
+      ],
+      "predicted_domains": [
+        "prepared_food",
+        "text"
+      ],
+      "unresolved": false,
+      "latency_ms": 4415.91,
+      "cost_usd": 0.0001692
     },
     {
       "image_id": "b1_0044",
-      "candidates": [],
-      "predicted_domains": [],
-      "unresolved": true,
-      "latency_ms": 45853.8536,
-      "cost_usd": 0.0
+      "candidates": [
+        {
+          "domain": "text",
+          "confidence": 0.98
+        },
+        {
+          "domain": "prepared_food",
+          "confidence": 0.95
+        }
+      ],
+      "predicted_domains": [
+        "prepared_food",
+        "text"
+      ],
+      "unresolved": false,
+      "latency_ms": 2723.171,
+      "cost_usd": 0.000169
     },
     {
       "image_id": "b1_0045",
-      "candidates": [],
-      "predicted_domains": [],
-      "unresolved": true,
-      "latency_ms": 38864.6537,
-      "cost_usd": 0.0
+      "candidates": [
+        {
+          "domain": "equation",
+          "confidence": 0.99
+        },
+        {
+          "domain": "text",
+          "confidence": 0.6
+        }
+      ],
+      "predicted_domains": [
+        "equation",
+        "text"
+      ],
+      "unresolved": false,
+      "latency_ms": 1492.704,
+      "cost_usd": 0.0001667
     },
     {
       "image_id": "b1_0046",
-      "candidates": [],
-      "predicted_domains": [],
-      "unresolved": true,
-      "latency_ms": 39287.3014,
-      "cost_usd": 0.0
+      "candidates": [
+        {
+          "domain": "equation",
+          "confidence": 0.98
+        },
+        {
+          "domain": "text",
+          "confidence": 0.85
+        }
+      ],
+      "predicted_domains": [
+        "equation",
+        "text"
+      ],
+      "unresolved": false,
+      "latency_ms": 1702.443,
+      "cost_usd": 0.0001616
     },
     {
       "image_id": "b1_0047",
-      "candidates": [],
-      "predicted_domains": [],
-      "unresolved": true,
-      "latency_ms": 46082.4407,
-      "cost_usd": 0.0
+      "candidates": [
+        {
+          "domain": "equation",
+          "confidence": 1.0
+        },
+        {
+          "domain": "text",
+          "confidence": 0.4
+        }
+      ],
+      "predicted_domains": [
+        "equation"
+      ],
+      "unresolved": false,
+      "latency_ms": 1500.516,
+      "cost_usd": 0.000162
     },
     {
       "image_id": "b1_0048",
-      "candidates": [],
-      "predicted_domains": [],
-      "unresolved": true,
-      "latency_ms": 47150.4194,
-      "cost_usd": 0.0
+      "candidates": [
+        {
+          "domain": "packaged_product",
+          "confidence": 0.98
+        },
+        {
+          "domain": "text",
+          "confidence": 0.95
+        },
+        {
+          "domain": "flora_fauna",
+          "confidence": 0.85
+        }
+      ],
+      "predicted_domains": [
+        "flora_fauna",
+        "packaged_product",
+        "text"
+      ],
+      "unresolved": false,
+      "latency_ms": 3928.423,
+      "cost_usd": 0.0001953
     },
     {
       "image_id": "b1_0049",
-      "candidates": [],
-      "predicted_domains": [],
-      "unresolved": true,
-      "latency_ms": 38039.7151,
-      "cost_usd": 0.0
+      "candidates": [
+        {
+          "domain": "packaged_product",
+          "confidence": 0.98
+        },
+        {
+          "domain": "text",
+          "confidence": 0.95
+        }
+      ],
+      "predicted_domains": [
+        "packaged_product",
+        "text"
+      ],
+      "unresolved": false,
+      "latency_ms": 2632.651,
+      "cost_usd": 0.0001673
     },
     {
       "image_id": "b1_0050",
-      "candidates": [],
-      "predicted_domains": [],
-      "unresolved": true,
-      "latency_ms": 49671.0562,
-      "cost_usd": 0.0
+      "candidates": [
+        {
+          "domain": "packaged_product",
+          "confidence": 0.98
+        },
+        {
+          "domain": "text",
+          "confidence": 0.85
+        },
+        {
+          "domain": "prepared_food",
+          "confidence": 0.7
+        }
+      ],
+      "predicted_domains": [
+        "packaged_product",
+        "prepared_food",
+        "text"
+      ],
+      "unresolved": false,
+      "latency_ms": 2523.109,
+      "cost_usd": 0.0001937
     }
   ]
 }
