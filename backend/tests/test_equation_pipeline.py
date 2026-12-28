@@ -435,3 +435,59 @@ def test_equation_pipeline_confirm_only_skips_solving(
     assert result.payload["solutions"] == []
     assert len(result.payload["steps"]) == 1
     assert result.payload["confirmation_prompt"]
+
+
+def test_equation_pipeline_solves_two_variable_linear_system() -> None:
+    pipeline = EquationPipeline()
+    result = pipeline.recognize(
+        PipelineInput(
+            image_reference="system_eq.png",
+            context=ContextEnvelope(text_context="x + y = 5, x - y = 1"),
+        )
+    )
+
+    assert result.domain is RecognitionDomain.EQUATION
+    assert result.payload["variables"] == ["x", "y"]
+    assert "x = 3" in result.payload["answer"]
+    assert "y = 2" in result.payload["answer"]
+
+
+def test_equation_pipeline_prefers_x_and_supports_solve_for_override() -> None:
+    pipeline = EquationPipeline()
+
+    default_res = pipeline.recognize(
+        PipelineInput(
+            image_reference="multivar.png",
+            context=ContextEnvelope(text_context="a*b + 2*x = 10"),
+        )
+    )
+    assert default_res.payload["answer"].startswith("x = ")
+
+    override_res = pipeline.recognize(
+        PipelineInput(
+            image_reference="multivar.png",
+            context=ContextEnvelope(
+                text_context="a*b + 2*x = 10",
+                metadata={"solve_for": "a"},
+            ),
+        )
+    )
+    assert override_res.payload["answer"].startswith("a = ")
+
+
+def test_equation_pipeline_approximates_crootof_quintic_solutions() -> None:
+    pipeline = EquationPipeline()
+    result = pipeline.recognize(
+        PipelineInput(
+            image_reference="quintic.png",
+            context=ContextEnvelope(
+                text_context="x^5 + 3*x^4 - 7*x^3 + 2*x^2 - x + 1 = 0"
+            ),
+        )
+    )
+
+    assert result.domain is RecognitionDomain.EQUATION
+    assert result.payload["answer"] is not None
+    assert "CRootOf" not in result.payload["answer"]
+    for sol in result.payload["solutions"]:
+        assert "CRootOf" not in sol
