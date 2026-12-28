@@ -24,6 +24,10 @@ class TextResultCard extends ConsumerStatefulWidget {
 
 class _TextResultCardState extends ConsumerState<TextResultCard> {
   int _selectedTab = 0; // 0: Transcript, 1: Translation, 2: Summary, 3: Explain
+  String? _cachedSummary;
+  String? _summaryError;
+  bool _isLoadingSummary = false;
+  int _summaryRequestToken = 0;
   String? _cachedExplanation;
   String? _explanationError;
   bool _isLoadingExplanation = false;
@@ -33,11 +37,21 @@ class _TextResultCardState extends ConsumerState<TextResultCard> {
   void didUpdateWidget(covariant TextResultCard oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.result != oldWidget.result || widget.data != oldWidget.data) {
+      _summaryRequestToken++;
+      _cachedSummary = null;
+      _summaryError = null;
+      _isLoadingSummary = false;
       _explanationRequestToken++;
       _cachedExplanation = null;
       _explanationError = null;
       _isLoadingExplanation = false;
-      if (_selectedTab == 3) {
+      if (_selectedTab == 2) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted && _selectedTab == 2) {
+            _ensureSummaryLoaded();
+          }
+        });
+      } else if (_selectedTab == 3) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (mounted && _selectedTab == 3) {
             _ensureExplanationLoaded();
@@ -53,7 +67,7 @@ class _TextResultCardState extends ConsumerState<TextResultCard> {
         : MockTextData.fromResult(widget.result!);
   }
 
-  String? _explainableText(MockTextData data) {
+  String? _sourceText(MockTextData data) {
     if (widget.result != null) {
       final raw = widget.result!.payload['transcription'];
       if (raw is String && raw.trim().isNotEmpty) {
@@ -67,6 +81,13 @@ class _TextResultCardState extends ConsumerState<TextResultCard> {
     return fallback.trim().isNotEmpty ? fallback.trim() : null;
   }
 
+  String? _effectiveSummary(MockTextData data) {
+    if (data.summary.trim().isNotEmpty) {
+      return data.summary.trim();
+    }
+    return _cachedSummary;
+  }
+
   String? _effectiveExplanation(MockTextData data) {
     if (data.explanation.trim().isNotEmpty) {
       return data.explanation.trim();
@@ -76,8 +97,58 @@ class _TextResultCardState extends ConsumerState<TextResultCard> {
 
   void _selectTab(int index) {
     setState(() => _selectedTab = index);
-    if (index == 3) {
+    if (index == 2) {
+      _ensureSummaryLoaded();
+    } else if (index == 3) {
       _ensureExplanationLoaded();
+    }
+  }
+
+  void _ensureSummaryLoaded() {
+    final data = _resolvedData();
+    if (_effectiveSummary(data) != null ||
+        _isLoadingSummary ||
+        _summaryError != null) {
+      return;
+    }
+    final text = _sourceText(data);
+    if (text == null) {
+      return;
+    }
+    _requestSummary(text);
+  }
+
+  Future<void> _requestSummary(String text) async {
+    final requestToken = ++_summaryRequestToken;
+    setState(() {
+      _isLoadingSummary = true;
+      _summaryError = null;
+    });
+
+    try {
+      final result = await ref
+          .read(summarizationServiceProvider)
+          .summarize(text);
+      if (!mounted || requestToken != _summaryRequestToken) {
+        return;
+      }
+      final summary = result.summary.trim();
+      setState(() {
+        _isLoadingSummary = false;
+        if (summary.isEmpty) {
+          _summaryError = 'The summary returned empty. Please try again.';
+        } else {
+          _cachedSummary = summary;
+        }
+      });
+    } catch (error) {
+      if (!mounted || requestToken != _summaryRequestToken) {
+        return;
+      }
+      setState(() {
+        _isLoadingSummary = false;
+        _summaryError = ErrorMessageMapper.toSummaryMessage(error);
+      });
     }
   }
 
@@ -88,7 +159,7 @@ class _TextResultCardState extends ConsumerState<TextResultCard> {
         _explanationError != null) {
       return;
     }
-    final text = _explainableText(data);
+    final text = _sourceText(data);
     if (text == null) {
       return;
     }
@@ -137,7 +208,7 @@ class _TextResultCardState extends ConsumerState<TextResultCard> {
             ? data.translation
             : data.contentText;
       case 2:
-        return data.summary.isNotEmpty ? data.summary : data.contentText;
+        return _effectiveSummary(data) ?? '';
       case 3:
         return _effectiveExplanation(data) ?? '';
       default:
@@ -359,6 +430,60 @@ class _TextResultCardState extends ConsumerState<TextResultCard> {
   }
 
   Widget _buildContentBody(ThemeData theme, MockTextData data) {
+    if (_selectedTab == 2) {
+      final summary = _effectiveSummary(data);
+      if (summary != null) {
+        return Text(
+          summary,
+          style: TextStyle(
+            fontSize: 15,
+            height: 1.5,
+            color: theme.colorScheme.onSurface,
+          ),
+        );
+      }
+      if (_isLoadingSummary) {
+        return const Padding(
+          padding: EdgeInsets.symmetric(vertical: 16),
+          child: LoadingIndicator(
+            key: Key('text-summary-loading'),
+            message: 'Generating summary...',
+          ),
+        );
+      }
+      if (_summaryError != null) {
+        final retryText = _sourceText(data);
+        return Column(
+          key: const Key('text-summary-error'),
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              _summaryError!,
+              style: TextStyle(fontSize: 14, color: theme.colorScheme.error),
+            ),
+            if (retryText != null) ...[
+              const SizedBox(height: 12),
+              OutlinedButton.icon(
+                key: const Key('text-summary-retry-button'),
+                onPressed: () => _requestSummary(retryText),
+                icon: const Icon(Icons.refresh, size: 18),
+                label: const Text('Retry'),
+              ),
+            ],
+          ],
+        );
+      }
+      return Text(
+        'No text available to summarize.',
+        key: const Key('text-summary-empty'),
+        style: TextStyle(
+          fontSize: 15,
+          height: 1.5,
+          color: theme.colorScheme.onSurfaceVariant,
+        ),
+      );
+    }
+
     if (_selectedTab == 3) {
       final explanation = _effectiveExplanation(data);
       if (explanation != null) {
@@ -381,7 +506,7 @@ class _TextResultCardState extends ConsumerState<TextResultCard> {
         );
       }
       if (_explanationError != null) {
-        final retryText = _explainableText(data);
+        final retryText = _sourceText(data);
         return Column(
           key: const Key('text-explain-error'),
           crossAxisAlignment: CrossAxisAlignment.start,

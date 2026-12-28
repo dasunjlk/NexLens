@@ -7,8 +7,10 @@ import 'package:nexlens/data/remote/gemini_api_client.dart';
 import 'package:nexlens/domain/pipeline/contracts.dart';
 import 'package:nexlens/features/result/presentation/widgets/text_result_card.dart';
 import 'package:nexlens/features/text/pipeline/models/explanation_result.dart';
+import 'package:nexlens/features/text/pipeline/models/summary_result.dart';
 import 'package:nexlens/features/text/pipeline/providers/text_pipeline_providers.dart';
 import 'package:nexlens/features/text/pipeline/services/explanation_service.dart';
+import 'package:nexlens/features/text/pipeline/services/summarization_service.dart';
 
 class _FakeExplanationService extends ExplanationService {
   _FakeExplanationService({required this.onExplain})
@@ -29,22 +31,59 @@ class _FakeExplanationService extends ExplanationService {
   }
 }
 
+class _FakeSummarizationService extends SummarizationService {
+  _FakeSummarizationService({required this.onSummarize})
+    : super(
+        geminiApiClient: GeminiApiClient(
+          baseUri: Uri.parse('https://example.test'),
+          accessTokenProvider: () => 'test-token',
+        ),
+      );
+
+  final Future<SummaryResult> Function(String text) onSummarize;
+  int callCount = 0;
+  final List<String> receivedInputs = [];
+
+  @override
+  Future<SummaryResult> summarize(String text) {
+    callCount++;
+    receivedInputs.add(text);
+    return onSummarize(text);
+  }
+}
+
 UnifiedResult _buildTextResult({
-  String transcription = 'Water supply maintenance on Saturday.',
+  String? transcription = 'Water supply maintenance on Saturday.',
+  String? summary,
   String? explanation,
 }) {
   return UnifiedResult(
     domain: RecognitionDomain.text,
     label: 'Transcribed text',
     payload: {
-      'transcription': transcription,
-      'detected_languages': const ['English'],
+      'transcription': ?transcription,
+      'summary': ?summary,
       'explanation': ?explanation,
+      'detected_languages': const ['English'],
     },
     confidence: 1,
     dataSource: SourceAttribution(
       sourceName: 'On-device OCR',
       sourceType: 'on_device_ocr',
+    ),
+  );
+}
+
+Widget _wrapWithSummaryProvider({
+  required Widget child,
+  required SummarizationService summarizationService,
+}) {
+  return ProviderScope(
+    overrides: [
+      summarizationServiceProvider.overrideWithValue(summarizationService),
+    ],
+    child: MaterialApp(
+      home: Scaffold(body: SingleChildScrollView(child: child)),
     ),
   );
 }
@@ -259,4 +298,147 @@ void main() {
     );
     expect(find.byKey(const Key('text-explain-retry-button')), findsOneWidget);
   });
+
+  testWidgets(
+    'Summary tab requests SummarizationService once, shows loading, and caches result',
+    (tester) async {
+      final completer = Completer<SummaryResult>();
+      final fakeService = _FakeSummarizationService(
+        onSummarize: (_) => completer.future,
+      );
+
+      await tester.pumpWidget(
+        _wrapWithSummaryProvider(
+          summarizationService: fakeService,
+          child: TextResultCard(
+            result: _buildTextResult(
+              transcription:
+                  'Printed notice about scheduled water maintenance.',
+            ),
+          ),
+        ),
+      );
+
+      expect(fakeService.callCount, 0);
+
+      await tester.tap(find.text('Summary'));
+      await tester.pump();
+
+      expect(fakeService.callCount, 1);
+      expect(
+        fakeService.receivedInputs.single,
+        'Printed notice about scheduled water maintenance.',
+      );
+      expect(find.byKey(const Key('text-summary-loading')), findsOneWidget);
+      expect(find.text('Generating summary...'), findsOneWidget);
+
+      completer.complete(
+        const SummaryResult(summary: 'Water maintenance is scheduled.'),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('text-summary-loading')), findsNothing);
+      expect(find.text('Water maintenance is scheduled.'), findsOneWidget);
+
+      await tester.tap(find.text('Transcript'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Summary'));
+      await tester.pumpAndSettle();
+
+      expect(fakeService.callCount, 1);
+      expect(find.text('Water maintenance is scheduled.'), findsOneWidget);
+    },
+  );
+
+  testWidgets('Summary tab shows error state and retries on failure', (
+    tester,
+  ) async {
+    var shouldFail = true;
+    final fakeService = _FakeSummarizationService(
+      onSummarize: (_) async {
+        if (shouldFail) {
+          throw const GeminiApiException(
+            message: 'Backend unavailable',
+            statusCode: 503,
+          );
+        }
+        return const SummaryResult(summary: 'Recovered summary text.');
+      },
+    );
+
+    await tester.pumpWidget(
+      _wrapWithSummaryProvider(
+        summarizationService: fakeService,
+        child: TextResultCard(result: _buildTextResult()),
+      ),
+    );
+
+    await tester.tap(find.text('Summary'));
+    await tester.pumpAndSettle();
+
+    expect(fakeService.callCount, 1);
+    expect(find.byKey(const Key('text-summary-error')), findsOneWidget);
+    expect(
+      find.text(
+        'The summary service is temporarily unavailable. Please try again.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.byKey(const Key('text-summary-retry-button')), findsOneWidget);
+
+    shouldFail = false;
+    await tester.tap(find.byKey(const Key('text-summary-retry-button')));
+    await tester.pumpAndSettle();
+
+    expect(fakeService.callCount, 2);
+    expect(find.byKey(const Key('text-summary-error')), findsNothing);
+    expect(find.text('Recovered summary text.'), findsOneWidget);
+  });
+
+  testWidgets(
+    'Summary tab shows empty state without calling service when transcription is missing',
+    (tester) async {
+      final fakeService = _FakeSummarizationService(
+        onSummarize: (_) async => const SummaryResult(summary: 'Unused'),
+      );
+
+      await tester.pumpWidget(
+        _wrapWithSummaryProvider(
+          summarizationService: fakeService,
+          child: TextResultCard(result: _buildTextResult(transcription: null)),
+        ),
+      );
+
+      await tester.tap(find.text('Summary'));
+      await tester.pumpAndSettle();
+
+      expect(fakeService.callCount, 0);
+      expect(find.byKey(const Key('text-summary-empty')), findsOneWidget);
+      expect(find.text('No text available to summarize.'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'Summary tab uses pre-populated payload summary without calling service',
+    (tester) async {
+      final fakeService = _FakeSummarizationService(
+        onSummarize: (_) async => const SummaryResult(summary: 'Unused'),
+      );
+
+      await tester.pumpWidget(
+        _wrapWithSummaryProvider(
+          summarizationService: fakeService,
+          child: TextResultCard(
+            result: _buildTextResult(summary: 'Precomputed summary'),
+          ),
+        ),
+      );
+
+      await tester.tap(find.text('Summary'));
+      await tester.pumpAndSettle();
+
+      expect(fakeService.callCount, 0);
+      expect(find.text('Precomputed summary'), findsOneWidget);
+    },
+  );
 }

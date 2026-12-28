@@ -186,8 +186,7 @@ class MockTextData {
       translation:
           _string(payload['translation']) ??
           'Translation unavailable for this result.',
-      summary:
-          _string(payload['summary']) ?? 'Summary unavailable for this result.',
+      summary: _string(payload['summary']) ?? '',
       explanation: _string(payload['explanation']) ?? '',
     );
   }
