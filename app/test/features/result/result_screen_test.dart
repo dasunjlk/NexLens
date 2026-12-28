@@ -1,7 +1,13 @@
+import 'dart:convert';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nexlens/domain/pipeline/contracts.dart';
+import 'package:nexlens/features/recognition/data/recognition_api_client.dart';
+import 'package:nexlens/features/recognition/providers/recognition_provider.dart';
 import 'package:nexlens/features/result/presentation/result_screen.dart';
 import 'package:nexlens/features/result/presentation/widgets/equation_result_card.dart';
 
@@ -218,6 +224,207 @@ void main() {
     expect(find.text('Robert C. Martin · 9780132350884'), findsOneWidget);
     expect(find.text('Energy'), findsNothing);
   });
+
+  testWidgets(
+    'tapping Edit on equation card opens pre-filled dialog, fires callback, and updates result',
+    (tester) async {
+      tester.view.physicalSize = const Size(400, 800);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      String? capturedEditedExpression;
+
+      final initialResult = UnifiedResult(
+        domain: RecognitionDomain.equation,
+        label: 'x + 2 = 5',
+        payload: const {
+          'parsed_expression': 'x + 2 = 5',
+          'answer': 'x = 3',
+          'steps': [
+            {
+              'title': 'Subtract 2',
+              'detail': 'Subtract 2 from both sides.',
+              'math': 'x = 3',
+            },
+          ],
+        },
+        confidence: 0.96,
+        dataSource: SourceAttribution(
+          sourceName: 'gemini+sympy',
+          sourceType: 'vision_llm+symbolic_solver',
+        ),
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: ResultScreen(
+            result: initialResult,
+            onEditEquation: (edited) async {
+              capturedEditedExpression = edited;
+              return UnifiedResult(
+                domain: RecognitionDomain.equation,
+                label: edited,
+                payload: {
+                  'parsed_expression': edited,
+                  'answer': 'x = 2',
+                  'steps': const [
+                    {
+                      'title': 'Subtract 3',
+                      'detail': 'Subtract 3 from both sides.',
+                      'math': '3x = 6',
+                    },
+                    {
+                      'title': 'Divide by 3',
+                      'detail': 'Divide both sides by 3.',
+                      'math': 'x = 2',
+                    },
+                  ],
+                },
+                confidence: 0.95,
+                dataSource: SourceAttribution(
+                  sourceName: 'text_context+sympy',
+                  sourceType: 'text_input+symbolic_solver',
+                ),
+              );
+            },
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('x + 2 = 5'), findsOneWidget);
+
+      await tester.tap(find.text('Edit'));
+      await tester.pumpAndSettle();
+
+      final inputFinder = find.byKey(const Key('equation-edit-input'));
+      expect(inputFinder, findsOneWidget);
+      final textField = tester.widget<TextField>(inputFinder);
+      expect(textField.controller?.text, 'x + 2 = 5');
+
+      await tester.enterText(inputFinder, '3x + 3 = 9');
+      await tester.tap(find.byKey(const Key('equation-edit-submit')));
+      await tester.pumpAndSettle();
+
+      expect(capturedEditedExpression, '3x + 3 = 9');
+      expect(find.text('3x + 3 = 9'), findsOneWidget);
+      expect(find.text('Subtract 3 from both sides.'), findsOneWidget);
+      expect(find.text('x = 2'), findsWidgets);
+    },
+  );
+
+  testWidgets(
+    'ResultScreen wires equation edit through RecognitionNotifier with user_edited flag',
+    (tester) async {
+      tester.view.physicalSize = const Size(400, 800);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      Map<String, Object?>? capturedRequestBody;
+      final mockHttpClient = MockClient((request) async {
+        capturedRequestBody = jsonDecode(request.body) as Map<String, Object?>;
+        return http.Response(
+          jsonEncode({
+            'action': 'auto_dispatch',
+            'router_output': {
+              'strategy': 'manual_override',
+              'candidates': [
+                {'domain': 'equation', 'confidence': 1.0},
+              ],
+              'selected_domains': ['equation'],
+              'threshold': 0.5,
+              'unresolved': false,
+              'general_description_fallback': false,
+            },
+            'prompt_candidates': [],
+            'general_description_fallback': false,
+            'results': {
+              'equation': {
+                'domain': 'equation',
+                'entity': '3x + 3 = 9',
+                'label': '3x + 3 = 9',
+                'payload': {
+                  'parsed_expression': '3x + 3 = 9',
+                  'answer': 'x = 2',
+                  'steps': [
+                    {
+                      'title': 'Divide by 3',
+                      'detail': 'Solve for x.',
+                      'math': 'x = 2',
+                    },
+                  ],
+                },
+                'confidence': 0.95,
+                'data_source': {
+                  'source_name': 'text_context+sympy',
+                  'source_type': 'text_input+symbolic_solver',
+                },
+                'unresolved': false,
+              },
+            },
+            'errors': {},
+          }),
+          200,
+        );
+      });
+
+      final apiClient = RecognitionApiClient(
+        baseUrl: 'https://api.example.test',
+        httpClient: mockHttpClient,
+        accessTokenProvider: () => 'test-token',
+      );
+      addTearDown(apiClient.close);
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            recognitionApiClientProvider.overrideWithValue(apiClient),
+          ],
+          child: MaterialApp(
+            home: ResultScreen(
+              result: UnifiedResult(
+                domain: RecognitionDomain.equation,
+                label: 'x + 2 = 5',
+                payload: const {
+                  'parsed_expression': 'x + 2 = 5',
+                  'answer': 'x = 3',
+                  'steps': [],
+                },
+                confidence: 0.9,
+                dataSource: SourceAttribution(
+                  sourceName: 'gemini+sympy',
+                  sourceType: 'vision_llm+symbolic_solver',
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Edit'));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const Key('equation-edit-input')),
+        '3x + 3 = 9',
+      );
+      await tester.tap(find.byKey(const Key('equation-edit-submit')));
+      await tester.pumpAndSettle();
+
+      expect(capturedRequestBody, isNotNull);
+      expect(capturedRequestBody!['override_domain'], 'equation');
+      final input = capturedRequestBody!['input'] as Map<String, Object?>;
+      final contextMap = input['context'] as Map<String, Object?>;
+      expect(contextMap['text_context'], '3x + 3 = 9');
+      final metadata = contextMap['metadata'] as Map<String, Object?>;
+      expect(metadata['user_edited'], isTrue);
+      expect(metadata.containsKey('image_base64'), isFalse);
+
+      expect(find.text('3x + 3 = 9'), findsOneWidget);
+      expect(find.text('Solve for x.'), findsOneWidget);
+      expect(find.text('x = 2'), findsWidgets);
+    },
+  );
 
   testWidgets(
     'EquationResultCard displays no chevron_right icon on step rows',
