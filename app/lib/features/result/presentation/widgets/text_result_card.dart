@@ -28,6 +28,10 @@ class _TextResultCardState extends ConsumerState<TextResultCard> {
   String? _summaryError;
   bool _isLoadingSummary = false;
   int _summaryRequestToken = 0;
+  String? _cachedExplanation;
+  String? _explanationError;
+  bool _isLoadingExplanation = false;
+  int _explanationRequestToken = 0;
 
   @override
   void didUpdateWidget(covariant TextResultCard oldWidget) {
@@ -37,10 +41,20 @@ class _TextResultCardState extends ConsumerState<TextResultCard> {
       _cachedSummary = null;
       _summaryError = null;
       _isLoadingSummary = false;
+      _explanationRequestToken++;
+      _cachedExplanation = null;
+      _explanationError = null;
+      _isLoadingExplanation = false;
       if (_selectedTab == 2) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (mounted && _selectedTab == 2) {
             _ensureSummaryLoaded();
+          }
+        });
+      } else if (_selectedTab == 3) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted && _selectedTab == 3) {
+            _ensureExplanationLoaded();
           }
         });
       }
@@ -53,7 +67,7 @@ class _TextResultCardState extends ConsumerState<TextResultCard> {
         : MockTextData.fromResult(widget.result!);
   }
 
-  String? _summarizableText(MockTextData data) {
+  String? _sourceText(MockTextData data) {
     if (widget.result != null) {
       final raw = widget.result!.payload['transcription'];
       if (raw is String && raw.trim().isNotEmpty) {
@@ -74,10 +88,19 @@ class _TextResultCardState extends ConsumerState<TextResultCard> {
     return _cachedSummary;
   }
 
+  String? _effectiveExplanation(MockTextData data) {
+    if (data.explanation.trim().isNotEmpty) {
+      return data.explanation.trim();
+    }
+    return _cachedExplanation;
+  }
+
   void _selectTab(int index) {
     setState(() => _selectedTab = index);
     if (index == 2) {
       _ensureSummaryLoaded();
+    } else if (index == 3) {
+      _ensureExplanationLoaded();
     }
   }
 
@@ -88,7 +111,7 @@ class _TextResultCardState extends ConsumerState<TextResultCard> {
         _summaryError != null) {
       return;
     }
-    final text = _summarizableText(data);
+    final text = _sourceText(data);
     if (text == null) {
       return;
     }
@@ -129,6 +152,53 @@ class _TextResultCardState extends ConsumerState<TextResultCard> {
     }
   }
 
+  void _ensureExplanationLoaded() {
+    final data = _resolvedData();
+    if (_effectiveExplanation(data) != null ||
+        _isLoadingExplanation ||
+        _explanationError != null) {
+      return;
+    }
+    final text = _sourceText(data);
+    if (text == null) {
+      return;
+    }
+    _requestExplanation(text);
+  }
+
+  Future<void> _requestExplanation(String text) async {
+    final requestToken = ++_explanationRequestToken;
+    setState(() {
+      _isLoadingExplanation = true;
+      _explanationError = null;
+    });
+
+    try {
+      final result = await ref.read(explanationServiceProvider).explain(text);
+      if (!mounted || requestToken != _explanationRequestToken) {
+        return;
+      }
+      final explanation = result.explanation.trim();
+      setState(() {
+        _isLoadingExplanation = false;
+        if (explanation.isEmpty) {
+          _explanationError =
+              'The explanation returned empty. Please try again.';
+        } else {
+          _cachedExplanation = explanation;
+        }
+      });
+    } catch (error) {
+      if (!mounted || requestToken != _explanationRequestToken) {
+        return;
+      }
+      setState(() {
+        _isLoadingExplanation = false;
+        _explanationError = ErrorMessageMapper.toExplanationMessage(error);
+      });
+    }
+  }
+
   String _contentForSelectedTab(MockTextData data) {
     switch (_selectedTab) {
       case 0:
@@ -140,9 +210,7 @@ class _TextResultCardState extends ConsumerState<TextResultCard> {
       case 2:
         return _effectiveSummary(data) ?? '';
       case 3:
-        return data.explanation.isNotEmpty
-            ? data.explanation
-            : data.contentText;
+        return _effectiveExplanation(data) ?? '';
       default:
         return data.contentText;
     }
@@ -384,7 +452,7 @@ class _TextResultCardState extends ConsumerState<TextResultCard> {
         );
       }
       if (_summaryError != null) {
-        final retryText = _summarizableText(data);
+        final retryText = _sourceText(data);
         return Column(
           key: const Key('text-summary-error'),
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -408,6 +476,60 @@ class _TextResultCardState extends ConsumerState<TextResultCard> {
       return Text(
         'No text available to summarize.',
         key: const Key('text-summary-empty'),
+        style: TextStyle(
+          fontSize: 15,
+          height: 1.5,
+          color: theme.colorScheme.onSurfaceVariant,
+        ),
+      );
+    }
+
+    if (_selectedTab == 3) {
+      final explanation = _effectiveExplanation(data);
+      if (explanation != null) {
+        return Text(
+          explanation,
+          style: TextStyle(
+            fontSize: 15,
+            height: 1.5,
+            color: theme.colorScheme.onSurface,
+          ),
+        );
+      }
+      if (_isLoadingExplanation) {
+        return const Padding(
+          padding: EdgeInsets.symmetric(vertical: 16),
+          child: LoadingIndicator(
+            key: Key('text-explain-loading'),
+            message: 'Generating explanation...',
+          ),
+        );
+      }
+      if (_explanationError != null) {
+        final retryText = _sourceText(data);
+        return Column(
+          key: const Key('text-explain-error'),
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              _explanationError!,
+              style: TextStyle(fontSize: 14, color: theme.colorScheme.error),
+            ),
+            if (retryText != null) ...[
+              const SizedBox(height: 12),
+              OutlinedButton.icon(
+                key: const Key('text-explain-retry-button'),
+                onPressed: () => _requestExplanation(retryText),
+                icon: const Icon(Icons.refresh, size: 18),
+                label: const Text('Retry'),
+              ),
+            ],
+          ],
+        );
+      }
+      return Text(
+        'No text available to explain.',
+        key: const Key('text-explain-empty'),
         style: TextStyle(
           fontSize: 15,
           height: 1.5,
