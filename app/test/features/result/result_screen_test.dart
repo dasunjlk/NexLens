@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nexlens/domain/pipeline/contracts.dart';
 import 'package:nexlens/features/result/presentation/result_screen.dart';
+import 'package:nexlens/features/result/presentation/widgets/equation_result_card.dart';
 
 void main() {
   testWidgets('ResultScreen renders domain cards without overflow on phone', (
@@ -212,4 +213,57 @@ void main() {
     expect(find.text('Robert C. Martin · 9780132350884'), findsOneWidget);
     expect(find.text('Energy'), findsNothing);
   });
+
+  testWidgets(
+    'EquationResultCard displays no chevron_right icon on step rows',
+    (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: EquationResultCard(
+                result: UnifiedResult(
+                  domain: RecognitionDomain.equation,
+                  label: '2x + 3 = 7',
+                  payload: const {
+                    'parsed_expression': '2x + 3 = 7',
+                    'answer': 'x = 2',
+                    'steps': [
+                      {
+                        'title': 'Subtract 3',
+                        'detail': 'Subtract 3 from both sides.',
+                        'math': '2x = 4',
+                      },
+                      {
+                        'title': 'Divide by 2',
+                        'detail': 'Divide both sides by 2.',
+                        'math': 'x = 2',
+                      },
+                    ],
+                  },
+                  confidence: 0.97,
+                  dataSource: SourceAttribution(
+                    sourceName: 'SymPy',
+                    sourceType: 'symbolic_solver',
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byType(EquationResultCard), findsOneWidget);
+      expect(find.text('Subtract 3 from both sides.'), findsOneWidget);
+      expect(find.text('Divide both sides by 2.'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(EquationResultCard),
+          matching: find.byIcon(Icons.chevron_right),
+        ),
+        findsNothing,
+      );
+    },
+  );
 }
