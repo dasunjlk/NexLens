@@ -18,10 +18,10 @@ class ResultTopBar extends StatelessWidget implements PreferredSizeWidget {
         icon: const Icon(Icons.arrow_back_ios_new, size: 20),
         onPressed: onBackPressed ?? () => Navigator.of(context).maybePop(),
       ),
-      title: const Text(
+      title: Text(
         'Result',
         style: TextStyle(
-          color: Colors.black,
+          color: theme.colorScheme.onSurface,
           fontSize: 18,
           fontWeight: FontWeight.w600,
         ),
