@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -713,6 +714,141 @@ void main() {
       await tempDir.delete(recursive: true);
     }
   });
+
+  test(
+    'recognizeImage ignores concurrent calls while recognition is in progress',
+    () async {
+      final tempDir = await Directory.systemTemp.createTemp('nexlens-test');
+      final imageFile = await File('${tempDir.path}/capture.jpg').create();
+      await imageFile.writeAsBytes([1, 2, 3]);
+      final completer = Completer<RecognizeResponse>();
+      final mockClient = _CompleterRecognitionApiClient(completer);
+      final container = ProviderContainer(
+        overrides: [
+          recognitionApiClientProvider.overrideWithValue(mockClient),
+          recognitionBarcodeDecoderProvider.overrideWithValue(
+            _FakeBarcodeDecoder(const []),
+          ),
+          recognitionOcrServiceProvider.overrideWithValue(
+            _FakeOcrService(OCRResult.empty()),
+          ),
+        ],
+      );
+
+      try {
+        final notifier = container.read(recognitionProvider.notifier);
+        final first = notifier.recognizeImage(imageFile.path);
+        final second = notifier.recognizeImage(imageFile.path);
+
+        expect(container.read(recognitionProvider).isRecognizing, isTrue);
+        completer.complete(_equationResponse());
+        await Future.wait([first, second]);
+
+        final state = container.read(recognitionProvider);
+        expect(state.isRecognizing, isFalse);
+        expect(state.activeResult?.domain, RecognitionDomain.equation);
+        expect(mockClient.requests, hasLength(1));
+      } finally {
+        container.dispose();
+        await tempDir.delete(recursive: true);
+      }
+    },
+  );
+
+  test(
+    'cancelRecognition clears isRecognizing and ignores stale response',
+    () async {
+      final tempDir = await Directory.systemTemp.createTemp('nexlens-test');
+      final imageFile = await File('${tempDir.path}/capture.jpg').create();
+      await imageFile.writeAsBytes([1, 2, 3]);
+      final completer = Completer<RecognizeResponse>();
+      final mockClient = _CompleterRecognitionApiClient(completer);
+      final container = ProviderContainer(
+        overrides: [
+          recognitionApiClientProvider.overrideWithValue(mockClient),
+          recognitionBarcodeDecoderProvider.overrideWithValue(
+            _FakeBarcodeDecoder(const []),
+          ),
+          recognitionOcrServiceProvider.overrideWithValue(
+            _FakeOcrService(OCRResult.empty()),
+          ),
+        ],
+      );
+
+      try {
+        final notifier = container.read(recognitionProvider.notifier);
+        final inFlight = notifier.recognizeImage(imageFile.path);
+        await Future<void>.delayed(Duration.zero);
+
+        notifier.cancelRecognition();
+        expect(container.read(recognitionProvider).isRecognizing, isFalse);
+
+        completer.complete(_equationResponse());
+        await inFlight;
+
+        final state = container.read(recognitionProvider);
+        expect(state.isRecognizing, isFalse);
+        expect(state.activeResult, isNull);
+        expect(state.response, isNull);
+      } finally {
+        container.dispose();
+        await tempDir.delete(recursive: true);
+      }
+    },
+  );
+
+  test(
+    'recognitionTextPipelineProvider succeeds for on-device OCR without BACKEND_BASE_URL',
+    () async {
+      final container = ProviderContainer();
+      try {
+        final pipeline = container.read(recognitionTextPipelineProvider);
+        final result = await pipeline.recognize(
+          PipelineInput(
+            imageReference: 'scan.jpg',
+            context: ContextEnvelope(textContext: 'On-device text'),
+          ),
+        );
+
+        expect(result.domain, RecognitionDomain.text);
+        expect(result.unresolved, isFalse);
+        expect(result.payload['transcription'], 'On-device text');
+
+        await expectLater(
+          () => pipeline.summarize(
+            TextDocument(
+              transcription: 'On-device text',
+              orderedBlocks: const ['On-device text'],
+            ),
+          ),
+          throwsA(
+            predicate<Object>(
+              (error) => error.toString().contains('BACKEND_BASE_URL'),
+            ),
+          ),
+        );
+      } finally {
+        container.dispose();
+      }
+    },
+  );
+}
+
+class _CompleterRecognitionApiClient extends RecognitionApiClient {
+  _CompleterRecognitionApiClient(this.completer)
+    : super(baseUrl: 'http://example.test');
+
+  final Completer<RecognizeResponse> completer;
+  final List<RecognizeRequest> requests = [];
+
+  @override
+  Future<RecognizeResponse> recognize(
+    RecognizeRequest request, {
+    String? authToken,
+  }) {
+    requests.add(request);
+    return completer.future;
+  }
 }
 
 class _MockRecognitionApiClient extends RecognitionApiClient {

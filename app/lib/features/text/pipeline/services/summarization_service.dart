@@ -4,10 +4,22 @@ import '../models/summary_result.dart';
 /// Requests a concise summary through the injected Gemini API client.
 class SummarizationService {
   /// Creates a summarizer using the existing backend API integration.
-  const SummarizationService({required this.geminiApiClient});
+  const SummarizationService({
+    GeminiApiClient? geminiApiClient,
+    GeminiApiClient Function()? geminiApiClientResolver,
+  }) : assert(
+         geminiApiClient != null || geminiApiClientResolver != null,
+         'Either geminiApiClient or geminiApiClientResolver must be provided.',
+       ),
+       _geminiApiClient = geminiApiClient,
+       _geminiApiClientResolver = geminiApiClientResolver;
 
-  /// The injected backend Gemini client.
-  final GeminiApiClient geminiApiClient;
+  final GeminiApiClient? _geminiApiClient;
+  final GeminiApiClient Function()? _geminiApiClientResolver;
+
+  /// The injected or lazily resolved backend Gemini client.
+  GeminiApiClient get geminiApiClient =>
+      _geminiApiClient ?? _geminiApiClientResolver!();
 
   /// Summarizes [text] when called by the user-facing pipeline.
   Future<SummaryResult> summarize(String text) async {

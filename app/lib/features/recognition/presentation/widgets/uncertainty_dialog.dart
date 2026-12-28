@@ -78,6 +78,31 @@ class UncertaintyDialog extends StatefulWidget {
 
 class _UncertaintyDialogState extends State<UncertaintyDialog> {
   bool _showAllDomains = false;
+  bool _actionTaken = false;
+
+  void _handleDomainSelected(RecognitionDomain domain) {
+    if (_actionTaken) return;
+    setState(() {
+      _actionTaken = true;
+    });
+    widget.onDomainSelected(domain);
+  }
+
+  void _handleGeneralDescription() {
+    if (_actionTaken || widget.onGeneralDescription == null) return;
+    setState(() {
+      _actionTaken = true;
+    });
+    widget.onGeneralDescription!();
+  }
+
+  void _handleCancel() {
+    if (_actionTaken) return;
+    setState(() {
+      _actionTaken = true;
+    });
+    widget.onCancel();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -208,15 +233,18 @@ class _UncertaintyDialogState extends State<UncertaintyDialog> {
                               ),
                             ),
                           ),
-                          onTap: () =>
-                              widget.onDomainSelected(candidate.domain),
+                          onTap: _actionTaken
+                              ? null
+                              : () => _handleDomainSelected(candidate.domain),
                         ),
                       );
                     }),
                   ] else ...[
                     _DomainGrid(
                       domains: RecognitionDomain.values,
-                      onDomainSelected: widget.onDomainSelected,
+                      onDomainSelected: _actionTaken
+                          ? null
+                          : _handleDomainSelected,
                     ),
                   ],
                   if (hasCandidates && otherDomains.isNotEmpty) ...[
@@ -258,7 +286,9 @@ class _UncertaintyDialogState extends State<UncertaintyDialog> {
                       const SizedBox(height: AppSpacing.sm),
                       _DomainGrid(
                         domains: otherDomains,
-                        onDomainSelected: widget.onDomainSelected,
+                        onDomainSelected: _actionTaken
+                            ? null
+                            : _handleDomainSelected,
                       ),
                     ],
                   ],
@@ -268,7 +298,9 @@ class _UncertaintyDialogState extends State<UncertaintyDialog> {
                     SizedBox(
                       width: double.infinity,
                       child: OutlinedButton.icon(
-                        onPressed: widget.onGeneralDescription,
+                        onPressed: _actionTaken
+                            ? null
+                            : _handleGeneralDescription,
                         icon: const Icon(Icons.auto_awesome_outlined, size: 18),
                         label: const Text('Use general description'),
                       ),
@@ -278,7 +310,7 @@ class _UncertaintyDialogState extends State<UncertaintyDialog> {
                   SizedBox(
                     width: double.infinity,
                     child: TextButton(
-                      onPressed: widget.onCancel,
+                      onPressed: _actionTaken ? null : _handleCancel,
                       child: const Text('Cancel'),
                     ),
                   ),
@@ -304,7 +336,7 @@ class _UncertaintyDialogState extends State<UncertaintyDialog> {
 
 class _DomainGrid extends StatelessWidget {
   final List<RecognitionDomain> domains;
-  final ValueChanged<RecognitionDomain> onDomainSelected;
+  final ValueChanged<RecognitionDomain>? onDomainSelected;
 
   const _DomainGrid({required this.domains, required this.onDomainSelected});
 
@@ -327,7 +359,9 @@ class _DomainGrid extends StatelessWidget {
               ),
               side: BorderSide(color: meta.color.withValues(alpha: 0.4)),
               backgroundColor: meta.color.withValues(alpha: 0.08),
-              onPressed: () => onDomainSelected(domain),
+              onPressed: onDomainSelected == null
+                  ? null
+                  : () => onDomainSelected!(domain),
             );
           })
           .toList(growable: false),

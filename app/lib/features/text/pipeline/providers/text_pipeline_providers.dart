@@ -30,14 +30,16 @@ final geminiApiClientProvider = Provider<GeminiApiClient>((ref) {
 
 /// Provides text summarization using the existing Gemini backend.
 final summarizationServiceProvider = Provider<SummarizationService>(
-  (ref) =>
-      SummarizationService(geminiApiClient: ref.watch(geminiApiClientProvider)),
+  (ref) => SummarizationService(
+    geminiApiClientResolver: () => ref.read(geminiApiClientProvider),
+  ),
 );
 
 /// Provides text explanation using the existing Gemini backend.
 final explanationServiceProvider = Provider<ExplanationService>(
-  (ref) =>
-      ExplanationService(geminiApiClient: ref.watch(geminiApiClientProvider)),
+  (ref) => ExplanationService(
+    geminiApiClientResolver: () => ref.read(geminiApiClientProvider),
+  ),
 );
 
 /// Provides the text pipeline with its OCR and AI services injected.

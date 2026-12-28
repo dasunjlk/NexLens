@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nexlens/domain/pipeline/contracts.dart';
 import 'package:nexlens/features/capture/presentation/capture_screen.dart';
+import 'package:nexlens/features/capture/presentation/widgets/shutter_controls.dart';
 import 'package:nexlens/features/recognition/data/recognition_api_client.dart';
 import 'package:nexlens/features/recognition/domain/recognition_state.dart';
 import 'package:nexlens/features/recognition/presentation/widgets/general_fallback_sheet.dart';
@@ -151,10 +152,61 @@ void main() {
 
     expect(find.byType(ResultScreen), findsOneWidget);
   });
+
+  testWidgets(
+    'CaptureScreen cancels recognition on cancel button and back navigation',
+    (tester) async {
+      final notifier = _TestRecognitionNotifier();
+      await pumpCaptureWithNotifier(tester, notifier);
+
+      notifier.emit(const RecognitionState(isRecognizing: true));
+      await tester.pump();
+
+      await tester.tap(find.byKey(const Key('recognition-cancel-button')));
+      await tester.pump();
+
+      expect(notifier.cancelCount, 1);
+      expect(find.byKey(const Key('recognition-loading-indicator')), findsNothing);
+
+      notifier.emit(const RecognitionState(isRecognizing: true));
+      await tester.pump();
+
+      final navigator = Navigator.of(
+        tester.element(find.byType(CaptureScreen)),
+      );
+      await navigator.maybePop();
+      await tester.pump();
+
+      expect(notifier.cancelCount, 2);
+      expect(find.byType(CaptureScreen), findsOneWidget);
+      expect(find.byKey(const Key('recognition-loading-indicator')), findsNothing);
+    },
+  );
+
+  testWidgets('ShutterControls disables shutter tap while capturing', (
+    tester,
+  ) async {
+    var shutterTaps = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: ShutterControls(
+            isCapturing: true,
+            onShutterTap: () => shutterTaps++,
+            onSwitchCameraTap: () {},
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.byKey(const Key('capture-shutter')));
+    expect(shutterTaps, 0);
+  });
 }
 
 class _TestRecognitionNotifier extends RecognitionNotifier {
   RecognitionDomain? lastRecognizeOverride;
+  int cancelCount = 0;
 
   @override
   RecognitionState build() => const RecognitionState();
@@ -165,6 +217,12 @@ class _TestRecognitionNotifier extends RecognitionNotifier {
     RecognitionDomain? overrideDomain,
   }) async {
     lastRecognizeOverride = overrideDomain;
+  }
+
+  @override
+  void cancelRecognition() {
+    cancelCount++;
+    state = state.copyWith(isRecognizing: false);
   }
 
   void emit(RecognitionState nextState) {
