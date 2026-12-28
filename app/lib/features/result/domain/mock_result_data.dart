@@ -42,6 +42,8 @@ class MockProductData {
   final String sodiumG;
   final Map<String, String> prices;
   final String? imageUrl;
+  final String? ingredients;
+  final String? publisher;
   final bool isPublication;
   final bool isStale;
 
@@ -57,6 +59,8 @@ class MockProductData {
     required this.sodiumG,
     required this.prices,
     this.imageUrl,
+    this.ingredients,
+    this.publisher,
     this.isPublication = false,
     this.isStale = false,
   });
@@ -109,6 +113,7 @@ class MockProductData {
         sodiumG: '-',
         prices: const {},
         imageUrl: _string(payload['cover_url']),
+        publisher: _string(payload['publisher']),
         isPublication: true,
         isStale: payload['is_stale'] == true,
       );
@@ -130,6 +135,7 @@ class MockProductData {
       sodiumG: nutritionValue('sodium_100g', ' g'),
       prices: const {},
       imageUrl: _string(payload['image_url']),
+      ingredients: _string(payload['ingredients']),
       isStale: payload['is_stale'] == true,
     );
   }
