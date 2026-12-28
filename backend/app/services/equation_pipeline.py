@@ -247,8 +247,13 @@ def _normalize_math_text(raw: str) -> str:
     text = text.replace("√(", "sqrt(")
     text = _SQRT_UNICODE_RE.sub(r"sqrt(\1)", text)
 
-    # Make implicit multiplication after ')' explicit for AST validation
+    # Make implicit multiplication explicit for AST validation (e.g., 2x -> 2*x, (1/2)x -> (1/2)*x)
+    text = re.sub(r"(\d)\s*(?=[a-zA-Z(])", r"\1*", text)
     text = re.sub(r"\)\s*(?=[a-zA-Z0-9(])", ")*", text)
+
+    # Strip stray unmatched '|' cursor artifacts (preserve paired absolute-value bars)
+    if text.count("|") == 1:
+        text = text.replace("|", "")
 
     # Collapse whitespace
     text = re.sub(r"\s+", " ", text).strip()
@@ -586,9 +591,50 @@ class EquationPipeline(BasePipeline):
         self, pipeline_input: PipelineInput
     ) -> tuple[str | None, float, list[str], SourceAttribution]:
         warnings: list[str] = []
-
-        # 1. Explicit text context (e.g., OCR / text prompt / direct equation text)
+        metadata = pipeline_input.context.metadata
+        raw_image_b64 = metadata.get("image_base64")
+        raw_mime = metadata.get("image_mime_type")
+        has_valid_image = (
+            isinstance(raw_image_b64, str)
+            and bool(raw_image_b64.strip())
+            and raw_mime in ("image/jpeg", "image/png", "image/webp")
+        )
+        is_user_edited = bool(metadata.get("user_edited"))
         text_ctx = pipeline_input.context.text_context
+
+        # When an image is supplied and text was not manually edited by the user,
+        # prefer vision parsing over OCR text_context (which may contain stray cursors
+        # or flattened fractions).
+        if has_valid_image and not is_user_edited:
+            if self._parser_fn is not None:
+                expr, conf = self._run_coro(self._parser_fn(pipeline_input))
+                return (
+                    expr.strip(),
+                    float(conf),
+                    warnings,
+                    SourceAttribution(
+                        source_name="custom_parser+sympy",
+                        source_type="vision_llm+symbolic_solver",
+                    ),
+                )
+            if self._gemini_client is not None:
+                try:
+                    expr, conf = self._run_coro(self._parse_with_gemini(pipeline_input))
+                    return (
+                        expr.strip(),
+                        float(conf),
+                        warnings,
+                        SourceAttribution(
+                            source_name="gemini+sympy",
+                            source_type="vision_llm+symbolic_solver",
+                        ),
+                    )
+                except GeminiClientError as exc:
+                    warnings.append(f"Gemini parse failed: {exc.safe_message}")
+                except (ValueError, TypeError, KeyError) as exc:
+                    warnings.append(f"Gemini parse failed: {exc}")
+
+        # 1. Explicit text context (e.g., user-edited expression or OCR fallback)
         if text_ctx and text_ctx.strip():
             return (
                 text_ctx.strip(),
@@ -601,7 +647,7 @@ class EquationPipeline(BasePipeline):
             )
 
         # 2. Optional metadata hint for direct equation strings in tests/callers
-        meta_expr = pipeline_input.context.metadata.get("expression")
+        meta_expr = metadata.get("expression")
         if isinstance(meta_expr, str) and meta_expr.strip():
             return (
                 meta_expr.strip(),
@@ -669,6 +715,8 @@ class EquationPipeline(BasePipeline):
         ]
         prompt = (
             "Extract the printed mathematical equation or expression from this input. "
+            "Ignore blinking text cursors, carets (|), pointers, selection highlights, "
+            "underlines, and surrounding screen or UI chrome. "
             f"Image reference: {ref or 'none'}. Crops: {crop_refs or 'none'}. "
             "Return JSON with 'expression' and 'confidence' (0.0 to 1.0)."
         )
@@ -684,6 +732,7 @@ class EquationPipeline(BasePipeline):
             prompt=prompt,
             system_instruction=(
                 "You are a math expression parser for printed equations. "
+                "Ignore any stray text cursors, carets, pointers, or UI chrome. "
                 "Output only valid JSON matching the schema."
             ),
             image_base64=raw_image_b64 if has_valid_image else None,
