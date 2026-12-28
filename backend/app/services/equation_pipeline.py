@@ -292,6 +292,7 @@ def _solve_normalized_expression_worker(
     raw_expression: str,
     normalized: str,
     transforms: Any,
+    confirm_only: bool = False,
 ) -> dict[str, Any]:
     steps: list[dict[str, Any]] = [
         {
@@ -336,6 +337,19 @@ def _solve_normalized_expression_worker(
         ] = f"Parsed equation '{parsed_str}'. Confirm this expression before reviewing the solution."
         steps[0]["math"] = parsed_str
 
+        symbols = sorted(equation.free_symbols, key=lambda s: s.name)
+        if confirm_only:
+            return {
+                "raw_expression": raw_expression,
+                "parsed_expression": parsed_str,
+                "confirmation_prompt": f"Confirm equation: {parsed_str}",
+                "awaiting_confirmation": True,
+                "variables": [s.name for s in symbols],
+                "solutions": [],
+                "answer": None,
+                "steps": steps,
+            }
+
         rearranged = sp.simplify(lhs_expr - rhs_expr)
         steps.append(
             {
@@ -345,8 +359,6 @@ def _solve_normalized_expression_worker(
                 "math": f"{_format_math_display(rearranged)} = 0",
             }
         )
-
-        symbols = sorted(equation.free_symbols, key=lambda s: s.name)
         if not symbols:
             is_true = bool(sp.simplify(equation))
             answer_str = "True identity" if is_true else "False statement (no solution)"
@@ -410,6 +422,20 @@ def _solve_normalized_expression_worker(
     ] = f"Parsed expression '{parsed_str}'. Confirm this expression before reviewing steps."
     steps[0]["math"] = parsed_str
 
+    if confirm_only:
+        return {
+            "raw_expression": raw_expression,
+            "parsed_expression": parsed_str,
+            "confirmation_prompt": f"Confirm expression: {parsed_str}",
+            "awaiting_confirmation": True,
+            "variables": [
+                s.name for s in sorted(expr.free_symbols, key=lambda s: s.name)
+            ],
+            "solutions": [],
+            "answer": None,
+            "steps": steps,
+        }
+
     simplified = sp.simplify(expr)
     if simplified.has(sp.zoo) or simplified is sp.zoo:
         raise ZeroDivisionError("Undefined (division by zero).")
@@ -456,7 +482,12 @@ def _solve_normalized_expression_worker(
     }
 
 
-def _run_solver_with_timeout(raw_expression: str, normalized: str) -> dict[str, Any]:
+def _run_solver_with_timeout(
+    raw_expression: str,
+    normalized: str,
+    *,
+    confirm_only: bool = False,
+) -> dict[str, Any]:
     ctx = multiprocessing.get_context("spawn")
     executor = concurrent.futures.ProcessPoolExecutor(max_workers=1, mp_context=ctx)
     try:
@@ -465,6 +496,7 @@ def _run_solver_with_timeout(raw_expression: str, normalized: str) -> dict[str, 
             raw_expression,
             normalized,
             _SYMPY_TRANSFORMS,
+            confirm_only,
         )
         return future.result(timeout=_SOLVE_TIMEOUT_SECONDS)
     except concurrent.futures.TimeoutError as exc:
@@ -531,8 +563,15 @@ class EquationPipeline(BasePipeline):
                 warnings=warnings or ["Could not extract a mathematical expression."],
             )
 
+        metadata = pipeline_input.context.metadata
+        confirm_only = bool(metadata.get("confirm_only")) or (
+            metadata.get("solve") is False
+        )
         try:
-            solve_data = self._parse_and_solve(raw_expression)
+            solve_data = self._parse_and_solve(
+                raw_expression,
+                confirm_only=confirm_only,
+            )
         except (
             UnsafeExpressionError,
             ValueError,
@@ -748,14 +787,23 @@ class EquationPipeline(BasePipeline):
         )
         return str(data["expression"]), float(data["confidence"])
 
-    def _parse_and_solve(self, raw_expression: str) -> dict[str, Any]:
+    def _parse_and_solve(
+        self,
+        raw_expression: str,
+        *,
+        confirm_only: bool = False,
+    ) -> dict[str, Any]:
         normalized = _normalize_math_text(raw_expression)
         _validate_expression_complexity(normalized)
         if "=" in normalized:
             for side in normalized.split("="):
                 if side.strip():
                     _validate_expression_complexity(side.strip())
-        return _run_solver_with_timeout(raw_expression, normalized)
+        return _run_solver_with_timeout(
+            raw_expression,
+            normalized,
+            confirm_only=confirm_only,
+        )
 
     @staticmethod
     def _run_coro(coro: Coroutine[Any, Any, _T]) -> _T:
