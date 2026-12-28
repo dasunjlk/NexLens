@@ -1,3 +1,4 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nexlens/domain/pipeline/contracts.dart';
@@ -22,7 +23,9 @@ void main() {
 
     // Text Domain
     await tester.pumpWidget(
-      const MaterialApp(home: ResultScreen(domain: ResultDomain.text)),
+      const ProviderScope(
+        child: MaterialApp(home: ResultScreen(domain: ResultDomain.text)),
+      ),
     );
     await tester.pumpAndSettle();
     expect(find.text('Transcript'), findsOneWidget);
@@ -76,24 +79,26 @@ void main() {
     addTearDown(tester.view.reset);
 
     await tester.pumpWidget(
-      MaterialApp(
-        home: ResultScreen(
-          result: UnifiedResult(
-            domain: RecognitionDomain.text,
-            label: 'Live OCR',
-            payload: const {
-              'transcription': 'Live transcription from OCR',
-              'summary': 'Live summary text',
-              'explanation': 'Live explanation text',
-              'detected_languages': ['English'],
-            },
-            confidence: 0.98,
-            warnings: const [
-              'Handwritten text is not supported; results may be incomplete or inaccurate.',
-            ],
-            dataSource: SourceAttribution(
-              sourceName: 'On-device OCR',
-              sourceType: 'on_device_ocr',
+      ProviderScope(
+        child: MaterialApp(
+          home: ResultScreen(
+            result: UnifiedResult(
+              domain: RecognitionDomain.text,
+              label: 'Live OCR',
+              payload: const {
+                'transcription': 'Live transcription from OCR',
+                'summary': 'Live summary text',
+                'explanation': 'Live explanation text',
+                'detected_languages': ['English'],
+              },
+              confidence: 0.98,
+              warnings: const [
+                'Handwritten text is not supported; results may be incomplete or inaccurate.',
+              ],
+              dataSource: SourceAttribution(
+                sourceName: 'On-device OCR',
+                sourceType: 'on_device_ocr',
+              ),
             ),
           ),
         ),
