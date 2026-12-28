@@ -7,7 +7,7 @@ from pydantic import SecretStr
 
 from app.config.settings import ProxySettings
 from app.schemas.contracts import ContextEnvelope, PipelineInput, RecognitionDomain
-from app.services.equation_pipeline import EquationPipeline
+from app.services.equation_pipeline import EquationPipeline, _format_math_display
 from app.services.gemini_client import GeminiClient
 from app.services.pipeline import PipelineRegistry
 
@@ -25,7 +25,7 @@ def test_equation_pipeline_solves_linear_equation_with_steps() -> None:
     assert result.domain is RecognitionDomain.EQUATION
     assert result.data_source is not None
     assert 0.0 <= result.confidence <= 1.0
-    assert result.payload["parsed_expression"] == "2*x + 4 = 10"
+    assert result.payload["parsed_expression"] == "2x + 4 = 10"
     assert "x = 3" in result.payload["answer"]
     assert len(result.payload["steps"]) >= 3
 
@@ -62,7 +62,7 @@ def test_equation_pipeline_solves_quadratic_and_uses_custom_parser() -> None:
     assert result.unresolved is False
     assert result.domain is RecognitionDomain.EQUATION
     assert result.confidence == pytest.approx(0.88)
-    assert result.payload["parsed_expression"] == "x**2 - 5*x + 6 = 0"
+    assert result.payload["parsed_expression"] == "x² - 5x + 6 = 0"
     assert "2" in result.payload["solutions"]
     assert "3" in result.payload["solutions"]
 
@@ -303,6 +303,42 @@ def test_equation_pipeline_handles_unsupported_and_undefined_gracefully(
     assert any("Symbolic solve fallback" in w for w in result.warnings)
     if expected_error_substr:
         assert expected_error_substr in result.payload["error"]
+
+
+@pytest.mark.parametrize(
+    ("raw", "expected"),
+    [
+        ("2*x*y", "2xy"),
+        ("2*3", "2 × 3"),
+        ("x**2", "x²"),
+        ("x**(-1)", "x⁻¹"),
+        ("12/(2*y + 3)", "12/(2y + 3)"),
+        ("-3*x + 2*y", "-3x + 2y"),
+    ],
+)
+def test_format_math_display_formats_readable_notation(
+    raw: str,
+    expected: str,
+) -> None:
+    assert _format_math_display(raw) == expected
+
+
+def test_equation_pipeline_displays_pretty_math_without_python_operators() -> None:
+    pipeline = EquationPipeline()
+    result = pipeline.recognize(
+        PipelineInput(
+            image_reference="pretty.png",
+            context=ContextEnvelope(text_context="2*x*y + 3*x = 12"),
+        )
+    )
+
+    assert result.payload["parsed_expression"] == "2xy + 3x = 12"
+    assert "**" not in result.payload["parsed_expression"]
+    assert "*" not in result.payload["parsed_expression"]
+    assert "*" not in result.payload["answer"]
+    for step in result.payload["steps"]:
+        assert "**" not in step["math"]
+        assert "*" not in step["math"]
 
 
 @pytest.mark.parametrize("expr", ["2x + 3| = 7", "|2x + 3 = 7"])

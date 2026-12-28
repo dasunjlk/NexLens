@@ -190,6 +190,39 @@ def _convert_simple_latex(text: str) -> str:
     return text
 
 
+_SUPERSCRIPT_DIGITS = str.maketrans("0123456789-", "⁰¹²³⁴⁵⁶⁷⁸⁹⁻")
+
+
+def _format_math_display(expr: sp.Expr | str) -> str:
+    """Format a SymPy expression into readable math notation without Python operators."""
+    text = expr if isinstance(expr, str) else sp.sstr(expr)
+
+    # Convert **(-n) and **n exponents to Unicode superscripts.
+    text = re.sub(
+        r"\*\*\((-?\d+)\)",
+        lambda m: m.group(1).translate(_SUPERSCRIPT_DIGITS),
+        text,
+    )
+    text = re.sub(
+        r"\*\*(-?\d+)",
+        lambda m: m.group(1).translate(_SUPERSCRIPT_DIGITS),
+        text,
+    )
+
+    # Number * number -> number × number.
+    text = re.sub(r"(\d)\s*\*\s*(\d)", r"\1 × \2", text)
+
+    # Implicit multiplication between numbers, variables, and parentheses.
+    for _ in range(5):
+        updated = re.sub(r"(\d)\s*\*\s*([a-zA-Z(])", r"\1\2", text)
+        updated = re.sub(r"([a-zA-Z)])\s*\*\s*([a-zA-Z(])", r"\1\2", updated)
+        if updated == text:
+            break
+        text = updated
+
+    return text
+
+
 def _normalize_math_text(raw: str) -> str:
     text = raw.strip()
     if "∫" in text or r"\int" in text:
@@ -295,7 +328,9 @@ def _solve_normalized_expression_worker(
             allowed_vars=_DEFAULT_ALLOWED_VARS,
         )
         equation = sp.Eq(lhs_expr, rhs_expr)
-        parsed_str = f"{sp.sstr(lhs_expr)} = {sp.sstr(rhs_expr)}"
+        parsed_str = (
+            f"{_format_math_display(lhs_expr)} = {_format_math_display(rhs_expr)}"
+        )
         steps[0][
             "detail"
         ] = f"Parsed equation '{parsed_str}'. Confirm this expression before reviewing the solution."
@@ -307,7 +342,7 @@ def _solve_normalized_expression_worker(
                 "step": 2,
                 "title": "Move all terms to one side",
                 "detail": "Rewrite the equation as f(x) = 0.",
-                "math": f"{sp.sstr(rearranged)} = 0",
+                "math": f"{_format_math_display(rearranged)} = 0",
             }
         )
 
@@ -335,7 +370,7 @@ def _solve_normalized_expression_worker(
 
         target_symbol = symbols[0]
         sols = sp.solve(equation, target_symbol)
-        formatted_sols = [sp.sstr(s) for s in sols]
+        formatted_sols = [_format_math_display(s) for s in sols]
         steps.append(
             {
                 "step": 3,
@@ -369,7 +404,7 @@ def _solve_normalized_expression_worker(
         transformations=transforms,
         allowed_vars=_DEFAULT_ALLOWED_VARS,
     )
-    parsed_str = sp.sstr(expr)
+    parsed_str = _format_math_display(expr)
     steps[0][
         "detail"
     ] = f"Parsed expression '{parsed_str}'. Confirm this expression before reviewing steps."
@@ -385,11 +420,11 @@ def _solve_normalized_expression_worker(
             "step": 2,
             "title": "Simplify expression symbolically",
             "detail": "Applied algebraic/symbolic simplification rules.",
-            "math": sp.sstr(simplified),
+            "math": _format_math_display(simplified),
         }
     )
 
-    answer_str = sp.sstr(simplified)
+    answer_str = _format_math_display(simplified)
     if not simplified.free_symbols:
         numeric_val = sp.N(simplified)
         steps.append(
