@@ -7,6 +7,8 @@ import '../../barcode/validators/checksum_validator.dart';
 import '../interfaces/lookup_provider.dart';
 import '../models/book_info.dart';
 import '../models/food_product.dart';
+import '../models/lookup_failure.dart';
+import '../models/lookup_outcome.dart';
 import '../models/lookup_result.dart';
 import '../models/lookup_type.dart';
 import '../providers/product_lookup_provider.dart';
@@ -84,13 +86,13 @@ class LookupPipeline implements CommonPipeline {
 
   bool isIsbnBarcode(String barcode) => isIsbn(barcode);
 
-  Future<LookupResult?> lookup(String barcode) {
+  Future<LookupOutcome> lookup(String barcode) {
     return isIsbn(barcode)
         ? publicationProvider.lookup(barcode)
         : productProvider.lookup(barcode);
   }
 
-  Future<LookupResult?> lookupBarcode(String barcode) => lookup(barcode);
+  Future<LookupOutcome> lookupBarcode(String barcode) => lookup(barcode);
 
   @override
   Future<UnifiedResult> recognize(PipelineInput input) async {
@@ -119,18 +121,33 @@ class LookupPipeline implements CommonPipeline {
       );
     }
 
-    final result = await lookup(barcode);
+    final outcome = await lookup(barcode);
+    final result = outcome.data;
     if (result == null) {
+      final failure =
+          outcome.failure ??
+          const LookupFailure(
+            LookupFailureType.unknown,
+            message: 'No product or publication record was returned.',
+          );
+      final reason = _failureCode(failure);
+      final message = _failureMessage(failure);
       return UnifiedResult(
         domain: null,
         entity: barcode,
-        label: 'Unknown barcode',
-        payload: {'barcode': barcode, 'reason': 'not_found'},
+        label: message,
+        payload: {
+          'barcode': barcode,
+          'reason': reason,
+          'fetched_at': outcome.fetchedAt?.toIso8601String(),
+          'is_cached': outcome.isCached,
+          'is_stale': outcome.isStale,
+        },
         confidence: 0.0,
         tierUsed: 'barcode_lookup',
         unresolved: true,
         uncertainty: 1.0,
-        warnings: ['No product or publication record found for $barcode.'],
+        warnings: [message],
       );
     }
 
@@ -141,7 +158,14 @@ class LookupPipeline implements CommonPipeline {
       licence: result.licence,
     );
 
-    final (entity, label, payload) = _buildPayload(result);
+    final (entity, label, resultPayload) = _buildPayload(result);
+    final payload = {
+      ...resultPayload,
+      'fetched_at': outcome.fetchedAt?.toIso8601String(),
+      'is_cached': outcome.isCached,
+      'is_stale': outcome.isStale,
+      'reason': outcome.failure == null ? null : _failureCode(outcome.failure!),
+    };
     return UnifiedResult(
       domain: RecognitionDomain.packagedProduct,
       entity: entity,
@@ -154,8 +178,34 @@ class LookupPipeline implements CommonPipeline {
           : 'open_food_facts_barcode',
       unresolved: false,
       uncertainty: 0.05,
+      warnings: [
+        if (outcome.isStale)
+          'Showing cached information. This data may be outdated.',
+        if (outcome.failure != null) _failureMessage(outcome.failure!),
+      ],
     );
   }
+
+  String _failureCode(LookupFailure failure) => switch (failure.type) {
+    LookupFailureType.offline => 'offline',
+    LookupFailureType.timeout => 'timeout',
+    LookupFailureType.rateLimited => 'rate_limited',
+    LookupFailureType.serverError => 'server_error',
+    LookupFailureType.cacheMiss => 'not_found',
+    LookupFailureType.unknown => 'unknown',
+  };
+
+  String _failureMessage(LookupFailure failure) => switch (failure.type) {
+    LookupFailureType.offline =>
+      'No internet connection. Please check your connection.',
+    LookupFailureType.timeout => 'The request timed out. Please try again.',
+    LookupFailureType.rateLimited =>
+      'Too many requests. Please try again later.',
+    LookupFailureType.serverError =>
+      'The product service is temporarily unavailable.',
+    LookupFailureType.cacheMiss => 'Product not found.',
+    LookupFailureType.unknown => 'Something went wrong. Please try again.',
+  };
 
   (String?, String?, Map<String, Object?>) _buildPayload(LookupResult result) {
     final data = result.data;

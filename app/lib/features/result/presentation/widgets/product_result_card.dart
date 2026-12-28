@@ -72,6 +72,13 @@ class ProductResultCard extends StatelessWidget {
               : liveData.provider,
           style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
         ),
+        if (liveData.isStale) ...[
+          const SizedBox(height: 6),
+          const Text(
+            'Showing cached information. This data may be outdated.',
+            style: TextStyle(fontSize: 12, color: Colors.deepOrange),
+          ),
+        ],
         const SizedBox(height: 4),
         Text(
           liveData.barcode.isNotEmpty

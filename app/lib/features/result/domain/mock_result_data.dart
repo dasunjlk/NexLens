@@ -5,6 +5,31 @@ String? _string(Object? value) {
   return null;
 }
 
+String _lastUpdated(Object? value) {
+  final fetchedAt = value is String ? DateTime.tryParse(value) : null;
+  if (fetchedAt == null) return '-';
+
+  const months = [
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec',
+  ];
+  final day = fetchedAt.day.toString().padLeft(2, '0');
+  final hour = fetchedAt.hour.toString().padLeft(2, '0');
+  final minute = fetchedAt.minute.toString().padLeft(2, '0');
+  return 'Last updated: $day ${months[fetchedAt.month - 1]} '
+      '${fetchedAt.year}, $hour:$minute';
+}
+
 class MockProductData {
   final String title;
   final String brand;
@@ -18,6 +43,7 @@ class MockProductData {
   final Map<String, String> prices;
   final String? imageUrl;
   final bool isPublication;
+  final bool isStale;
 
   const MockProductData({
     required this.title,
@@ -32,6 +58,7 @@ class MockProductData {
     required this.prices,
     this.imageUrl,
     this.isPublication = false,
+    this.isStale = false,
   });
 
   static const sample = MockProductData(
@@ -83,6 +110,7 @@ class MockProductData {
         prices: const {},
         imageUrl: _string(payload['cover_url']),
         isPublication: true,
+        isStale: payload['is_stale'] == true,
       );
     }
 
@@ -95,13 +123,14 @@ class MockProductData {
       brand: _string(payload['brand']) ?? '-',
       barcode: _string(payload['barcode']) ?? result.entity ?? '',
       provider: result.dataSource?.sourceName ?? 'Unknown source',
-      age: '-',
+      age: _lastUpdated(payload['fetched_at']),
       energyKcal: nutritionValue('energy-kcal_100g', ' kcal'),
       sugarG: nutritionValue('sugars_100g', ' g'),
       proteinG: nutritionValue('proteins_100g', ' g'),
       sodiumG: nutritionValue('sodium_100g', ' g'),
       prices: const {},
       imageUrl: _string(payload['image_url']),
+      isStale: payload['is_stale'] == true,
     );
   }
 }

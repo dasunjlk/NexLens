@@ -13,12 +13,14 @@ class CachedLookupResult {
     this.failure,
     this.isCached = false,
     this.isStale = false,
+    this.fetchedAt,
   });
 
   final Object? data;
   final LookupFailure? failure;
   final bool isCached;
   final bool isStale;
+  final DateTime? fetchedAt;
 
   bool get isSuccess => data != null && failure == null;
 }
@@ -86,7 +88,11 @@ class CachedLookupRepository {
     if (cached != null) {
       final cachedData = _decodeSafely(provider, cached.data);
       if (cachedData != null) {
-        return CachedLookupResult(data: cachedData, isCached: true);
+        return CachedLookupResult(
+          data: cachedData,
+          isCached: true,
+          fetchedAt: cached.expiresAt.subtract(duration),
+        );
       }
     }
 
@@ -129,7 +135,7 @@ class CachedLookupRepository {
         response: response,
         duration: duration,
       );
-      return CachedLookupResult(data: data);
+      return CachedLookupResult(data: data, fetchedAt: _clock());
     } on LookupFailure catch (failure) {
       return _staleOrFailure(normalizedIdentifier, provider, failure);
     } on Exception catch (error) {
@@ -152,6 +158,11 @@ class CachedLookupRepository {
     String provider,
     LookupFailure failure,
   ) async {
+    final duration = switch (provider) {
+      openFoodFactsProvider => CachePolicy.product,
+      openLibraryProvider => CachePolicy.publication,
+      _ => null,
+    };
     try {
       final stale = await _lookupService.getCachedResponse(
         cacheKey: identifier,
@@ -163,8 +174,12 @@ class CachedLookupRepository {
         if (staleData != null) {
           return CachedLookupResult(
             data: staleData,
+            failure: failure,
             isCached: true,
             isStale: true,
+            fetchedAt: duration == null
+                ? null
+                : stale.expiresAt.subtract(duration),
           );
         }
       }
