@@ -173,8 +173,6 @@ class EquationResultCard extends StatelessWidget {
                     color: colorScheme.primary,
                   ),
                 ),
-                const SizedBox(width: 4),
-                const Icon(Icons.chevron_right, size: 18, color: Colors.grey),
               ],
             ),
           ),
