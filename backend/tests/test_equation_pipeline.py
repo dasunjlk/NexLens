@@ -303,3 +303,72 @@ def test_equation_pipeline_handles_unsupported_and_undefined_gracefully(
     assert any("Symbolic solve fallback" in w for w in result.warnings)
     if expected_error_substr:
         assert expected_error_substr in result.payload["error"]
+
+
+@pytest.mark.parametrize("expr", ["2x + 3| = 7", "|2x + 3 = 7"])
+def test_equation_pipeline_strips_stray_cursor_bar(expr: str) -> None:
+    pipeline = EquationPipeline()
+    result = pipeline.recognize(
+        PipelineInput(
+            image_reference="cursor_eq.png",
+            context=ContextEnvelope(text_context=expr),
+        )
+    )
+
+    assert result.domain is RecognitionDomain.EQUATION
+    assert result.payload["answer"] == "x = 2"
+    assert result.confidence == pytest.approx(0.95)
+
+
+def test_equation_pipeline_prefers_gemini_vision_over_ocr_when_image_present() -> None:
+    sample_b64 = base64.b64encode(b"\xff\xd8\xff\xe0equation-jpeg").decode("ascii")
+    captured_bodies: list[dict] = []
+    client = _make_gemini_client(
+        {"expression": "2*x + 3 = 7", "confidence": 0.94},
+        captured_bodies=captured_bodies,
+    )
+    pipeline = EquationPipeline(gemini_client=client)
+    result = pipeline.recognize(
+        PipelineInput(
+            image_reference="eq_camera.jpg",
+            context=ContextEnvelope(
+                text_context="2x + 3| = 7",
+                metadata={
+                    "image_base64": sample_b64,
+                    "image_mime_type": "image/jpeg",
+                },
+            ),
+        )
+    )
+
+    assert len(captured_bodies) == 1
+    body_text = json.dumps(captured_bodies[0]).lower()
+    assert "cursor" in body_text
+    assert result.tier_used == "gemini_vision_plus_sympy"
+    assert result.payload["answer"] == "x = 2"
+
+
+def test_equation_pipeline_uses_user_edited_text_over_image() -> None:
+    sample_b64 = base64.b64encode(b"\xff\xd8\xff\xe0equation-jpeg").decode("ascii")
+    captured_bodies: list[dict] = []
+    client = _make_gemini_client(
+        {"expression": "9*x = 9", "confidence": 0.9},
+        captured_bodies=captured_bodies,
+    )
+    pipeline = EquationPipeline(gemini_client=client)
+    result = pipeline.recognize(
+        PipelineInput(
+            image_reference="eq_camera.jpg",
+            context=ContextEnvelope(
+                text_context="2*x + 3 = 7",
+                metadata={
+                    "image_base64": sample_b64,
+                    "image_mime_type": "image/jpeg",
+                    "user_edited": True,
+                },
+            ),
+        )
+    )
+
+    assert len(captured_bodies) == 0
+    assert result.payload["answer"] == "x = 2"
