@@ -311,3 +311,52 @@ def test_gemini_endpoint_maps_upstream_errors_without_details() -> None:
         ProxyErrorCode.UPSTREAM_UNAVAILABLE
     )
     assert "sensitive prompt" not in response.text
+
+
+def test_sliding_window_limiter_prunes_idle_keys() -> None:
+    current_time = 100.0
+    limiter = SlidingWindowRateLimiter(
+        requests_per_window=2,
+        window_seconds=60.0,
+        clock=lambda: current_time,
+    )
+
+    assert limiter.try_acquire("idle-user-1") is None
+    assert limiter.try_acquire("idle-user-2") is None
+    assert set(limiter._requests.keys()) == {"idle-user-1", "idle-user-2"}
+
+    current_time += 60.0
+    assert limiter.try_acquire("active-user") is None
+    assert set(limiter._requests.keys()) == {"active-user"}
+
+
+def test_gemini_endpoint_rejects_oversized_image_base64() -> None:
+    import base64
+
+    called = False
+
+    class FakeGeminiClient:
+        async def generate(self, request: GeminiGenerateRequest) -> Any:
+            nonlocal called
+            called = True
+            raise AssertionError("oversized input must not reach Gemini")
+
+    oversized_b64 = base64.b64encode(b"x" * 90).decode("ascii")
+    with application_with_user(
+        settings=make_settings(max_image_base64_length=64),
+        gemini_client=FakeGeminiClient(),
+    ) as client:
+        response = client.post(
+            "/v1/gemini/generate",
+            json={
+                "prompt": "describe",
+                "image_base64": oversized_b64,
+                "image_mime_type": "image/jpeg",
+            },
+        )
+
+    assert response.status_code == 413
+    assert ProxyErrorResponse.model_validate_json(response.text).code is (
+        ProxyErrorCode.INVALID_REQUEST
+    )
+    assert called is False

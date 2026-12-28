@@ -52,12 +52,9 @@ void main() {
 
     expect(
       service.transcribe(['  First   block\ncontinued ', 'Second\tblock']),
-      'First block\ncontinued\n\nSecond block',
+      'First block continued\n\nSecond block',
     );
-    expect(
-      service.transcribe([], fallbackLines: [' One  ', 'Two']),
-      'One\nTwo',
-    );
+    expect(service.transcribe([], fallbackLines: [' One  ', 'Two']), 'One Two');
   });
 
   test('pipeline does not call Gemini until requested', () async {
@@ -105,7 +102,10 @@ void main() {
     final explanation = await pipeline.explain(document);
     expect(explanation.explanation, 'Generated answer');
     expect(prompts, hasLength(2));
-    expect(prompts.last, contains('Explain this text'));
+    expect(
+      prompts.last,
+      contains('Explain this OCR document in simple language.'),
+    );
   });
 
   test(
@@ -138,7 +138,7 @@ void main() {
 
       expect(result.domain, RecognitionDomain.text);
       expect(result.label, 'Transcribed text');
-      expect(result.payload['transcription'], 'Read this.\nNext line.');
+      expect(result.payload['transcription'], 'Read this. Next line.');
       expect(result.dataSource?.sourceName, 'On-device OCR');
       expect(result.confidence, 1);
       expect(result.unresolved, isFalse);
@@ -228,4 +228,32 @@ void main() {
       expect(refreshCalls, 1);
     },
   );
+
+  test('TextPipeline emits FR-42 handwriting warning when handwriting_detected metadata is set', () async {
+    final geminiClient = GeminiApiClient(
+      baseUri: Uri.parse('https://backend.example'),
+      accessTokenProvider: () => 'access-token',
+      httpClient: MockClient((_) async => throw StateError('unused')),
+    );
+    final pipeline = TextPipeline(
+      summarizationService: SummarizationService(geminiApiClient: geminiClient),
+      explanationService: ExplanationService(geminiApiClient: geminiClient),
+    );
+
+    final result = await pipeline.recognize(
+      PipelineInput(
+        imageReference: 'notes.jpg',
+        context: ContextEnvelope(
+          textContext: 'Handwritten note',
+          metadata: const {'handwriting_detected': true},
+        ),
+      ),
+    );
+
+    expect(result.domain, RecognitionDomain.text);
+    expect(
+      result.warnings,
+      contains(TextPipeline.handwritingUnsupportedWarning),
+    );
+  });
 }

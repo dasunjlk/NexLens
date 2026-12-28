@@ -18,6 +18,12 @@ class ErrorMessageMapper {
       if (error.statusCode == 429) {
         return 'Too many requests. Please wait a moment and try again.';
       }
+      if (error.statusCode != null && error.statusCode! >= 500) {
+        return 'The recognition service is temporarily unavailable. Please try again.';
+      }
+      if (error.statusCode == 404) {
+        return 'The recognition service endpoint was not found. Please check app configuration.';
+      }
 
       final message = error.message.trim();
       if (message.contains('invalid JSON') ||

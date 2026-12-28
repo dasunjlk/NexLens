@@ -8,12 +8,18 @@ import '../../../../core/theme/app_spacing.dart';
 /// the user opts for a general-description fallback (T034; design.md §5.3).
 class GeneralFallbackSheet extends StatelessWidget {
   final String? detectedTextPreview;
+  final String? descriptionText;
+  final bool isLoading;
+  final String? errorMessage;
   final VoidCallback onChooseDomain;
   final VoidCallback onDismiss;
 
   const GeneralFallbackSheet({
     super.key,
     this.detectedTextPreview,
+    this.descriptionText,
+    this.isLoading = false,
+    this.errorMessage,
     required this.onChooseDomain,
     required this.onDismiss,
   });
@@ -23,6 +29,10 @@ class GeneralFallbackSheet extends StatelessWidget {
     final theme = Theme.of(context);
     final preview = detectedTextPreview?.trim();
     final hasPreview = preview != null && preview.isNotEmpty;
+    final description = descriptionText?.trim();
+    final hasDescription = description != null && description.isNotEmpty;
+    final error = errorMessage?.trim();
+    final hasError = error != null && error.isNotEmpty;
 
     return SafeArea(
       top: false,
@@ -85,6 +95,72 @@ class GeneralFallbackSheet extends StatelessWidget {
                       color: theme.colorScheme.onSurfaceVariant,
                     ),
                   ),
+                  if (isLoading) ...[
+                    const SizedBox(height: AppSpacing.md),
+                    Row(
+                      children: [
+                        const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        ),
+                        const SizedBox(width: AppSpacing.sm),
+                        Text(
+                          'Generating general description...',
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ] else if (hasDescription) ...[
+                    const SizedBox(height: AppSpacing.md),
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(AppSpacing.md),
+                      decoration: BoxDecoration(
+                        color: theme.colorScheme.primaryContainer.withValues(
+                          alpha: 0.35,
+                        ),
+                        borderRadius: BorderRadius.circular(AppRadii.medium),
+                        border: Border.all(
+                          color: theme.colorScheme.outlineVariant,
+                        ),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'General description',
+                            style: theme.textTheme.labelMedium?.copyWith(
+                              color: theme.colorScheme.primary,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          const SizedBox(height: AppSpacing.xs),
+                          Text(description, style: theme.textTheme.bodySmall),
+                        ],
+                      ),
+                    ),
+                  ] else if (hasError) ...[
+                    const SizedBox(height: AppSpacing.md),
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(AppSpacing.md),
+                      decoration: BoxDecoration(
+                        color: theme.colorScheme.errorContainer.withValues(
+                          alpha: 0.4,
+                        ),
+                        borderRadius: BorderRadius.circular(AppRadii.medium),
+                      ),
+                      child: Text(
+                        error,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.onErrorContainer,
+                        ),
+                      ),
+                    ),
+                  ],
                   if (hasPreview) ...[
                     const SizedBox(height: AppSpacing.md),
                     Container(

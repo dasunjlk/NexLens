@@ -48,10 +48,43 @@ class _TextResultCardState extends State<TextResultCard> {
     final data = widget.result == null
         ? widget.data
         : MockTextData.fromResult(widget.result!);
+    final warnings = widget.result?.warnings ?? const <String>[];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        if (warnings.isNotEmpty) ...[
+          Container(
+            key: const Key('text-result-warnings-banner'),
+            width: double.infinity,
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: theme.colorScheme.tertiaryContainer,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(
+                  Icons.warning_amber_rounded,
+                  size: 18,
+                  color: theme.colorScheme.onTertiaryContainer,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    warnings.join('\n'),
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: theme.colorScheme.onTertiaryContainer,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+        ],
         // Header Chip
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),

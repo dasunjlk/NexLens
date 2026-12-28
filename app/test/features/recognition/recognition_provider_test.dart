@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -9,7 +10,7 @@ import 'package:nexlens/features/history/providers/history_provider.dart';
 import 'package:nexlens/features/product/barcode/models/barcode_results.dart';
 import 'package:nexlens/features/product/barcode/services/barcode_decoder_service.dart';
 import 'package:nexlens/features/product/lookup/interfaces/lookup_provider.dart';
-import 'package:nexlens/features/product/lookup/models/lookup_result.dart';
+import 'package:nexlens/features/product/lookup/models/lookup_outcome.dart';
 import 'package:nexlens/features/product/lookup/services/lookup_pipeline.dart';
 import 'package:nexlens/features/recognition/data/recognition_api_client.dart';
 import 'package:nexlens/features/recognition/providers/recognition_provider.dart';
@@ -67,12 +68,20 @@ void main() {
           RouterStrategy.deterministicPrefilter.wireValue,
         );
         expect(request.input.context.textContext, '2x + 3 = 11');
-        expect(request.input.context.metadata['image_mime_type'], 'image/jpeg');
-        expect(request.input.context.metadata['image_base64'], isNotEmpty);
-        expect(request.input.context.metadata['ocr'], {
-          'text': '2x + 3 = 11',
-          'blocks': ['2x + 3 = 11'],
-        });
+        expect(
+          request.input.context.metadata.containsKey('image_mime_type'),
+          isFalse,
+        );
+        expect(
+          request.input.context.metadata.containsKey('image_base64'),
+          isFalse,
+        );
+        final ocrMeta = request.input.context.metadata['ocr'] as Map;
+        expect(ocrMeta['text'], '2x + 3 = 11');
+        expect(ocrMeta['blocks'], ['2x + 3 = 11']);
+        expect(ocrMeta['region_boxes'], isEmpty);
+        expect(ocrMeta['block_boxes'], anyOf(isNull, isEmpty));
+        expect(ocrMeta['detected_languages'], anyOf(isNull, isEmpty));
         expect(request.input.context.metadata['barcodes'], [
           {'value': '4006381333931', 'format': 'ean13', 'is_valid': true},
         ]);
@@ -87,8 +96,20 @@ void main() {
     'recognizeImage retries with vision classifier when prefilter is empty',
     () async {
       final tempDir = await Directory.systemTemp.createTemp('nexlens-test');
-      final imageFile = await File('${tempDir.path}/capture.jpg').create();
-      await imageFile.writeAsBytes([1, 2, 3]);
+      final imageFile = await File('${tempDir.path}/capture.png').create();
+      await imageFile.writeAsBytes([
+        0x89,
+        0x50,
+        0x4E,
+        0x47,
+        0x0D,
+        0x0A,
+        0x1A,
+        0x0A,
+        1,
+        2,
+        3,
+      ]);
       final mockClient = _MockRecognitionApiClient(
         responses: [
           RecognizeResponse(
@@ -129,8 +150,22 @@ void main() {
           RouterStrategy.deterministicPrefilter.wireValue,
         );
         expect(
+          mockClient.requests[0].input.context.metadata.containsKey(
+            'image_base64',
+          ),
+          isFalse,
+        );
+        expect(
           mockClient.requests[1].strategyId,
           RouterStrategy.visionClassifier.wireValue,
+        );
+        expect(
+          mockClient.requests[1].input.context.metadata['image_base64'],
+          isNotEmpty,
+        );
+        expect(
+          mockClient.requests[1].input.context.metadata['image_mime_type'],
+          'image/png',
         );
       } finally {
         container.dispose();
@@ -679,6 +714,138 @@ void main() {
       await tempDir.delete(recursive: true);
     }
   });
+
+  test(
+    'recognizeImage ignores concurrent calls while recognition is in progress',
+    () async {
+      final tempDir = await Directory.systemTemp.createTemp('nexlens-test');
+      final imageFile = await File('${tempDir.path}/capture.jpg').create();
+      await imageFile.writeAsBytes([1, 2, 3]);
+      final completer = Completer<RecognizeResponse>();
+      final mockClient = _CompleterRecognitionApiClient(completer);
+      final container = ProviderContainer(
+        overrides: [
+          recognitionApiClientProvider.overrideWithValue(mockClient),
+          recognitionBarcodeDecoderProvider.overrideWithValue(
+            _FakeBarcodeDecoder(const []),
+          ),
+          recognitionOcrServiceProvider.overrideWithValue(
+            _FakeOcrService(OCRResult.empty()),
+          ),
+        ],
+      );
+
+      try {
+        final notifier = container.read(recognitionProvider.notifier);
+        final first = notifier.recognizeImage(imageFile.path);
+        final second = notifier.recognizeImage(imageFile.path);
+
+        expect(container.read(recognitionProvider).isRecognizing, isTrue);
+        completer.complete(_equationResponse());
+        await Future.wait([first, second]);
+
+        final state = container.read(recognitionProvider);
+        expect(state.isRecognizing, isFalse);
+        expect(state.activeResult?.domain, RecognitionDomain.equation);
+        expect(mockClient.requests, hasLength(1));
+      } finally {
+        container.dispose();
+        await tempDir.delete(recursive: true);
+      }
+    },
+  );
+
+  test(
+    'cancelRecognition clears isRecognizing and ignores stale response',
+    () async {
+      final tempDir = await Directory.systemTemp.createTemp('nexlens-test');
+      final imageFile = await File('${tempDir.path}/capture.jpg').create();
+      await imageFile.writeAsBytes([1, 2, 3]);
+      final completer = Completer<RecognizeResponse>();
+      final mockClient = _CompleterRecognitionApiClient(completer);
+      final container = ProviderContainer(
+        overrides: [
+          recognitionApiClientProvider.overrideWithValue(mockClient),
+          recognitionBarcodeDecoderProvider.overrideWithValue(
+            _FakeBarcodeDecoder(const []),
+          ),
+          recognitionOcrServiceProvider.overrideWithValue(
+            _FakeOcrService(OCRResult.empty()),
+          ),
+        ],
+      );
+
+      try {
+        final notifier = container.read(recognitionProvider.notifier);
+        final inFlight = notifier.recognizeImage(imageFile.path);
+        await Future<void>.delayed(Duration.zero);
+
+        notifier.cancelRecognition();
+        expect(container.read(recognitionProvider).isRecognizing, isFalse);
+
+        completer.complete(_equationResponse());
+        await inFlight;
+
+        final state = container.read(recognitionProvider);
+        expect(state.isRecognizing, isFalse);
+        expect(state.activeResult, isNull);
+        expect(state.response, isNull);
+      } finally {
+        container.dispose();
+        await tempDir.delete(recursive: true);
+      }
+    },
+  );
+
+  test('recognitionTextPipelineProvider succeeds for on-device OCR without BACKEND_BASE_URL', () async {
+    final container = ProviderContainer();
+    try {
+      final pipeline = container.read(recognitionTextPipelineProvider);
+      final result = await pipeline.recognize(
+        PipelineInput(
+          imageReference: 'scan.jpg',
+          context: ContextEnvelope(textContext: 'On-device text'),
+        ),
+      );
+
+      expect(result.domain, RecognitionDomain.text);
+      expect(result.unresolved, isFalse);
+      expect(result.payload['transcription'], 'On-device text');
+
+      await expectLater(
+        () => pipeline.summarize(
+          TextDocument(
+            transcription: 'On-device text',
+            orderedBlocks: const ['On-device text'],
+          ),
+        ),
+        throwsA(
+          predicate<Object>(
+            (error) => error.toString().contains('BACKEND_BASE_URL'),
+          ),
+        ),
+      );
+    } finally {
+      container.dispose();
+    }
+  });
+}
+
+class _CompleterRecognitionApiClient extends RecognitionApiClient {
+  _CompleterRecognitionApiClient(this.completer)
+    : super(baseUrl: 'http://example.test');
+
+  final Completer<RecognizeResponse> completer;
+  final List<RecognizeRequest> requests = [];
+
+  @override
+  Future<RecognizeResponse> recognize(
+    RecognizeRequest request, {
+    String? authToken,
+  }) {
+    requests.add(request);
+    return completer.future;
+  }
 }
 
 class _MockRecognitionApiClient extends RecognitionApiClient {
@@ -812,9 +979,9 @@ class _FakeLookupPipeline implements LookupPipeline {
   bool isIsbnBarcode(String barcode) => false;
 
   @override
-  Future<LookupResult?> lookup(String barcode) => throw UnimplementedError();
+  Future<LookupOutcome> lookup(String barcode) => throw UnimplementedError();
 
   @override
-  Future<LookupResult?> lookupBarcode(String barcode) =>
+  Future<LookupOutcome> lookupBarcode(String barcode) =>
       throw UnimplementedError();
 }

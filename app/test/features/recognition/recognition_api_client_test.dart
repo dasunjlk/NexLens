@@ -196,77 +196,168 @@ void main() {
       expect(response.action, RoutingAction.autoDispatch);
     });
 
+    test('recognize logs status and body snippet on 200 HTML/non-JSON response without leaking body', () async {
+      final logs = <String>[];
+      const htmlBody =
+          '<html><body><h1>502 Proxy Error</h1><p>Cold start</p></body></html>';
+      final mockClient = MockClient(
+        (request) async => http.Response(htmlBody, 200),
+      );
+      final apiClient = RecognitionApiClient(
+        httpClient: mockClient,
+        diagnosticLogger: logs.add,
+      );
+
+      await expectLater(
+        apiClient.recognize(
+          RecognizeRequest(input: PipelineInput(imageReference: 'test.jpg')),
+        ),
+        throwsA(
+          isA<RecognitionApiException>()
+              .having((e) => e.statusCode, 'statusCode', 200)
+              .having((e) => e.message, 'message', contains('invalid JSON'))
+              .having((e) => e.message, 'message', isNot(contains('<html>'))),
+        ),
+      );
+      expect(logs, hasLength(1));
+      expect(logs.single, contains('status=200'));
+      expect(logs.single, contains('502 Proxy Error'));
+    });
+
+    test('recognize logs status and body snippet on 502 HTML response without leaking body', () async {
+      final logs = <String>[];
+      const htmlBody =
+          '<html><head><title>502 Bad Gateway</title></head><body>nginx</body></html>';
+      final mockClient = MockClient(
+        (request) async => http.Response(htmlBody, 502),
+      );
+      final apiClient = RecognitionApiClient(
+        httpClient: mockClient,
+        diagnosticLogger: logs.add,
+      );
+
+      await expectLater(
+        apiClient.recognize(
+          RecognizeRequest(input: PipelineInput(imageReference: 'test.jpg')),
+        ),
+        throwsA(
+          isA<RecognitionApiException>()
+              .having((e) => e.statusCode, 'statusCode', 502)
+              .having((e) => e.message, 'message', isNot(contains('<html>'))),
+        ),
+      );
+      expect(logs, hasLength(1));
+      expect(logs.single, contains('status=502'));
+      expect(logs.single, contains('502 Bad Gateway'));
+    });
+
+    test('recognize logs status and body snippet on 200 schema mismatch (missing or invalid router_output)', () async {
+      final logs = <String>[];
+      final mockClient = MockClient(
+        (request) async => http.Response('''{
+            "action": "auto_dispatch",
+            "router_output": "unexpected-string",
+            "results": {}
+          }''', 200),
+      );
+      final apiClient = RecognitionApiClient(
+        httpClient: mockClient,
+        diagnosticLogger: logs.add,
+      );
+
+      await expectLater(
+        apiClient.recognize(
+          RecognizeRequest(input: PipelineInput(imageReference: 'test.jpg')),
+        ),
+        throwsA(
+          isA<RecognitionApiException>()
+              .having((e) => e.statusCode, 'statusCode', 200)
+              .having((e) => e.message, 'message', contains('invalid JSON')),
+        ),
+      );
+      expect(logs, hasLength(1));
+      expect(logs.single, contains('status=200'));
+      expect(logs.single, contains('unexpected-string'));
+    });
+
+    test('recognize rejects non-object JSON array with status 200 and diagnostic log', () async {
+      final logs = <String>[];
+      final mockClient = MockClient(
+        (request) async => http.Response('["unexpected"]', 200),
+      );
+      final apiClient = RecognitionApiClient(
+        httpClient: mockClient,
+        diagnosticLogger: logs.add,
+      );
+
+      await expectLater(
+        apiClient.recognize(
+          RecognizeRequest(input: PipelineInput(imageReference: 'test.jpg')),
+        ),
+        throwsA(
+          isA<RecognitionApiException>()
+              .having((e) => e.statusCode, 'statusCode', 200)
+              .having((e) => e.message, 'message', contains('invalid JSON')),
+        ),
+      );
+      expect(logs, hasLength(1));
+      expect(logs.single, contains('status=200'));
+      expect(logs.single, contains('["unexpected"]'));
+    });
+
     test(
-      'recognize throws 401 if retry after refresh also returns 401',
+      'recognize parses backend packaged_product ISBN-13 prefilter response',
       () async {
-        var calls = 0;
-        final mockClient = MockClient((request) async {
-          calls += 1;
-          return http.Response('{"detail":"Still unauthorized"}', 401);
-        });
-
-        final apiClient = RecognitionApiClient(
-          httpClient: mockClient,
-          accessTokenProvider: () async => 'expired-token',
-          tokenRefresher: () async => 'fresh-token',
-        );
-
-        await expectLater(
-          apiClient.recognize(
-            RecognizeRequest(input: PipelineInput(imageReference: 'test.jpg')),
-          ),
-          throwsA(
-            isA<RecognitionApiException>().having(
-              (error) => error.statusCode,
-              'statusCode',
-              401,
-            ),
-          ),
-        );
-        expect(calls, 2);
-      },
-    );
-
-    test('recognize refreshes token and retries once on HTTP 401', () async {
-      var calls = 0;
-      var refreshCalls = 0;
-      final mockClient = MockClient((request) async {
-        calls += 1;
-        if (calls == 1) {
-          expect(request.headers['authorization'], 'Bearer expired-token');
-          return http.Response('{"detail":"Token expired"}', 401);
-        }
-        expect(request.headers['authorization'], 'Bearer fresh-token');
-        return http.Response('''{
+        final mockClient = MockClient(
+          (request) async => http.Response('''{
             "action": "auto_dispatch",
             "router_output": {
               "strategy": "deterministic_prefilter",
-              "candidates": [{"domain": "text", "confidence": 0.9}],
-              "selected_domains": ["text"],
+              "candidates": [
+                {
+                  "domain": "packaged_product",
+                  "confidence": 0.95,
+                  "label": "ean13",
+                  "rationale": "valid_barcode:ean13"
+                }
+              ],
+              "selected_domains": ["packaged_product"],
               "threshold": 0.5,
               "unresolved": false,
-              "general_description_fallback": true
+              "general_description_fallback": true,
+              "model_version": "prefilter-v1",
+              "latency_ms": 0.42
             },
-            "results": {}
-          }''', 200);
-      });
+            "prompt_candidates": [],
+            "general_description_fallback": true,
+            "results": {},
+            "errors": {
+              "packaged_product": "No pipeline registered for domain 'packaged_product'"
+            },
+            "router_warnings": [],
+            "degraded_reason": null
+          }''', 200),
+        );
+        final apiClient = RecognitionApiClient(httpClient: mockClient);
 
-      final apiClient = RecognitionApiClient(
-        httpClient: mockClient,
-        accessTokenProvider: () async => 'expired-token',
-        tokenRefresher: () async {
-          refreshCalls += 1;
-          return 'fresh-token';
-        },
-      );
+        final response = await apiClient.recognize(
+          RecognizeRequest(
+            input: PipelineInput(imageReference: 'isbn.jpg'),
+            strategyId: 'deterministic_prefilter',
+          ),
+        );
 
-      final response = await apiClient.recognize(
-        RecognizeRequest(input: PipelineInput(imageReference: 'test.jpg')),
-      );
-      expect(calls, 2);
-      expect(refreshCalls, 1);
-      expect(response.action, RoutingAction.autoDispatch);
-    });
+        expect(response.action, RoutingAction.autoDispatch);
+        expect(response.routerOutput.selectedDomains, [
+          RecognitionDomain.packagedProduct,
+        ]);
+        expect(response.results, isEmpty);
+        expect(
+          response.errors['packaged_product'],
+          "No pipeline registered for domain 'packaged_product'",
+        );
+      },
+    );
 
     test(
       'recognize throws 401 if retry after refresh also returns 401',

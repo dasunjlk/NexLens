@@ -1,6 +1,6 @@
-import '../models/lookup_result.dart';
+import '../models/lookup_outcome.dart';
 
 /// Contract for resolving product and publication identifiers.
 abstract interface class LookupProvider {
-  Future<LookupResult?> lookup(String barcode);
+  Future<LookupOutcome> lookup(String barcode);
 }
