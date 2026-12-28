@@ -408,3 +408,30 @@ def test_equation_pipeline_uses_user_edited_text_over_image() -> None:
 
     assert len(captured_bodies) == 0
     assert result.payload["answer"] == "x = 2"
+
+
+@pytest.mark.parametrize(
+    ("expr", "metadata"),
+    [
+        ("2*x + 4 = 10", {"confirm_only": True}),
+        ("2^3 + 1", {"solve": False}),
+    ],
+)
+def test_equation_pipeline_confirm_only_skips_solving(
+    expr: str,
+    metadata: dict[str, object],
+) -> None:
+    pipeline = EquationPipeline()
+    result = pipeline.recognize(
+        PipelineInput(
+            image_reference="confirm_eq.png",
+            context=ContextEnvelope(text_context=expr, metadata=metadata),
+        )
+    )
+
+    assert result.domain is RecognitionDomain.EQUATION
+    assert result.payload["awaiting_confirmation"] is True
+    assert result.payload["answer"] is None
+    assert result.payload["solutions"] == []
+    assert len(result.payload["steps"]) == 1
+    assert result.payload["confirmation_prompt"]
