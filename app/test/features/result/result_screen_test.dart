@@ -1,5 +1,4 @@
 import 'dart:convert';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -9,6 +8,7 @@ import 'package:nexlens/domain/pipeline/contracts.dart';
 import 'package:nexlens/features/recognition/data/recognition_api_client.dart';
 import 'package:nexlens/features/recognition/providers/recognition_provider.dart';
 import 'package:nexlens/features/result/presentation/result_screen.dart';
+import 'package:nexlens/features/result/presentation/widgets/equation_result_card.dart';
 
 void main() {
   testWidgets('ResultScreen renders domain cards without overflow on phone', (
@@ -29,7 +29,9 @@ void main() {
 
     // Text Domain
     await tester.pumpWidget(
-      const MaterialApp(home: ResultScreen(domain: ResultDomain.text)),
+      const ProviderScope(
+        child: MaterialApp(home: ResultScreen(domain: ResultDomain.text)),
+      ),
     );
     await tester.pumpAndSettle();
     expect(find.text('Transcript'), findsOneWidget);
@@ -83,24 +85,26 @@ void main() {
     addTearDown(tester.view.reset);
 
     await tester.pumpWidget(
-      MaterialApp(
-        home: ResultScreen(
-          result: UnifiedResult(
-            domain: RecognitionDomain.text,
-            label: 'Live OCR',
-            payload: const {
-              'transcription': 'Live transcription from OCR',
-              'summary': 'Live summary text',
-              'explanation': 'Live explanation text',
-              'detected_languages': ['English'],
-            },
-            confidence: 0.98,
-            warnings: const [
-              'Handwritten text is not supported; results may be incomplete or inaccurate.',
-            ],
-            dataSource: SourceAttribution(
-              sourceName: 'On-device OCR',
-              sourceType: 'on_device_ocr',
+      ProviderScope(
+        child: MaterialApp(
+          home: ResultScreen(
+            result: UnifiedResult(
+              domain: RecognitionDomain.text,
+              label: 'Live OCR',
+              payload: const {
+                'transcription': 'Live transcription from OCR',
+                'summary': 'Live summary text',
+                'explanation': 'Live explanation text',
+                'detected_languages': ['English'],
+              },
+              confidence: 0.98,
+              warnings: const [
+                'Handwritten text is not supported; results may be incomplete or inaccurate.',
+              ],
+              dataSource: SourceAttribution(
+                sourceName: 'On-device OCR',
+                sourceType: 'on_device_ocr',
+              ),
             ),
           ),
         ),
@@ -221,6 +225,7 @@ void main() {
   });
 
   testWidgets(
+<<<<<<< HEAD
     'tapping Edit on equation card opens pre-filled dialog, fires callback, and updates result',
     (tester) async {
       tester.view.physicalSize = const Size(400, 800);
@@ -418,6 +423,59 @@ void main() {
       expect(find.text('3x + 3 = 9'), findsOneWidget);
       expect(find.text('Solve for x.'), findsOneWidget);
       expect(find.text('x = 2'), findsWidgets);
+    },
+  );
+
+  testWidgets(
+    'EquationResultCard displays no chevron_right icon on step rows',
+    (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: EquationResultCard(
+                result: UnifiedResult(
+                  domain: RecognitionDomain.equation,
+                  label: '2x + 3 = 7',
+                  payload: const {
+                    'parsed_expression': '2x + 3 = 7',
+                    'answer': 'x = 2',
+                    'steps': [
+                      {
+                        'title': 'Subtract 3',
+                        'detail': 'Subtract 3 from both sides.',
+                        'math': '2x = 4',
+                      },
+                      {
+                        'title': 'Divide by 2',
+                        'detail': 'Divide both sides by 2.',
+                        'math': 'x = 2',
+                      },
+                    ],
+                  },
+                  confidence: 0.97,
+                  dataSource: SourceAttribution(
+                    sourceName: 'SymPy',
+                    sourceType: 'symbolic_solver',
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byType(EquationResultCard), findsOneWidget);
+      expect(find.text('Subtract 3 from both sides.'), findsOneWidget);
+      expect(find.text('Divide both sides by 2.'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(EquationResultCard),
+          matching: find.byIcon(Icons.chevron_right),
+        ),
+        findsNothing,
+      );
     },
   );
 }
