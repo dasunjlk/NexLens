@@ -122,6 +122,7 @@ class RecognizeResponse(BaseModel):
     router_output: RouterOutput
     prompt_candidates: list[RouterCandidate] = Field(default_factory=list)
     general_description_fallback: bool = True
+    decision_reason: str | None = None
     results: dict[str, UnifiedResult] = Field(default_factory=dict)
     errors: dict[str, str] = Field(default_factory=dict)
     router_warnings: list[str] = Field(default_factory=list)
