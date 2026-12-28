@@ -61,6 +61,7 @@ class UncertaintyDialog extends StatefulWidget {
   final VoidCallback? onGeneralDescription;
   final bool showGeneralFallback;
   final String? reason;
+  final Set<RecognitionDomain> unavailableDomains;
 
   const UncertaintyDialog({
     super.key,
@@ -70,6 +71,10 @@ class UncertaintyDialog extends StatefulWidget {
     this.onGeneralDescription,
     this.showGeneralFallback = false,
     this.reason,
+    this.unavailableDomains = const {
+      RecognitionDomain.preparedFood,
+      RecognitionDomain.floraFauna,
+    },
   });
 
   @override
@@ -176,6 +181,9 @@ class _UncertaintyDialogState extends State<UncertaintyDialog> {
                   if (hasCandidates) ...[
                     ...widget.candidates.map((candidate) {
                       final meta = _domainMetaMap[candidate.domain]!;
+                      final isUnavailable = widget.unavailableDomains.contains(
+                        candidate.domain,
+                      );
                       final confidencePct = (candidate.confidence * 100)
                           .round();
                       return Padding(
@@ -201,15 +209,17 @@ class _UncertaintyDialogState extends State<UncertaintyDialog> {
                             child: Icon(meta.icon, color: meta.color, size: 22),
                           ),
                           title: Text(
-                            meta.label,
+                            isUnavailable
+                                ? '${meta.label} (Coming soon)'
+                                : meta.label,
                             style: theme.textTheme.titleSmall?.copyWith(
                               fontWeight: FontWeight.w600,
                             ),
                           ),
                           subtitle: Text(
-                            candidate.rationale?.trim().isNotEmpty == true
-                                ? candidate.rationale!
-                                : meta.description,
+                            isUnavailable
+                                ? 'Available in an upcoming update.'
+                                : _formatRationale(candidate.rationale, meta),
                             style: theme.textTheme.bodySmall?.copyWith(
                               color: theme.colorScheme.onSurfaceVariant,
                             ),
@@ -233,7 +243,7 @@ class _UncertaintyDialogState extends State<UncertaintyDialog> {
                               ),
                             ),
                           ),
-                          onTap: _actionTaken
+                          onTap: _actionTaken || isUnavailable
                               ? null
                               : () => _handleDomainSelected(candidate.domain),
                         ),
@@ -242,6 +252,7 @@ class _UncertaintyDialogState extends State<UncertaintyDialog> {
                   ] else ...[
                     _DomainGrid(
                       domains: RecognitionDomain.values,
+                      unavailableDomains: widget.unavailableDomains,
                       onDomainSelected: _actionTaken
                           ? null
                           : _handleDomainSelected,
@@ -286,6 +297,7 @@ class _UncertaintyDialogState extends State<UncertaintyDialog> {
                       const SizedBox(height: AppSpacing.sm),
                       _DomainGrid(
                         domains: otherDomains,
+                        unavailableDomains: widget.unavailableDomains,
                         onDomainSelected: _actionTaken
                             ? null
                             : _handleDomainSelected,
@@ -323,6 +335,34 @@ class _UncertaintyDialogState extends State<UncertaintyDialog> {
     );
   }
 
+  String _formatRationale(String? raw, _DomainDisplayMeta meta) {
+    final trimmed = raw?.trim() ?? '';
+    if (trimmed.isEmpty) {
+      return meta.description;
+    }
+    final lower = trimmed.toLowerCase();
+    if (lower.startsWith('unverified_barcode')) {
+      return 'Possible barcode detected (checksum not verified).';
+    }
+    if (lower.startsWith('valid_barcode') || lower == 'barcode_hint') {
+      return 'Possible barcode detected.';
+    }
+    if (lower == 'ocr_math_symbols' || lower == 'math_symbols') {
+      return 'Mathematical symbols detected in the image.';
+    }
+    if (lower == 'ocr_text_detected' || lower == 'text_hint') {
+      return 'Printed text detected in the image.';
+    }
+    if (lower == 'vision_classifier') {
+      return 'Suggested from visual features.';
+    }
+    // Never leak internal underscore/colon wire tags directly to users.
+    if (trimmed.contains('_') || trimmed.contains(':')) {
+      return meta.description;
+    }
+    return trimmed;
+  }
+
   String _subtitleText(bool hasCandidates) {
     if (!hasCandidates) {
       return 'No domain matched automatically. Pick a subject type or use a general description:';
@@ -336,9 +376,14 @@ class _UncertaintyDialogState extends State<UncertaintyDialog> {
 
 class _DomainGrid extends StatelessWidget {
   final List<RecognitionDomain> domains;
+  final Set<RecognitionDomain> unavailableDomains;
   final ValueChanged<RecognitionDomain>? onDomainSelected;
 
-  const _DomainGrid({required this.domains, required this.onDomainSelected});
+  const _DomainGrid({
+    required this.domains,
+    required this.unavailableDomains,
+    required this.onDomainSelected,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -349,17 +394,34 @@ class _DomainGrid extends StatelessWidget {
       children: domains
           .map((domain) {
             final meta = _domainMetaMap[domain]!;
+            final isUnavailable = unavailableDomains.contains(domain);
             return ActionChip(
-              avatar: Icon(meta.icon, size: 18, color: meta.color),
+              avatar: Icon(
+                meta.icon,
+                size: 18,
+                color: isUnavailable
+                    ? theme.colorScheme.onSurfaceVariant
+                    : meta.color,
+              ),
               label: Text(
-                meta.label,
+                isUnavailable ? '${meta.label} (Coming soon)' : meta.label,
                 style: theme.textTheme.labelLarge?.copyWith(
-                  color: theme.colorScheme.onSurface,
+                  color: isUnavailable
+                      ? theme.colorScheme.onSurfaceVariant
+                      : theme.colorScheme.onSurface,
                 ),
               ),
-              side: BorderSide(color: meta.color.withValues(alpha: 0.4)),
-              backgroundColor: meta.color.withValues(alpha: 0.08),
-              onPressed: onDomainSelected == null
+              side: BorderSide(
+                color: isUnavailable
+                    ? theme.colorScheme.outlineVariant
+                    : meta.color.withValues(alpha: 0.4),
+              ),
+              backgroundColor: isUnavailable
+                  ? theme.colorScheme.surfaceContainerHighest.withValues(
+                      alpha: 0.4,
+                    )
+                  : meta.color.withValues(alpha: 0.08),
+              onPressed: onDomainSelected == null || isUnavailable
                   ? null
                   : () => onDomainSelected!(domain),
             );
