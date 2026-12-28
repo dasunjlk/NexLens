@@ -6,6 +6,7 @@ import concurrent.futures
 import json
 import multiprocessing
 import re
+import tokenize
 from collections.abc import Callable, Coroutine
 from typing import Any, TypeVar
 
@@ -159,8 +160,43 @@ def _safe_parse_expr(
     return parsed
 
 
+_UNICODE_SUPERSCRIPTS = {
+    "⁰": "**0",
+    "¹": "**1",
+    "²": "**2",
+    "³": "**3",
+    "⁴": "**4",
+    "⁵": "**5",
+    "⁶": "**6",
+    "⁷": "**7",
+    "⁸": "**8",
+    "⁹": "**9",
+}
+
+_FRAC_RE = re.compile(r"\\frac\{([^{}]+)\}\{([^{}]+)\}")
+_SQRT_LATEX_RE = re.compile(r"\\sqrt\{([^{}]+)\}")
+_SQRT_UNICODE_RE = re.compile(r"√\s*([a-zA-Z0-9_]+)")
+
+
+def _convert_simple_latex(text: str) -> str:
+    text = text.replace(r"\left", "").replace(r"\right", "")
+    text = text.replace(r"\cdot", "*").replace(r"\times", "*").replace(r"\div", "/")
+    for _ in range(5):
+        updated = _FRAC_RE.sub(r"((\1)/(\2))", text)
+        updated = _SQRT_LATEX_RE.sub(r"sqrt(\1)", updated)
+        if updated == text:
+            break
+        text = updated
+    return text
+
+
 def _normalize_math_text(raw: str) -> str:
     text = raw.strip()
+    if "∫" in text or r"\int" in text:
+        raise ValueError("Integrals (∫) are not supported yet.")
+
+    text = _convert_simple_latex(text)
+
     replacements = {
         "−": "-",
         "–": "-",
@@ -169,9 +205,18 @@ def _normalize_math_text(raw: str) -> str:
         "·": "*",
         "÷": "/",
         "^": "**",
+        **_UNICODE_SUPERSCRIPTS,
     }
     for old, new in replacements.items():
         text = text.replace(old, new)
+
+    # Convert √(expr) -> sqrt(expr) and √x -> sqrt(x)
+    text = text.replace("√(", "sqrt(")
+    text = _SQRT_UNICODE_RE.sub(r"sqrt(\1)", text)
+
+    # Make implicit multiplication after ')' explicit for AST validation
+    text = re.sub(r"\)\s*(?=[a-zA-Z0-9(])", ")*", text)
+
     # Collapse whitespace
     text = re.sub(r"\s+", " ", text).strip()
     return text
@@ -326,6 +371,10 @@ def _solve_normalized_expression_worker(
     steps[0]["math"] = parsed_str
 
     simplified = sp.simplify(expr)
+    if simplified.has(sp.zoo) or simplified is sp.zoo:
+        raise ZeroDivisionError("Undefined (division by zero).")
+    if simplified.has(sp.nan) or simplified is sp.nan:
+        raise ValueError("Undefined mathematical result (NaN).")
     steps.append(
         {
             "step": 2,
@@ -451,6 +500,8 @@ class EquationPipeline(BasePipeline):
             TypeError,
             ZeroDivisionError,
             TimeoutError,
+            NotImplementedError,
+            tokenize.TokenError,
             sp.SympifyError,
         ) as exc:
             return UnifiedResult(
