@@ -142,6 +142,7 @@ async def recognize(
         router_output=decision.router_output,
         prompt_candidates=decision.prompt_candidates,
         general_description_fallback=decision.general_description_fallback,
+        decision_reason=getattr(decision, "reason", None),
         results=results,
         errors=errors,
         router_warnings=router_warnings,
