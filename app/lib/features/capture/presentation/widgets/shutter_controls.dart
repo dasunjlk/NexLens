@@ -42,13 +42,13 @@ class ShutterControls extends StatelessWidget {
           _ShutterButton(
             size: sizes.shutter,
             isCapturing: isCapturing,
-            onTap: onShutterTap,
+            onTap: isCapturing ? null : onShutterTap,
           ),
           _SecondaryButton(
             buttonKey: const Key('flip-control'),
             icon: Icons.cameraswitch_outlined,
             size: sizes.secondary,
-            onTap: onSwitchCameraTap,
+            onTap: isCapturing ? null : onSwitchCameraTap,
           ),
         ];
 
@@ -203,7 +203,7 @@ class _SecondaryButton extends StatelessWidget {
 class _ShutterButton extends StatelessWidget {
   final double size;
   final bool isCapturing;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   const _ShutterButton({
     required this.size,
@@ -213,12 +213,14 @@ class _ShutterButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final enabled = !isCapturing && onTap != null;
     return Semantics(
       button: true,
+      enabled: enabled,
       label: 'Shutter',
       child: GestureDetector(
         key: const Key('capture-shutter'),
-        onTap: isCapturing ? null : onTap,
+        onTap: enabled ? onTap : null,
         child: Container(
           width: size,
           height: size,

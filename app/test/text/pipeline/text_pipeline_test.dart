@@ -102,7 +102,10 @@ void main() {
     final explanation = await pipeline.explain(document);
     expect(explanation.explanation, 'Generated answer');
     expect(prompts, hasLength(2));
-    expect(prompts.last, contains('Explain this text'));
+    expect(
+      prompts.last,
+      contains('Explain this OCR document in simple language.'),
+    );
   });
 
   test(
