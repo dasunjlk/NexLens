@@ -5,6 +5,9 @@ class TextPromptGuard {
   /// Maximum character length per OCR chunk before sending to Gemini.
   static const int maxChunkChars = 4000;
 
+  /// Maximum number of chunks processed for a single OCR document.
+  static const int maxChunks = 10;
+
   /// Maximum combined character length passed into a merge prompt.
   static const int maxMergedChars = 12000;
 
@@ -26,9 +29,8 @@ class TextPromptGuard {
   static String escapeDelimiters(String text) {
     return text.replaceAllMapped(
       RegExp(r'<\s*/?\s*ocr_document\b[^>]*>', caseSensitive: false),
-      (match) => match.group(0)!
-          .replaceAll('<', '&lt;')
-          .replaceAll('>', '&gt;'),
+      (match) =>
+          match.group(0)!.replaceAll('<', '&lt;').replaceAll('>', '&gt;'),
     );
   }
 
@@ -39,10 +41,25 @@ class TextPromptGuard {
   }
 
   /// Splits [text] into bounded chunks on paragraph/line boundaries when possible.
+  ///
+  /// Caps the output at [maxChunks] to prevent unbounded sequential API calls on
+  /// abnormally large inputs.
   static List<String> chunkText(
     String text, {
     int maxChunkChars = TextPromptGuard.maxChunkChars,
+    int maxChunks = TextPromptGuard.maxChunks,
   }) {
+    if (maxChunkChars <= 0) {
+      throw ArgumentError.value(
+        maxChunkChars,
+        'maxChunkChars',
+        'Must be positive',
+      );
+    }
+    if (maxChunks <= 0) {
+      throw ArgumentError.value(maxChunks, 'maxChunks', 'Must be positive');
+    }
+
     final normalized = text.trim();
     if (normalized.isEmpty) {
       return const [];
@@ -54,7 +71,7 @@ class TextPromptGuard {
     final chunks = <String>[];
     var remaining = normalized;
 
-    while (remaining.length > maxChunkChars) {
+    while (remaining.length > maxChunkChars && chunks.length < maxChunks) {
       final splitIndex = _findSplitIndex(remaining, maxChunkChars);
       final piece = remaining.substring(0, splitIndex).trim();
       if (piece.isNotEmpty) {
@@ -63,7 +80,7 @@ class TextPromptGuard {
       remaining = remaining.substring(splitIndex).trimLeft();
     }
 
-    if (remaining.isNotEmpty) {
+    if (remaining.isNotEmpty && chunks.length < maxChunks) {
       chunks.add(remaining);
     }
     return chunks;
