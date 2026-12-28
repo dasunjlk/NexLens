@@ -49,46 +49,50 @@ void main() {
     expect(selected, RecognitionDomain.equation);
   });
 
-  testWidgets('UncertaintyDialog ignores duplicate taps after first selection', (
-    tester,
-  ) async {
-    var selectionCount = 0;
-    var cancelled = false;
-    RecognitionDomain? selected;
+  testWidgets(
+    'UncertaintyDialog ignores duplicate taps after first selection',
+    (tester) async {
+      var selectionCount = 0;
+      var cancelled = false;
+      RecognitionDomain? selected;
 
-    await tester.pumpWidget(
-      MaterialApp(
-        home: Scaffold(
-          body: UncertaintyDialog(
-            candidates: [
-              RouterCandidate(
-                domain: RecognitionDomain.packagedProduct,
-                confidence: 0.45,
-              ),
-              RouterCandidate(domain: RecognitionDomain.text, confidence: 0.40),
-            ],
-            showGeneralFallback: true,
-            onDomainSelected: (domain) {
-              selectionCount++;
-              selected = domain;
-            },
-            onGeneralDescription: () {},
-            onCancel: () => cancelled = true,
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: UncertaintyDialog(
+              candidates: [
+                RouterCandidate(
+                  domain: RecognitionDomain.packagedProduct,
+                  confidence: 0.45,
+                ),
+                RouterCandidate(
+                  domain: RecognitionDomain.text,
+                  confidence: 0.40,
+                ),
+              ],
+              showGeneralFallback: true,
+              onDomainSelected: (domain) {
+                selectionCount++;
+                selected = domain;
+              },
+              onGeneralDescription: () {},
+              onCancel: () => cancelled = true,
+            ),
           ),
         ),
-      ),
-    );
+      );
 
-    await tester.tap(find.text('Packaged Product'));
-    await tester.pump();
-    await tester.tap(find.text('Packaged Product'));
-    await tester.tap(find.text('Text'));
-    await tester.tap(find.text('Cancel'));
+      await tester.tap(find.text('Packaged Product'));
+      await tester.pump();
+      await tester.tap(find.text('Packaged Product'));
+      await tester.tap(find.text('Text'));
+      await tester.tap(find.text('Cancel'));
 
-    expect(selectionCount, 1);
-    expect(selected, RecognitionDomain.packagedProduct);
-    expect(cancelled, isFalse);
-  });
+      expect(selectionCount, 1);
+      expect(selected, RecognitionDomain.packagedProduct);
+      expect(cancelled, isFalse);
+    },
+  );
 
   testWidgets('UncertaintyDialog invokes general description and cancel', (
     tester,

@@ -166,7 +166,10 @@ void main() {
       await tester.pump();
 
       expect(notifier.cancelCount, 1);
-      expect(find.byKey(const Key('recognition-loading-indicator')), findsNothing);
+      expect(
+        find.byKey(const Key('recognition-loading-indicator')),
+        findsNothing,
+      );
 
       notifier.emit(const RecognitionState(isRecognizing: true));
       await tester.pump();
@@ -179,7 +182,10 @@ void main() {
 
       expect(notifier.cancelCount, 2);
       expect(find.byType(CaptureScreen), findsOneWidget);
-      expect(find.byKey(const Key('recognition-loading-indicator')), findsNothing);
+      expect(
+        find.byKey(const Key('recognition-loading-indicator')),
+        findsNothing,
+      );
     },
   );
 

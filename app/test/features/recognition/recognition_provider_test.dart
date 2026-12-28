@@ -797,41 +797,38 @@ void main() {
     },
   );
 
-  test(
-    'recognitionTextPipelineProvider succeeds for on-device OCR without BACKEND_BASE_URL',
-    () async {
-      final container = ProviderContainer();
-      try {
-        final pipeline = container.read(recognitionTextPipelineProvider);
-        final result = await pipeline.recognize(
-          PipelineInput(
-            imageReference: 'scan.jpg',
-            context: ContextEnvelope(textContext: 'On-device text'),
-          ),
-        );
+  test('recognitionTextPipelineProvider succeeds for on-device OCR without BACKEND_BASE_URL', () async {
+    final container = ProviderContainer();
+    try {
+      final pipeline = container.read(recognitionTextPipelineProvider);
+      final result = await pipeline.recognize(
+        PipelineInput(
+          imageReference: 'scan.jpg',
+          context: ContextEnvelope(textContext: 'On-device text'),
+        ),
+      );
 
-        expect(result.domain, RecognitionDomain.text);
-        expect(result.unresolved, isFalse);
-        expect(result.payload['transcription'], 'On-device text');
+      expect(result.domain, RecognitionDomain.text);
+      expect(result.unresolved, isFalse);
+      expect(result.payload['transcription'], 'On-device text');
 
-        await expectLater(
-          () => pipeline.summarize(
-            TextDocument(
-              transcription: 'On-device text',
-              orderedBlocks: const ['On-device text'],
-            ),
+      await expectLater(
+        () => pipeline.summarize(
+          TextDocument(
+            transcription: 'On-device text',
+            orderedBlocks: const ['On-device text'],
           ),
-          throwsA(
-            predicate<Object>(
-              (error) => error.toString().contains('BACKEND_BASE_URL'),
-            ),
+        ),
+        throwsA(
+          predicate<Object>(
+            (error) => error.toString().contains('BACKEND_BASE_URL'),
           ),
-        );
-      } finally {
-        container.dispose();
-      }
-    },
-  );
+        ),
+      );
+    } finally {
+      container.dispose();
+    }
+  });
 }
 
 class _CompleterRecognitionApiClient extends RecognitionApiClient {
