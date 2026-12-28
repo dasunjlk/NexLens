@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:http/http.dart' as http;
 
+import '../../data/remote/gemini_api_client.dart';
 import '../../features/recognition/data/recognition_api_client.dart';
 
 /// Maps internal exceptions into user-friendly messages without leaking Dart
@@ -78,5 +79,38 @@ class ErrorMessageMapper {
       return 'Local storage operation timed out. Please try again.';
     }
     return fallback;
+  }
+
+  static String toSummaryMessage(Object error) {
+    if (error is GeminiApiException) {
+      if (error.statusCode == 401 || error.statusCode == 403) {
+        return 'Your session has expired. Please sign in again.';
+      }
+      if (error.statusCode == 429) {
+        return 'Too many requests. Please wait a moment and try again.';
+      }
+      if (error.statusCode != null && error.statusCode! >= 500) {
+        return 'The summary service is temporarily unavailable. Please try again.';
+      }
+      final message = error.message.trim();
+      if (message.isNotEmpty) {
+        return message;
+      }
+      return 'Unable to generate summary right now. Please try again.';
+    }
+
+    if (error is TimeoutException) {
+      return 'The summary request timed out. Please try again.';
+    }
+
+    if (error is SocketException || error is http.ClientException) {
+      return 'Unable to reach the summary service. Please check your connection and try again.';
+    }
+
+    if (error is StateError) {
+      return 'AI summary service is not configured. Please check app settings.';
+    }
+
+    return 'Unable to generate summary right now. Please try again.';
   }
 }

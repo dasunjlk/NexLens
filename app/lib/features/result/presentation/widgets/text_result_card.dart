@@ -1,10 +1,14 @@
 import 'package:flutter/services.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart' hide LoadingIndicator;
 
+import '../../../../core/errors/error_message_mapper.dart';
+import '../../../../core/widgets/loading_indicator.dart';
 import '../../../../domain/pipeline/contracts.dart';
+import '../../../text/pipeline/providers/text_pipeline_providers.dart';
 import '../../domain/mock_result_data.dart';
 
-class TextResultCard extends StatefulWidget {
+class TextResultCard extends ConsumerStatefulWidget {
   final MockTextData data;
   final UnifiedResult? result;
 
@@ -15,11 +19,115 @@ class TextResultCard extends StatefulWidget {
   });
 
   @override
-  State<TextResultCard> createState() => _TextResultCardState();
+  ConsumerState<TextResultCard> createState() => _TextResultCardState();
 }
 
-class _TextResultCardState extends State<TextResultCard> {
-  int _selectedTab = 0; // 0: Transcript, 1: Translation, 2: Summary
+class _TextResultCardState extends ConsumerState<TextResultCard> {
+  int _selectedTab = 0; // 0: Transcript, 1: Translation, 2: Summary, 3: Explain
+  String? _cachedSummary;
+  String? _summaryError;
+  bool _isLoadingSummary = false;
+  int _summaryRequestToken = 0;
+
+  @override
+  void didUpdateWidget(covariant TextResultCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.result != oldWidget.result || widget.data != oldWidget.data) {
+      _summaryRequestToken++;
+      _cachedSummary = null;
+      _summaryError = null;
+      _isLoadingSummary = false;
+      if (_selectedTab == 2) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted && _selectedTab == 2) {
+            _ensureSummaryLoaded();
+          }
+        });
+      }
+    }
+  }
+
+  MockTextData _resolvedData() {
+    return widget.result == null
+        ? widget.data
+        : MockTextData.fromResult(widget.result!);
+  }
+
+  String? _summarizableText(MockTextData data) {
+    if (widget.result != null) {
+      final raw = widget.result!.payload['transcription'];
+      if (raw is String && raw.trim().isNotEmpty) {
+        return raw.trim();
+      }
+      return null;
+    }
+    final fallback = data.transcript.isNotEmpty
+        ? data.transcript
+        : data.contentText;
+    return fallback.trim().isNotEmpty ? fallback.trim() : null;
+  }
+
+  String? _effectiveSummary(MockTextData data) {
+    if (data.summary.trim().isNotEmpty) {
+      return data.summary.trim();
+    }
+    return _cachedSummary;
+  }
+
+  void _selectTab(int index) {
+    setState(() => _selectedTab = index);
+    if (index == 2) {
+      _ensureSummaryLoaded();
+    }
+  }
+
+  void _ensureSummaryLoaded() {
+    final data = _resolvedData();
+    if (_effectiveSummary(data) != null ||
+        _isLoadingSummary ||
+        _summaryError != null) {
+      return;
+    }
+    final text = _summarizableText(data);
+    if (text == null) {
+      return;
+    }
+    _requestSummary(text);
+  }
+
+  Future<void> _requestSummary(String text) async {
+    final requestToken = ++_summaryRequestToken;
+    setState(() {
+      _isLoadingSummary = true;
+      _summaryError = null;
+    });
+
+    try {
+      final result = await ref
+          .read(summarizationServiceProvider)
+          .summarize(text);
+      if (!mounted || requestToken != _summaryRequestToken) {
+        return;
+      }
+      final summary = result.summary.trim();
+      setState(() {
+        _isLoadingSummary = false;
+        if (summary.isEmpty) {
+          _summaryError = 'The summary returned empty. Please try again.';
+        } else {
+          _cachedSummary = summary;
+        }
+      });
+    } catch (error) {
+      if (!mounted || requestToken != _summaryRequestToken) {
+        return;
+      }
+      setState(() {
+        _isLoadingSummary = false;
+        _summaryError = ErrorMessageMapper.toSummaryMessage(error);
+      });
+    }
+  }
 
   String _contentForSelectedTab(MockTextData data) {
     switch (_selectedTab) {
@@ -30,7 +138,7 @@ class _TextResultCardState extends State<TextResultCard> {
             ? data.translation
             : data.contentText;
       case 2:
-        return data.summary.isNotEmpty ? data.summary : data.contentText;
+        return _effectiveSummary(data) ?? '';
       case 3:
         return data.explanation.isNotEmpty
             ? data.explanation
@@ -45,10 +153,9 @@ class _TextResultCardState extends State<TextResultCard> {
     final theme = Theme.of(context);
     final surfaceColor = theme.colorScheme.surface;
     final dividerColor = theme.colorScheme.outlineVariant;
-    final data = widget.result == null
-        ? widget.data
-        : MockTextData.fromResult(widget.result!);
+    final data = _resolvedData();
     final warnings = widget.result?.warnings ?? const <String>[];
+    final copyText = _contentForSelectedTab(data);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -156,11 +263,11 @@ class _TextResultCardState extends State<TextResultCard> {
             ),
             const SizedBox(width: 8),
             OutlinedButton.icon(
-              onPressed: () async {
-                await Clipboard.setData(
-                  ClipboardData(text: _contentForSelectedTab(data)),
-                );
-              },
+              onPressed: copyText.isEmpty
+                  ? null
+                  : () async {
+                      await Clipboard.setData(ClipboardData(text: copyText));
+                    },
               icon: Icon(
                 Icons.copy,
                 size: 16,
@@ -187,14 +294,7 @@ class _TextResultCardState extends State<TextResultCard> {
             borderRadius: BorderRadius.circular(16),
             border: Border.all(color: dividerColor),
           ),
-          child: Text(
-            _contentForSelectedTab(data),
-            style: TextStyle(
-              fontSize: 15,
-              height: 1.5,
-              color: theme.colorScheme.onSurface,
-            ),
-          ),
+          child: _buildContentBody(theme, data),
         ),
         const SizedBox(height: 16),
 
@@ -261,12 +361,77 @@ class _TextResultCardState extends State<TextResultCard> {
     );
   }
 
+  Widget _buildContentBody(ThemeData theme, MockTextData data) {
+    if (_selectedTab == 2) {
+      final summary = _effectiveSummary(data);
+      if (summary != null) {
+        return Text(
+          summary,
+          style: TextStyle(
+            fontSize: 15,
+            height: 1.5,
+            color: theme.colorScheme.onSurface,
+          ),
+        );
+      }
+      if (_isLoadingSummary) {
+        return const Padding(
+          padding: EdgeInsets.symmetric(vertical: 16),
+          child: LoadingIndicator(
+            key: Key('text-summary-loading'),
+            message: 'Generating summary...',
+          ),
+        );
+      }
+      if (_summaryError != null) {
+        final retryText = _summarizableText(data);
+        return Column(
+          key: const Key('text-summary-error'),
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              _summaryError!,
+              style: TextStyle(fontSize: 14, color: theme.colorScheme.error),
+            ),
+            if (retryText != null) ...[
+              const SizedBox(height: 12),
+              OutlinedButton.icon(
+                key: const Key('text-summary-retry-button'),
+                onPressed: () => _requestSummary(retryText),
+                icon: const Icon(Icons.refresh, size: 18),
+                label: const Text('Retry'),
+              ),
+            ],
+          ],
+        );
+      }
+      return Text(
+        'No text available to summarize.',
+        key: const Key('text-summary-empty'),
+        style: TextStyle(
+          fontSize: 15,
+          height: 1.5,
+          color: theme.colorScheme.onSurfaceVariant,
+        ),
+      );
+    }
+
+    return Text(
+      _contentForSelectedTab(data),
+      style: TextStyle(
+        fontSize: 15,
+        height: 1.5,
+        color: theme.colorScheme.onSurface,
+      ),
+    );
+  }
+
   Widget _buildTabPill(String label, int index) {
     final isSelected = _selectedTab == index;
     final theme = Theme.of(context);
     return Expanded(
       child: GestureDetector(
-        onTap: () => setState(() => _selectedTab = index),
+        onTap: () => _selectTab(index),
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 8),
           decoration: BoxDecoration(
