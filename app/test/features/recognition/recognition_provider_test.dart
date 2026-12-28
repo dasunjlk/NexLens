@@ -10,7 +10,7 @@ import 'package:nexlens/features/history/providers/history_provider.dart';
 import 'package:nexlens/features/product/barcode/models/barcode_results.dart';
 import 'package:nexlens/features/product/barcode/services/barcode_decoder_service.dart';
 import 'package:nexlens/features/product/lookup/interfaces/lookup_provider.dart';
-import 'package:nexlens/features/product/lookup/models/lookup_result.dart';
+import 'package:nexlens/features/product/lookup/models/lookup_outcome.dart';
 import 'package:nexlens/features/product/lookup/services/lookup_pipeline.dart';
 import 'package:nexlens/features/recognition/data/recognition_api_client.dart';
 import 'package:nexlens/features/recognition/providers/recognition_provider.dart';
@@ -979,9 +979,9 @@ class _FakeLookupPipeline implements LookupPipeline {
   bool isIsbnBarcode(String barcode) => false;
 
   @override
-  Future<LookupResult?> lookup(String barcode) => throw UnimplementedError();
+  Future<LookupOutcome> lookup(String barcode) => throw UnimplementedError();
 
   @override
-  Future<LookupResult?> lookupBarcode(String barcode) =>
+  Future<LookupOutcome> lookupBarcode(String barcode) =>
       throw UnimplementedError();
 }
