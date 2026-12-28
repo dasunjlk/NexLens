@@ -96,58 +96,88 @@ class CaptureScreen extends ConsumerWidget {
         systemNavigationBarIconBrightness: Brightness.light,
         systemNavigationBarContrastEnforced: false,
       ),
-      child: Scaffold(
-        extendBody: true,
-        extendBodyBehindAppBar: true,
-        backgroundColor: CaptureColors.cameraBackground,
-        body: Stack(
-          children: [
-            LayoutBuilder(
-              builder: (context, constraints) {
-                final windowSize = MediaQuery.sizeOf(context);
-                final availableSize = Size(
-                  constraints.maxWidth.isFinite
-                      ? constraints.maxWidth
-                      : windowSize.width,
-                  constraints.maxHeight.isFinite
-                      ? constraints.maxHeight
-                      : windowSize.height,
-                );
+      child: PopScope(
+        canPop: !isRecognizing,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop && isRecognizing) {
+            ref.read(recognitionProvider.notifier).cancelRecognition();
+          }
+        },
+        child: Scaffold(
+          extendBody: true,
+          extendBodyBehindAppBar: true,
+          backgroundColor: CaptureColors.cameraBackground,
+          body: Stack(
+            children: [
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  final windowSize = MediaQuery.sizeOf(context);
+                  final availableSize = Size(
+                    constraints.maxWidth.isFinite
+                        ? constraints.maxWidth
+                        : windowSize.width,
+                    constraints.maxHeight.isFinite
+                        ? constraints.maxHeight
+                        : windowSize.height,
+                  );
 
-                return OrientationBuilder(
-                  builder: (context, orientation) {
-                    final layout = resolveCaptureLayout(orientation);
-                    final large =
-                        availableSize.shortestSide >= AppBreakpoints.compactMax;
+                  return OrientationBuilder(
+                    builder: (context, orientation) {
+                      final layout = resolveCaptureLayout(orientation);
+                      final large =
+                          availableSize.shortestSide >=
+                          AppBreakpoints.compactMax;
 
-                    return switch (layout) {
-                      CaptureLayoutKind.portrait => _PortraitLayout(
-                        state: captureState,
-                        notifier: captureNotifier,
-                        large: large,
+                      return switch (layout) {
+                        CaptureLayoutKind.portrait => _PortraitLayout(
+                          state: captureState,
+                          notifier: captureNotifier,
+                          large: large,
+                        ),
+                        CaptureLayoutKind.landscape => _LandscapeLayout(
+                          state: captureState,
+                          notifier: captureNotifier,
+                          large: large,
+                        ),
+                      };
+                    },
+                  );
+                },
+              ),
+              if (isRecognizing)
+                Positioned.fill(
+                  child: Stack(
+                    children: [
+                      const ModalBarrier(
+                        dismissible: false,
+                        color: Colors.black45,
                       ),
-                      CaptureLayoutKind.landscape => _LandscapeLayout(
-                        state: captureState,
-                        notifier: captureNotifier,
-                        large: large,
+                      Center(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const CircularProgressIndicator(
+                              key: Key('recognition-loading-indicator'),
+                            ),
+                            const SizedBox(height: AppSpacing.md),
+                            TextButton(
+                              key: const Key('recognition-cancel-button'),
+                              onPressed: () => ref
+                                  .read(recognitionProvider.notifier)
+                                  .cancelRecognition(),
+                              style: TextButton.styleFrom(
+                                foregroundColor: Colors.white,
+                              ),
+                              child: const Text('Cancel'),
+                            ),
+                          ],
+                        ),
                       ),
-                    };
-                  },
-                );
-              },
-            ),
-            if (isRecognizing)
-              const Positioned.fill(
-                child: ColoredBox(
-                  color: Colors.black45,
-                  child: Center(
-                    child: CircularProgressIndicator(
-                      key: Key('recognition-loading-indicator'),
-                    ),
+                    ],
                   ),
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -172,6 +202,7 @@ class CaptureScreen extends ConsumerWidget {
         ? 'ambiguous_margin'
         : 'below_threshold';
 
+    var handled = false;
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -182,6 +213,8 @@ class CaptureScreen extends ConsumerWidget {
             !forceAllDomains && response.generalDescriptionFallback,
         reason: reason,
         onDomainSelected: (domain) {
+          if (handled) return;
+          handled = true;
           Navigator.pop(sheetContext);
           if (state.capturedImagePath != null) {
             ref
@@ -193,10 +226,16 @@ class CaptureScreen extends ConsumerWidget {
           }
         },
         onGeneralDescription: () {
+          if (handled) return;
+          handled = true;
           Navigator.pop(sheetContext);
           _showGeneralFallbackSheet(context, ref, state);
         },
-        onCancel: () => Navigator.pop(sheetContext),
+        onCancel: () {
+          if (handled) return;
+          handled = true;
+          Navigator.pop(sheetContext);
+        },
       ),
     );
   }

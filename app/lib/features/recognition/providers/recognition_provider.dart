@@ -75,8 +75,13 @@ final recognitionProvider =
     );
 
 class RecognitionNotifier extends Notifier<RecognitionState> {
+  int _activeRequestId = 0;
+
   @override
   RecognitionState build() {
+    ref.onDispose(() {
+      _activeRequestId++;
+    });
     return const RecognitionState();
   }
 
@@ -84,6 +89,13 @@ class RecognitionNotifier extends Notifier<RecognitionState> {
     String imagePath, {
     RecognitionDomain? overrideDomain,
   }) async {
+    if (state.isRecognizing) {
+      return;
+    }
+
+    final requestId = ++_activeRequestId;
+    bool isStale() => requestId != _activeRequestId;
+
     state = state.copyWith(
       isRecognizing: true,
       capturedImagePath: imagePath,
@@ -96,6 +108,9 @@ class RecognitionNotifier extends Notifier<RecognitionState> {
 
     try {
       final imageBytes = await File(imagePath).readAsBytes();
+      if (isStale()) {
+        return;
+      }
       if (imageBytes.isEmpty) {
         throw const FormatException('Captured image is empty.');
       }
@@ -103,9 +118,15 @@ class RecognitionNotifier extends Notifier<RecognitionState> {
       final barcodes = await ref
           .read(recognitionBarcodeDecoderProvider)
           .decode(InputImage.fromFilePath(imagePath));
+      if (isStale()) {
+        return;
+      }
       final ocrResult = await ref
           .read(recognitionOcrServiceProvider)
           .recognizeText(imagePath);
+      if (isStale()) {
+        return;
+      }
       final client = ref.read(recognitionApiClientProvider);
       final dynamic rawOcr = ocrResult;
       final ocrMetadata = <String, Object?>{
@@ -159,6 +180,9 @@ class RecognitionNotifier extends Notifier<RecognitionState> {
       );
 
       var response = await client.recognize(prefilterRequest);
+      if (isStale()) {
+        return;
+      }
       var activeInput = prefilterInput;
       if (overrideDomain == null &&
           response.action == RoutingAction.generalDescriptionOnly) {
@@ -169,6 +193,9 @@ class RecognitionNotifier extends Notifier<RecognitionState> {
             strategyId: RouterStrategy.visionClassifier.wireValue,
           ),
         );
+        if (isStale()) {
+          return;
+        }
       }
 
       UnifiedResult? activeResult;
@@ -186,6 +213,9 @@ class RecognitionNotifier extends Notifier<RecognitionState> {
           activeResult = result;
         } else {
           activeResult = await _runLocalPipeline(response, activeInput);
+          if (isStale()) {
+            return;
+          }
           if (activeResult == null) {
             final errors = response.errors.entries
                 .map((entry) => '${entry.key}: ${entry.value}')
@@ -218,6 +248,9 @@ class RecognitionNotifier extends Notifier<RecognitionState> {
         activeResult: activeResult,
         decisionLog: decisionLog,
       );
+      if (isStale()) {
+        return;
+      }
 
       state = state.copyWith(
         isRecognizing: false,
@@ -231,6 +264,9 @@ class RecognitionNotifier extends Notifier<RecognitionState> {
         ]),
       );
     } catch (e) {
+      if (isStale()) {
+        return;
+      }
       state = state.copyWith(
         isRecognizing: false,
         errorMessage: ErrorMessageMapper.toRecognitionMessage(e),
@@ -353,7 +389,17 @@ class RecognitionNotifier extends Notifier<RecognitionState> {
     return null;
   }
 
+  /// Cancels any in-flight recognition request so stale results are ignored.
+  void cancelRecognition() {
+    if (!state.isRecognizing) {
+      return;
+    }
+    _activeRequestId++;
+    state = state.copyWith(isRecognizing: false);
+  }
+
   void reset() {
+    _activeRequestId++;
     state = const RecognitionState();
   }
 }

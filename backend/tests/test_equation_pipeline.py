@@ -246,3 +246,60 @@ def test_equation_pipeline_rejects_unsafe_expressions(payload: str) -> None:
     assert result.payload["error"]
     assert result.confidence <= 0.35
     assert any("Symbolic solve fallback" in w for w in result.warnings)
+
+
+def test_equation_pipeline_solves_unicode_and_simple_latex() -> None:
+    pipeline = EquationPipeline()
+
+    frac_res = pipeline.recognize(
+        PipelineInput(
+            image_reference="frac.png",
+            context=ContextEnvelope(text_context=r"\frac{1}{2}x + 1 = 3"),
+        )
+    )
+    assert frac_res.payload["answer"] == "x = 4"
+
+    sqrt_res = pipeline.recognize(
+        PipelineInput(
+            image_reference="sqrt.png",
+            context=ContextEnvelope(text_context="√x = 4"),
+        )
+    )
+    assert sqrt_res.payload["answer"] == "x = 16"
+
+    sup_res = pipeline.recognize(
+        PipelineInput(
+            image_reference="sup.png",
+            context=ContextEnvelope(text_context="x² - 4 = 0"),
+        )
+    )
+    assert "-2" in sup_res.payload["solutions"]
+    assert "2" in sup_res.payload["solutions"]
+
+
+@pytest.mark.parametrize(
+    ("expr", "expected_error_substr"),
+    [
+        ("∫ x^2 dx", "Integrals"),
+        ("1/0", "Undefined"),
+        ("sin(x^3) + cos(x^2) + exp(x) = x^4", ""),
+    ],
+)
+def test_equation_pipeline_handles_unsupported_and_undefined_gracefully(
+    expr: str,
+    expected_error_substr: str,
+) -> None:
+    pipeline = EquationPipeline()
+    result = pipeline.recognize(
+        PipelineInput(
+            image_reference="edge_eq.png",
+            context=ContextEnvelope(text_context=expr),
+        )
+    )
+
+    assert result.domain is RecognitionDomain.EQUATION
+    assert result.payload["answer"] is None
+    assert result.confidence <= 0.35
+    assert any("Symbolic solve fallback" in w for w in result.warnings)
+    if expected_error_substr:
+        assert expected_error_substr in result.payload["error"]
