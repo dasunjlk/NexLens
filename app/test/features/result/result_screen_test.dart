@@ -1,4 +1,5 @@
 import 'dart:convert';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -225,7 +226,6 @@ void main() {
   });
 
   testWidgets(
-<<<<<<< HEAD
     'tapping Edit on equation card opens pre-filled dialog, fires callback, and updates result',
     (tester) async {
       tester.view.physicalSize = const Size(400, 800);
