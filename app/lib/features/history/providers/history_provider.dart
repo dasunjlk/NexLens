@@ -1,15 +1,31 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../data/local/database_provider.dart';
+import '../../../data/local/vector_store_provider.dart';
 import '../../auth/providers/auth_provider.dart';
 import '../data/history_repository.dart';
+import '../data/history_semantic_index.dart';
 import '../domain/history_item.dart';
+
+final historySemanticIndexProvider = FutureProvider<HistorySemanticIndex>((
+  ref,
+) async {
+  final vectorStore = await ref.watch(vectorStoreProvider.future);
+  final embeddingService = await ref.watch(textEmbeddingServiceProvider.future);
+  return HistorySemanticIndex(
+    vectorStore: vectorStore,
+    embeddingService: embeddingService,
+  );
+});
 
 final historyRepositoryProvider = FutureProvider<HistoryRepository>((
   ref,
 ) async {
   final database = await ref.watch(appDatabaseProvider.future);
-  return HistoryRepository(database: database);
+  return HistoryRepository(
+    database: database,
+    semanticIndexLoader: () => ref.read(historySemanticIndexProvider.future),
+  );
 });
 
 final historyUserIdProvider = Provider<String>((ref) {
