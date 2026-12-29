@@ -19,9 +19,7 @@
     final payload = json['payload'] is Map<String, dynamic>
         ? json['payload'] as Map<String, dynamic>
         : json;
-    final rawDish =
-        (payload['dish_name'] ?? json['label'] ?? json['entity'] ?? '')
-            .toString();
+    final rawDish = (payload['dish_name'] ?? json['label'] ?? json['entity'] ?? '').toString();
     final rawConfidence = json['confidence'] ?? payload['confidence'] ?? 0.0;
     final confidence = rawConfidence is num
         ? rawConfidence.toDouble().clamp(0.0, 1.0)
