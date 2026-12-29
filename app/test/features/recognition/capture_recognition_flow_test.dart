@@ -39,8 +39,9 @@ void main() {
 
     expect(
       find.byKey(const Key('recognition-loading-indicator')),
-      findsOneWidget,
+      findsNothing,
     );
+    expect(find.byKey(const Key('recognition-cancel-button')), findsOneWidget);
   });
 
   testWidgets('CaptureScreen shows SnackBar when recognition fails', (
