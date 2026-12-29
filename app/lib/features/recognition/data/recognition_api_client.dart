@@ -188,6 +188,13 @@ class RecognitionApiClient {
         !baseUri.hasAuthority) {
       throw ArgumentError.value(baseUri, 'baseUrl', 'Must be an absolute URI');
     }
+    if (kReleaseMode && baseUri.scheme != 'https') {
+      throw ArgumentError.value(
+        baseUri,
+        'baseUrl',
+        'Must use HTTPS in release mode.',
+      );
+    }
     if (timeout <= Duration.zero) {
       throw ArgumentError.value(timeout, 'timeout', 'Must be positive');
     }

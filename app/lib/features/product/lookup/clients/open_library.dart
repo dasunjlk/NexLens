@@ -11,6 +11,7 @@ class OpenLibraryClient {
   static const defaultUserAgent =
       'NexLens/1.0 (https://github.com/dasunjlk/NexLens)';
   static const defaultTimeout = Duration(seconds: 10);
+  static const _retryableStatusCodes = {500, 502, 503, 504};
 
   OpenLibraryClient({
     http.Client? client,
@@ -21,6 +22,10 @@ class OpenLibraryClient {
   final http.Client _client;
   final String userAgent;
   final Duration timeout;
+
+  void close() {
+    _client.close();
+  }
 
   Future<BookInfo?> getBookByIsbn(String isbn) async {
     try {
@@ -42,12 +47,33 @@ class OpenLibraryClient {
     final uri = Uri.https('openlibrary.org', '/isbn/$normalizedIsbn.json');
 
     try {
-      final response = await _client
-          .get(
-            uri,
-            headers: {'Accept': 'application/json', 'User-Agent': userAgent},
-          )
-          .timeout(timeout);
+      var retryCount = 0;
+      late http.Response response;
+      while (true) {
+        try {
+          response = await _client
+              .get(
+                uri,
+                headers: {
+                  'Accept': 'application/json',
+                  'User-Agent': userAgent,
+                },
+              )
+              .timeout(timeout);
+        } on TimeoutException {
+          if (retryCount == 0) {
+            retryCount++;
+            continue;
+          }
+          rethrow;
+        }
+        if (retryCount == 0 &&
+            _retryableStatusCodes.contains(response.statusCode)) {
+          retryCount++;
+          continue;
+        }
+        break;
+      }
       if (response.statusCode == 429) {
         throw LookupFailure(
           LookupFailureType.rateLimited,
