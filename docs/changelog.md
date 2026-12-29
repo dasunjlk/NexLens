@@ -3,6 +3,20 @@
 App releases are tagged `v<sprint>` at sprint end [Sprint Plan §1]; release notes per release are
 also delivered with the APK [SRS §2.6 Release notes].
 
+## [Unreleased] — SP03 (T039, #52)
+
+### Added
+- Added `VectorStore`, `HistoryVectorEntry`, `VectorSearchMatch`, `VectorSourceType`, L2 normalization/cosine similarity helpers, and `InMemoryVectorStore` (`app/lib/data/local/vector_store.dart`).
+- Added `ObjectBoxVectorStore` and `HistoryVectorRecord` entity with 384-dimensional HNSW cosine index (`app/lib/data/local/objectbox_vector_store.dart`, `app/lib/objectbox.g.dart`, `app/lib/objectbox-model.json`) plus `vectorStoreProvider` and `textEmbeddingServiceProvider` (`app/lib/data/local/vector_store_provider.dart`) (HLD §4.2, §5.4).
+- Added `TextEmbeddingService`, `EmbeddingConfig`, `buildIndexableTextFromResult`, `LiteRtTextEmbeddingService` (WordPiece + `tflite_flutter`), and `HashingFallbackTextEmbeddingService` (`app/lib/ml/text_embedding_service.dart`) (AI/ML §4.4, §5).
+- Added `HistorySemanticIndex` (`app/lib/features/history/data/history_semantic_index.dart`) supporting per-profile indexing, capture deletion, model-version stale vector rebuild (`SRS DR-05`), and top-*k* similarity search.
+- Added unit tests in `app/test/data/local/vector_store_test.dart`, `app/test/ml/text_embedding_service_test.dart`, and `app/test/features/history/history_semantic_index_test.dart`, plus `docs/learning/T039_Study_Note.md`.
+
+### Changed
+- Updated `HistoryRepository` (`app/lib/features/history/data/history_repository.dart`) and `historyRepositoryProvider` (`app/lib/features/history/providers/history_provider.dart`) to index recognition results on save and purge vectors on capture deletion (SRS FR-100).
+- Updated `localUserDataCleanerProvider` (`app/lib/features/auth/providers/auth_provider.dart`) to purge all profile vectors on account deletion (SRS FR-07; HLD §7.4).
+- Added `objectbox`, `objectbox_flutter_libs`, `tflite_flutter`, and `objectbox_generator` to `app/pubspec.yaml`.
+
 ## [Unreleased] — SP02 Hotfix (BUG-036, #204)
 
 ### Added
