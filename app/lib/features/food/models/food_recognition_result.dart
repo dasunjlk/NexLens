@@ -4,6 +4,7 @@ class FoodRecognitionResult {
     required this.confidence,
     this.ingredients = const [],
     this.dietaryNotes = const [],
+    this.recipe = '',
     this.warnings = const [],
     this.isEstimateOnly = true,
   });
@@ -12,6 +13,7 @@ class FoodRecognitionResult {
   final double confidence;
   final List<String> ingredients;
   final List<String> dietaryNotes;
+  final String recipe;
   final List<String> warnings;
   final bool isEstimateOnly;
 
@@ -26,6 +28,7 @@ class FoodRecognitionResult {
     final confidence = rawConfidence is num
         ? rawConfidence.toDouble().clamp(0.0, 1.0)
         : (double.tryParse(rawConfidence.toString()) ?? 0.0).clamp(0.0, 1.0);
+    final rawRecipe = payload['recipe'] ?? json['recipe'] ?? '';
 
     List<String> readStringList(dynamic value) {
       if (value is! List) return const [];
@@ -40,6 +43,7 @@ class FoodRecognitionResult {
       confidence: confidence,
       ingredients: readStringList(payload['ingredients']),
       dietaryNotes: readStringList(payload['dietary_notes']),
+      recipe: rawRecipe.toString().trim(),
       warnings: readStringList(json['warnings'] ?? payload['warnings']),
       isEstimateOnly: payload['is_estimate_only'] is bool
           ? payload['is_estimate_only'] as bool

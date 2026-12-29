@@ -61,7 +61,7 @@ def create_app(
     except Exception as exc:
         logger.critical("Failed to register EquationPipeline: %s", exc, exc_info=True)
         application.state.equation_pipeline_error = str(exc)
-    application.state.pipeline_degraded = True
+        application.state.pipeline_degraded = True
     try:
         from app.services.food_pipeline import FoodPipeline
 
