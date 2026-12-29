@@ -12,6 +12,8 @@ import '../../../domain/pipeline/contracts.dart';
 import '../../auth/providers/auth_provider.dart';
 import '../../history/providers/history_provider.dart';
 import '../../product/barcode/services/barcode_decoder_service.dart';
+import '../../product/lookup/clients/open_food_facts.dart';
+import '../../product/lookup/clients/open_library.dart';
 import '../../product/lookup/repositories/cached_lookup_repository.dart';
 import '../../product/lookup/services/lookup_pipeline.dart';
 import '../../router/uncertainty_policy.dart';
@@ -62,7 +64,15 @@ final recognitionLookupPipelineProvider = FutureProvider<LookupPipeline>((
   ref,
 ) async {
   final database = await ref.watch(appDatabaseProvider.future);
-  final repository = CachedLookupRepository(database: database);
+  final openFoodFactsClient = OpenFoodFactsClient();
+  ref.onDispose(openFoodFactsClient.close);
+  final openLibraryClient = OpenLibraryClient();
+  ref.onDispose(openLibraryClient.close);
+  final repository = CachedLookupRepository(
+    database: database,
+    openFoodFactsClient: openFoodFactsClient,
+    openLibraryClient: openLibraryClient,
+  );
   return LookupPipeline(
     cachedLookupRepository: repository,
     barcodeDecoder: ref.read(recognitionBarcodeDecoderProvider),
