@@ -238,9 +238,13 @@ class MockEquationData {
       for (final rawStep in rawSteps) {
         if (rawStep is Map) {
           final step = Map<String, Object?>.from(rawStep);
+          final stepValue = step['step'];
+          final stepText = stepValue is String
+              ? _string(stepValue)
+              : stepValue?.toString();
           final title =
               _string(step['title']) ??
-              (_string(step['step']) == null ? null : 'Step ${step['step']}');
+              (stepText == null ? null : 'Step $stepText');
           final detail = _string(step['detail']);
           final math = _string(step['math']);
           steps.add({
