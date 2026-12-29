@@ -157,27 +157,22 @@ class CaptureScreen extends ConsumerWidget {
                     children: [
                       const ModalBarrier(
                         dismissible: false,
-                        color: Colors.black45,
+                        color: Colors.black26,
                       ),
-                      Center(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const CircularProgressIndicator(
-                              key: Key('recognition-loading-indicator'),
+                      Align(
+                        alignment: Alignment.topCenter,
+                        child: Padding(
+                          padding: const EdgeInsets.only(top: AppSpacing.xl),
+                          child: TextButton(
+                            key: const Key('recognition-cancel-button'),
+                            onPressed: () => ref
+                                .read(recognitionProvider.notifier)
+                                .cancelRecognition(),
+                            style: TextButton.styleFrom(
+                              foregroundColor: Colors.white,
                             ),
-                            const SizedBox(height: AppSpacing.md),
-                            TextButton(
-                              key: const Key('recognition-cancel-button'),
-                              onPressed: () => ref
-                                  .read(recognitionProvider.notifier)
-                                  .cancelRecognition(),
-                              style: TextButton.styleFrom(
-                                foregroundColor: Colors.white,
-                              ),
-                              child: const Text('Cancel'),
-                            ),
-                          ],
+                            child: const Text('Cancel'),
+                          ),
                         ),
                       ),
                     ],

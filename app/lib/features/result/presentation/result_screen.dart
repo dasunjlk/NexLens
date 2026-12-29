@@ -11,6 +11,7 @@ import 'widgets/equation_result_card.dart';
 import 'widgets/flora_fauna_result_card.dart';
 import 'widgets/food_result_card.dart';
 import 'widgets/product_result_card.dart';
+import 'widgets/result_empty_state.dart';
 import 'widgets/result_top_bar.dart';
 import 'widgets/text_result_card.dart';
 
@@ -239,38 +240,24 @@ class _ResultScreenState extends State<ResultScreen> {
   Widget _buildActiveDomainCard() {
     final activeResult = _currentResult;
     final activeDomain = activeResult?.domain;
-    if (activeDomain != null) {
-      switch (activeDomain) {
-        case RecognitionDomain.text:
-          return TextResultCard(result: activeResult);
-        case RecognitionDomain.equation:
-          return EquationResultCard(
-            result: activeResult,
-            isSolving: _isSolvingEquation,
-            onEditExpression: _handleEditEquation,
-          );
-        case RecognitionDomain.packagedProduct:
-          return ProductResultCard(result: activeResult);
-        case RecognitionDomain.preparedFood:
-          return const FoodResultCard();
-        case RecognitionDomain.floraFauna:
-          return const FloraFaunaResultCard();
-      }
+    if (activeResult == null || activeDomain == null) {
+      return const ResultEmptyState();
     }
 
-    switch (widget.domain) {
-      case ResultDomain.product:
-        return const ProductResultCard();
-      case ResultDomain.text:
-        return const TextResultCard();
-      case ResultDomain.equation:
+    switch (activeDomain) {
+      case RecognitionDomain.text:
+        return TextResultCard(result: activeResult);
+      case RecognitionDomain.equation:
         return EquationResultCard(
+          result: activeResult,
           isSolving: _isSolvingEquation,
           onEditExpression: _handleEditEquation,
         );
-      case ResultDomain.food:
+      case RecognitionDomain.packagedProduct:
+        return ProductResultCard(result: activeResult);
+      case RecognitionDomain.preparedFood:
         return const FoodResultCard();
-      case ResultDomain.flora:
+      case RecognitionDomain.floraFauna:
         return const FloraFaunaResultCard();
     }
   }
