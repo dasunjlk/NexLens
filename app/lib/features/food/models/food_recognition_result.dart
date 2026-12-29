@@ -19,15 +19,21 @@
     final payload = json['payload'] is Map<String, dynamic>
         ? json['payload'] as Map<String, dynamic>
         : json;
-    final rawDish = (payload['dish_name'] ?? json['label'] ?? json['entity'] ?? '').toString();
-    final rawConfidence = json['confidence'] ?? payload['confidence'] ?? 0.0;
+    final rawDish =
+        (payload['dish_name'] ?? json['label'] ?? json['entity'] ?? '')
+            .toString();
+    final rawConfidence =
+        json['confidence'] ?? payload['confidence'] ?? 0.0;
     final confidence = rawConfidence is num
         ? rawConfidence.toDouble().clamp(0.0, 1.0)
         : (double.tryParse(rawConfidence.toString()) ?? 0.0).clamp(0.0, 1.0);
 
     List<String> readStringList(dynamic value) {
       if (value is! List) return const [];
-      return value.map((e) => e.toString()).where((e) => e.trim().isNotEmpty).toList();
+      return value
+          .map((e) => e.toString())
+          .where((e) => e.trim().isNotEmpty)
+          .toList();
     }
 
     return FoodRecognitionResult(
