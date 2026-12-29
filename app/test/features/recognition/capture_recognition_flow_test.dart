@@ -6,8 +6,10 @@ import 'package:nexlens/features/capture/presentation/capture_screen.dart';
 import 'package:nexlens/features/capture/presentation/widgets/shutter_controls.dart';
 import 'package:nexlens/features/recognition/data/recognition_api_client.dart';
 import 'package:nexlens/features/recognition/domain/recognition_state.dart';
+import 'package:nexlens/features/recognition/presentation/widgets/dev_domain_selector.dart';
 import 'package:nexlens/features/recognition/presentation/widgets/general_fallback_sheet.dart';
 import 'package:nexlens/features/recognition/presentation/widgets/uncertainty_dialog.dart';
+import 'package:nexlens/features/recognition/providers/dev_mode_provider.dart';
 import 'package:nexlens/features/recognition/providers/recognition_provider.dart';
 import 'package:nexlens/features/result/presentation/result_screen.dart';
 import 'package:nexlens/features/router/uncertainty_policy.dart';
@@ -37,8 +39,9 @@ void main() {
 
     expect(
       find.byKey(const Key('recognition-loading-indicator')),
-      findsOneWidget,
+      findsNothing,
     );
+    expect(find.byKey(const Key('recognition-cancel-button')), findsOneWidget);
   });
 
   testWidgets('CaptureScreen shows SnackBar when recognition fails', (
@@ -208,6 +211,48 @@ void main() {
     await tester.tap(find.byKey(const Key('capture-shutter')));
     expect(shutterTaps, 0);
   });
+
+  testWidgets('CaptureScreen hides DevDomainSelector when dev mode is off', (
+    tester,
+  ) async {
+    final notifier = _TestRecognitionNotifier();
+    await pumpCaptureWithNotifier(tester, notifier);
+
+    expect(find.byType(DevDomainSelector), findsNothing);
+  });
+
+  testWidgets(
+    'CaptureScreen shows DevDomainSelector when dev mode is enabled and updates manual baseline',
+    (tester) async {
+      final notifier = _TestRecognitionNotifier();
+      final container = ProviderContainer(
+        overrides: [
+          recognitionProvider.overrideWith(() => notifier),
+          devModeEnabledProvider.overrideWithValue(true),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: const MaterialApp(home: CaptureScreen()),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byType(DevDomainSelector), findsOneWidget);
+      expect(container.read(devManualDomainProvider), isNull);
+
+      await tester.tap(find.byKey(const Key('dev-domain-chip-equation')));
+      await tester.pumpAndSettle();
+
+      expect(
+        container.read(devManualDomainProvider),
+        RecognitionDomain.equation,
+      );
+    },
+  );
 }
 
 class _TestRecognitionNotifier extends RecognitionNotifier {

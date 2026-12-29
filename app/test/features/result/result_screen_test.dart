@@ -8,10 +8,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nexlens/core/theme/app_theme.dart';
 import 'package:nexlens/domain/pipeline/contracts.dart';
 import 'package:nexlens/features/recognition/data/recognition_api_client.dart';
+import 'package:nexlens/features/recognition/domain/recognition_state.dart';
+import 'package:nexlens/features/recognition/presentation/widgets/uncertainty_dialog.dart';
 import 'package:nexlens/features/recognition/providers/recognition_provider.dart';
 import 'package:nexlens/features/result/domain/mock_result_data.dart';
 import 'package:nexlens/features/result/presentation/result_screen.dart';
 import 'package:nexlens/features/result/presentation/widgets/equation_result_card.dart';
+import 'package:nexlens/features/router/uncertainty_policy.dart';
 import 'package:nexlens/features/result/presentation/widgets/flora_fauna_result_card.dart';
 import 'package:nexlens/features/result/presentation/widgets/food_result_card.dart';
 import 'package:nexlens/features/result/presentation/widgets/product_result_card.dart';
@@ -756,6 +759,65 @@ void main() {
   );
 
   testWidgets(
+    'ResultScreen switches domain via overflow menu, re-invokes with overrideDomain, and logs overridden == true',
+    (tester) async {
+      tester.view.physicalSize = const Size(400, 800);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      final notifier = _OverrideTestRecognitionNotifier();
+      final container = ProviderContainer(
+        overrides: [recognitionProvider.overrideWith(() => notifier)],
+      );
+      addTearDown(container.dispose);
+
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: MaterialApp(
+            home: ResultScreen(
+              imagePath: 'capture.jpg',
+              result: UnifiedResult(
+                domain: RecognitionDomain.text,
+                label: 'Misclassified Text',
+                payload: const {'transcription': 'x + 2 = 5'},
+                confidence: 0.72,
+                dataSource: SourceAttribution(
+                  sourceName: 'On-device OCR',
+                  sourceType: 'on_device_ocr',
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Transcript'), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('result-overflow-menu')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Wrong type? Switch domain'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('result-switch-domain-item')));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(UncertaintyDialog), findsOneWidget);
+      await tester.tap(find.text('Equation'));
+      await tester.pumpAndSettle();
+
+      expect(notifier.lastImagePath, 'capture.jpg');
+      expect(notifier.lastOverrideDomain, RecognitionDomain.equation);
+      expect(
+        container.read(recognitionProvider).lastRoutingLog?.overridden,
+        isTrue,
+      );
+      expect(find.text('x + 2 = 5'), findsOneWidget);
+      expect(find.text('Subtract 2 from both sides.'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
     'EquationResultCard renders long step math without overflow at 360x640',
     (tester) async {
       tester.view.physicalSize = const Size(360, 640);
@@ -838,4 +900,51 @@ void main() {
       expect(data.solutionSteps[2]['step'], 'Solution step');
     },
   );
+}
+
+class _OverrideTestRecognitionNotifier extends RecognitionNotifier {
+  String? lastImagePath;
+  RecognitionDomain? lastOverrideDomain;
+
+  @override
+  RecognitionState build() => const RecognitionState();
+
+  @override
+  Future<void> recognizeImage(
+    String imagePath, {
+    RecognitionDomain? overrideDomain,
+  }) async {
+    lastImagePath = imagePath;
+    lastOverrideDomain = overrideDomain;
+    final updatedResult = UnifiedResult(
+      domain: overrideDomain ?? RecognitionDomain.equation,
+      label: 'Equation',
+      payload: const {
+        'parsed_expression': 'x + 2 = 5',
+        'answer': 'x = 3',
+        'steps': [
+          {
+            'title': 'Subtract 2',
+            'detail': 'Subtract 2 from both sides.',
+            'math': 'x = 3',
+          },
+        ],
+      },
+      confidence: 1.0,
+      dataSource: SourceAttribution(sourceName: 'SymPy', sourceType: 'solver'),
+    );
+    final log = RoutingDecisionLog(
+      strategy: RouterStrategy.manualOverride,
+      topConfidence: 1.0,
+      threshold: 0.5,
+      action: RoutingAction.autoDispatch,
+      selectedDomains: [overrideDomain ?? RecognitionDomain.equation],
+      overridden: overrideDomain != null,
+    );
+    state = state.copyWith(
+      capturedImagePath: imagePath,
+      activeResult: updatedResult,
+      routingLogs: [...state.routingLogs, log],
+    );
+  }
 }
