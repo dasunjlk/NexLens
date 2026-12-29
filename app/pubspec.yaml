@@ -23,6 +23,9 @@ dependencies:
   camera: ^0.12.0
   image: ^4.2.0
   image_picker: ^1.2.4
+  objectbox: ^5.3.2
+  objectbox_flutter_libs: ^5.3.2
+  tflite_flutter: ^0.12.1
 
 dev_dependencies:
   flutter_test:
@@ -31,6 +34,7 @@ dev_dependencies:
   camera_platform_interface: ^2.15.1
   drift_dev: ^2.20.0
   build_runner: ^2.4.11
+  objectbox_generator: ^5.3.2
 
 flutter:
   uses-material-design: true

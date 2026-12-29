@@ -3744,16 +3744,7 @@ class $$UserProfilesTableTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map(
-                (e) => (
-                  e.readTable<$UserProfilesTable, UserProfile>(table),
-                  BaseReferences<
-                    _$AppDatabase,
-                    $UserProfilesTable,
-                    UserProfile
-                  >(db, table, e),
-                ),
-              )
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -4216,7 +4207,7 @@ class $$CapturesTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable<$CapturesTable, Capture>(table),
+                  e.readTable(table),
                   $$CapturesTableReferences(db, table, e),
                 ),
               )
@@ -4238,11 +4229,10 @@ class $$CapturesTableTableManager
                   getPrefetchedDataCallback: (items) async {
                     return [
                       if (recognitionResultsRefs)
-                        await $_getPrefetchedDataByColumns<
+                        await $_getPrefetchedData<
                           Capture,
                           $CapturesTable,
-                          RecognitionResult,
-                          $RecognitionResultsTable
+                          RecognitionResult
                         >(
                           currentTable: table,
                           referencedTable: $$CapturesTableReferences
@@ -4253,16 +4243,17 @@ class $$CapturesTableTableManager
                                 table,
                                 p0,
                               ).recognitionResultsRefs,
-                          currentColumn: 'id',
-                          referencedColumn: 'capture_id',
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.captureId == item.id,
+                              ),
                           typedResults: items,
                         ),
                       if (conversationMessagesRefs)
-                        await $_getPrefetchedDataByColumns<
+                        await $_getPrefetchedData<
                           Capture,
                           $CapturesTable,
-                          ConversationMessage,
-                          $ConversationMessagesTable
+                          ConversationMessage
                         >(
                           currentTable: table,
                           referencedTable: $$CapturesTableReferences
@@ -4273,16 +4264,17 @@ class $$CapturesTableTableManager
                                 table,
                                 p0,
                               ).conversationMessagesRefs,
-                          currentColumn: 'id',
-                          referencedColumn: 'capture_id',
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.captureId == item.id,
+                              ),
                           typedResults: items,
                         ),
                       if (routingDecisionLogsRefs)
-                        await $_getPrefetchedDataByColumns<
+                        await $_getPrefetchedData<
                           Capture,
                           $CapturesTable,
-                          RoutingDecisionLog,
-                          $RoutingDecisionLogsTable
+                          RoutingDecisionLog
                         >(
                           currentTable: table,
                           referencedTable: $$CapturesTableReferences
@@ -4293,8 +4285,10 @@ class $$CapturesTableTableManager
                                 table,
                                 p0,
                               ).routingDecisionLogsRefs,
-                          currentColumn: 'id',
-                          referencedColumn: 'capture_id',
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.captureId == item.id,
+                              ),
                           typedResults: items,
                         ),
                     ];
@@ -4687,9 +4681,7 @@ class $$RecognitionResultsTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable<$RecognitionResultsTable, RecognitionResult>(
-                    table,
-                  ),
+                  e.readTable(table),
                   $$RecognitionResultsTableReferences(db, table, e),
                 ),
               )
@@ -5036,9 +5028,7 @@ class $$ConversationMessagesTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable<$ConversationMessagesTable, ConversationMessage>(
-                    table,
-                  ),
+                  e.readTable(table),
                   $$ConversationMessagesTableReferences(db, table, e),
                 ),
               )
@@ -5254,16 +5244,7 @@ class $$ApiCachesTableTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map(
-                (e) => (
-                  e.readTable<$ApiCachesTable, ApiCache>(table),
-                  BaseReferences<_$AppDatabase, $ApiCachesTable, ApiCache>(
-                    db,
-                    table,
-                    e,
-                  ),
-                ),
-              )
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -5468,16 +5449,7 @@ class $$CostLogsTableTableManager
                 createdAt: createdAt,
               ),
           withReferenceMapper: (p0) => p0
-              .map(
-                (e) => (
-                  e.readTable<$CostLogsTable, CostLog>(table),
-                  BaseReferences<_$AppDatabase, $CostLogsTable, CostLog>(
-                    db,
-                    table,
-                    e,
-                  ),
-                ),
-              )
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -5670,16 +5642,7 @@ class $$ConsentRecordsTableTableManager
                 updatedAt: updatedAt,
               ),
           withReferenceMapper: (p0) => p0
-              .map(
-                (e) => (
-                  e.readTable<$ConsentRecordsTable, ConsentRecord>(table),
-                  BaseReferences<
-                    _$AppDatabase,
-                    $ConsentRecordsTable,
-                    ConsentRecord
-                  >(db, table, e),
-                ),
-              )
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -6106,9 +6069,7 @@ class $$RoutingDecisionLogsTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable<$RoutingDecisionLogsTable, RoutingDecisionLog>(
-                    table,
-                  ),
+                  e.readTable(table),
                   $$RoutingDecisionLogsTableReferences(db, table, e),
                 ),
               )
