@@ -4,7 +4,7 @@ import asyncio
 import base64
 import binascii
 import json
-from typing import Any
+from typing import Any, Literal
 
 from app.schemas.contracts import (
     PipelineInput,
@@ -28,7 +28,10 @@ FOOD_EXTRACTION_SCHEMA: dict[str, Any] = {
     "required": ["dish_name", "confidence"],
 }
 
-_ALLOWED_MIME_TYPES = {"image/jpeg", "image/png", "image/webp"}
+FoodImageMimeType = Literal["image/jpeg", "image/png", "image/webp"]
+_ALLOWED_MIME_TYPES: frozenset[FoodImageMimeType] = frozenset(
+    {"image/jpeg", "image/png", "image/webp"}
+)
 
 
 class FoodPipeline(BasePipeline):
@@ -137,14 +140,20 @@ class FoodPipeline(BasePipeline):
         return None
 
     @staticmethod
-    def _extract_image_payload(image_ref: str) -> tuple[str | None, str | None]:
-        mime_type: str | None = None
+    def _extract_image_payload(
+        image_ref: str,
+    ) -> tuple[str | None, FoodImageMimeType | None]:
+        mime_type: FoodImageMimeType | None = None
         candidate = image_ref.strip()
         if candidate.startswith("data:") and ";base64," in candidate:
             header, payload = candidate.split(";base64,", 1)
             raw_mime = header[5:].strip().lower()
-            if raw_mime in _ALLOWED_MIME_TYPES:
-                mime_type = raw_mime
+            if raw_mime == "image/jpeg":
+                mime_type = "image/jpeg"
+            elif raw_mime == "image/png":
+                mime_type = "image/png"
+            elif raw_mime == "image/webp":
+                mime_type = "image/webp"
             candidate = payload.strip()
 
         if not candidate:
@@ -157,7 +166,10 @@ class FoodPipeline(BasePipeline):
             reencoded = base64.b64encode(decoded).decode("ascii")
             if reencoded != candidate.replace("\n", "").replace("\r", ""):
                 return None, None
-            return reencoded, mime_type or "image/jpeg"
+            resolved_mime: FoodImageMimeType = (
+                mime_type if mime_type is not None else "image/jpeg"
+            )
+            return reencoded, resolved_mime
         except (binascii.Error, ValueError, TypeError):
             return None, None
 
@@ -165,7 +177,7 @@ class FoodPipeline(BasePipeline):
         self,
         image_ref: str,
         image_b64: str | None,
-        mime_type: str | None,
+        mime_type: FoodImageMimeType | None,
     ) -> dict[str, Any]:
         assert self._gemini_client is not None
         prompt = (
