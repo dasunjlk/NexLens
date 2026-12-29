@@ -5,6 +5,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
+from app.config import get_settings
 from app.schemas.contracts import (
     PipelineInput,
     RecognitionDomain,
@@ -53,6 +54,11 @@ class GeminiGenerateRequest(BaseModel):
     def validate_image_base64(cls, value: str | None) -> str | None:
         if value is None:
             return None
+        max_len = get_settings().max_image_base64_length
+        if len(value) > max_len:
+            raise ValueError(
+                f"image_base64 exceeds maximum allowed length of {max_len} characters"
+            )
         try:
             base64.b64decode(value, validate=True)
         except (binascii.Error, ValueError) as exc:
@@ -97,6 +103,17 @@ class RecognizeRequest(BaseModel):
     threshold: float | None = Field(default=None, ge=0.0, le=1.0)
     override_domain: RecognitionDomain | None = None
 
+    @model_validator(mode="after")
+    def validate_metadata_image_size(self) -> "RecognizeRequest":
+        raw_image_b64 = self.input.context.metadata.get("image_base64")
+        if isinstance(raw_image_b64, str):
+            max_len = get_settings().max_image_base64_length
+            if len(raw_image_b64) > max_len:
+                raise ValueError(
+                    f"image_base64 exceeds maximum allowed length of {max_len} characters"
+                )
+        return self
+
 
 class RecognizeResponse(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
@@ -105,6 +122,7 @@ class RecognizeResponse(BaseModel):
     router_output: RouterOutput
     prompt_candidates: list[RouterCandidate] = Field(default_factory=list)
     general_description_fallback: bool = True
+    decision_reason: str | None = None
     results: dict[str, UnifiedResult] = Field(default_factory=dict)
     errors: dict[str, str] = Field(default_factory=dict)
     router_warnings: list[str] = Field(default_factory=list)

@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:camera_platform_interface/camera_platform_interface.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -9,6 +12,7 @@ import 'package:nexlens/features/capture/presentation/widgets/camera_top_bar.dar
 import 'package:nexlens/features/capture/presentation/widgets/flash_button.dart';
 import 'package:nexlens/features/capture/presentation/widgets/mode_selector.dart';
 import 'package:nexlens/features/capture/presentation/widgets/shutter_controls.dart';
+import 'package:nexlens/features/capture/providers/capture_provider.dart';
 
 void main() {
   Future<void> pumpCapture(
@@ -414,4 +418,151 @@ void main() {
     expect(find.byIcon(Icons.flash_off), findsOneWidget);
     expect(find.byIcon(Icons.flash_on), findsNothing);
   });
+
+  testWidgets('gallery button invokes gallery picker without stub snackbar', (
+    tester,
+  ) async {
+    var pickerCalls = 0;
+    tester.view.physicalSize = const Size(360, 800);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          galleryImagePickerProvider.overrideWithValue(() async {
+            pickerCalls++;
+            return null;
+          }),
+        ],
+        child: const MaterialApp(
+          home: MediaQuery(
+            data: MediaQueryData(size: Size(360, 800)),
+            child: CaptureScreen(),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final galleryInkWell = tester.widget<InkWell>(
+      find.descendant(
+        of: find.byKey(const Key('gallery-control')),
+        matching: find.byType(InkWell),
+      ),
+    );
+    expect(galleryInkWell.onTap, isNotNull);
+
+    await tester.tap(find.byKey(const Key('gallery-control')));
+    await tester.pumpAndSettle();
+
+    expect(pickerCalls, 1);
+    expect(find.text('Gallery picker opened'), findsNothing);
+  });
+
+  testWidgets(
+    'CaptureScreen pauses camera on background and re-initializes on resume',
+    (tester) async {
+      final originalPlatform = CameraPlatform.instance;
+      final fakePlatform = _LifecycleFakeCameraPlatform();
+      CameraPlatform.instance = fakePlatform;
+      addTearDown(() => CameraPlatform.instance = originalPlatform);
+
+      await pumpCapture(tester, size: const Size(360, 800));
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(CaptureScreen)),
+      );
+
+      expect(fakePlatform.createCount, 1);
+      expect(container.read(captureProvider).isCameraInitialized, isTrue);
+
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      await tester.pumpAndSettle();
+
+      expect(fakePlatform.disposeCount, 1);
+      expect(container.read(captureProvider).isCameraInitialized, isFalse);
+      expect(container.read(captureProvider).controller, isNull);
+
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pumpAndSettle();
+
+      expect(fakePlatform.createCount, 2);
+      expect(container.read(captureProvider).isCameraInitialized, isTrue);
+      expect(container.read(captureProvider).controller, isNotNull);
+    },
+  );
+}
+
+class _LifecycleFakeCameraPlatform extends CameraPlatform {
+  int createCount = 0;
+  int disposeCount = 0;
+  int _nextId = 1;
+
+  final _initializedController =
+      StreamController<CameraInitializedEvent>.broadcast();
+  final _closingController = StreamController<CameraClosingEvent>.broadcast();
+  final _errorController = StreamController<CameraErrorEvent>.broadcast();
+  final _orientationController =
+      StreamController<DeviceOrientationChangedEvent>.broadcast();
+
+  @override
+  Future<List<CameraDescription>> availableCameras() async => const [
+    CameraDescription(
+      name: 'back',
+      lensDirection: CameraLensDirection.back,
+      sensorOrientation: 90,
+    ),
+  ];
+
+  @override
+  Future<int> createCameraWithSettings(
+    CameraDescription cameraDescription,
+    MediaSettings? mediaSettings,
+  ) async {
+    createCount++;
+    return _nextId++;
+  }
+
+  @override
+  Future<void> initializeCamera(
+    int cameraId, {
+    ImageFormatGroup imageFormatGroup = ImageFormatGroup.unknown,
+  }) async {
+    _initializedController.add(
+      CameraInitializedEvent(
+        cameraId,
+        1920,
+        1080,
+        ExposureMode.auto,
+        true,
+        FocusMode.auto,
+        true,
+      ),
+    );
+  }
+
+  @override
+  Widget buildPreview(int cameraId) => const SizedBox.expand();
+
+  @override
+  Stream<CameraInitializedEvent> onCameraInitialized(int cameraId) =>
+      _initializedController.stream.where((e) => e.cameraId == cameraId);
+
+  @override
+  Stream<CameraClosingEvent> onCameraClosing(int cameraId) =>
+      _closingController.stream.where((e) => e.cameraId == cameraId);
+
+  @override
+  Stream<CameraErrorEvent> onCameraError(int cameraId) =>
+      _errorController.stream.where((e) => e.cameraId == cameraId);
+
+  @override
+  Stream<DeviceOrientationChangedEvent> onDeviceOrientationChanged() =>
+      _orientationController.stream;
+
+  @override
+  Future<void> dispose(int cameraId) async {
+    disposeCount++;
+  }
 }

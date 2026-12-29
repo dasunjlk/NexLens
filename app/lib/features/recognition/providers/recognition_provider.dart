@@ -75,8 +75,13 @@ final recognitionProvider =
     );
 
 class RecognitionNotifier extends Notifier<RecognitionState> {
+  int _activeRequestId = 0;
+
   @override
   RecognitionState build() {
+    ref.onDispose(() {
+      _activeRequestId++;
+    });
     return const RecognitionState();
   }
 
@@ -84,6 +89,13 @@ class RecognitionNotifier extends Notifier<RecognitionState> {
     String imagePath, {
     RecognitionDomain? overrideDomain,
   }) async {
+    if (state.isRecognizing) {
+      return;
+    }
+
+    final requestId = ++_activeRequestId;
+    bool isStale() => requestId != _activeRequestId;
+
     state = state.copyWith(
       isRecognizing: true,
       capturedImagePath: imagePath,
@@ -96,6 +108,9 @@ class RecognitionNotifier extends Notifier<RecognitionState> {
 
     try {
       final imageBytes = await File(imagePath).readAsBytes();
+      if (isStale()) {
+        return;
+      }
       if (imageBytes.isEmpty) {
         throw const FormatException('Captured image is empty.');
       }
@@ -103,44 +118,84 @@ class RecognitionNotifier extends Notifier<RecognitionState> {
       final barcodes = await ref
           .read(recognitionBarcodeDecoderProvider)
           .decode(InputImage.fromFilePath(imagePath));
+      if (isStale()) {
+        return;
+      }
       final ocrResult = await ref
           .read(recognitionOcrServiceProvider)
           .recognizeText(imagePath);
+      if (isStale()) {
+        return;
+      }
       final client = ref.read(recognitionApiClientProvider);
-      final context = ContextEnvelope(
-        sceneImageReference: imagePath,
-        textContext: ocrResult.text,
-        metadata: {
-          'image_base64': base64Encode(imageBytes),
-          'image_mime_type': 'image/jpeg',
-          'barcodes': barcodes
-              .map(
-                (barcode) => {
-                  'value': barcode.value,
-                  'format': barcode.format,
-                  'is_valid': barcode.isValid,
-                },
-              )
-              .toList(growable: false),
-          'ocr': {'text': ocrResult.text, 'blocks': ocrResult.blocks},
-        },
+      final dynamic rawOcr = ocrResult;
+      final ocrMetadata = <String, Object?>{
+        'text': ocrResult.text,
+        'blocks': ocrResult.blocks,
+        'region_boxes': _serializeRects(_tryReadDynamic(rawOcr, 'regionBoxes')),
+        'block_boxes': _serializeRects(
+          _tryReadDynamic(rawOcr, 'blockBoxes') ??
+              _tryReadDynamic(rawOcr, 'boundingBoxes'),
+        ),
+        'detected_languages': _tryReadDynamic(rawOcr, 'detectedLanguages'),
+      };
+      final baseMetadata = <String, dynamic>{
+        'barcodes': barcodes
+            .map(
+              (barcode) => {
+                'value': barcode.value,
+                'format': barcode.format,
+                'is_valid': barcode.isValid,
+              },
+            )
+            .toList(growable: false),
+        'ocr': ocrMetadata,
+      };
+
+      PipelineInput buildInput({required bool includeImage}) {
+        final metadata = includeImage
+            ? <String, dynamic>{
+                ...baseMetadata,
+                'image_base64': base64Encode(imageBytes),
+                'image_mime_type': detectImageMimeType(imageBytes, imagePath),
+              }
+            : baseMetadata;
+        return PipelineInput(
+          imageReference: imagePath,
+          context: ContextEnvelope(
+            sceneImageReference: imagePath,
+            textContext: ocrResult.text,
+            metadata: metadata,
+          ),
+        );
+      }
+
+      final prefilterInput = buildInput(
+        includeImage: overrideDomain == RecognitionDomain.equation,
       );
-      final input = PipelineInput(imageReference: imagePath, context: context);
       final prefilterRequest = RecognizeRequest(
-        input: input,
+        input: prefilterInput,
         strategyId: RouterStrategy.deterministicPrefilter.wireValue,
         overrideDomain: overrideDomain,
       );
 
       var response = await client.recognize(prefilterRequest);
+      if (isStale()) {
+        return;
+      }
+      var activeInput = prefilterInput;
       if (overrideDomain == null &&
           response.action == RoutingAction.generalDescriptionOnly) {
+        activeInput = buildInput(includeImage: true);
         response = await client.recognize(
           RecognizeRequest(
-            input: input,
+            input: activeInput,
             strategyId: RouterStrategy.visionClassifier.wireValue,
           ),
         );
+        if (isStale()) {
+          return;
+        }
       }
 
       UnifiedResult? activeResult;
@@ -157,7 +212,10 @@ class RecognitionNotifier extends Notifier<RecognitionState> {
           }
           activeResult = result;
         } else {
-          activeResult = await _runLocalPipeline(response, input);
+          activeResult = await _runLocalPipeline(response, activeInput);
+          if (isStale()) {
+            return;
+          }
           if (activeResult == null) {
             final errors = response.errors.entries
                 .map((entry) => '${entry.key}: ${entry.value}')
@@ -190,6 +248,9 @@ class RecognitionNotifier extends Notifier<RecognitionState> {
         activeResult: activeResult,
         decisionLog: decisionLog,
       );
+      if (isStale()) {
+        return;
+      }
 
       state = state.copyWith(
         isRecognizing: false,
@@ -203,11 +264,63 @@ class RecognitionNotifier extends Notifier<RecognitionState> {
         ]),
       );
     } catch (e) {
+      if (isStale()) {
+        return;
+      }
       state = state.copyWith(
         isRecognizing: false,
         errorMessage: ErrorMessageMapper.toRecognitionMessage(e),
       );
     }
+  }
+
+  Object? _tryReadDynamic(dynamic target, String getter) {
+    try {
+      switch (getter) {
+        case 'regionBoxes':
+          return target.regionBoxes;
+        case 'blockBoxes':
+          return target.blockBoxes;
+        case 'boundingBoxes':
+          return target.boundingBoxes;
+        case 'detectedLanguages':
+          return target.detectedLanguages;
+        default:
+          return null;
+      }
+    } on NoSuchMethodError {
+      return null;
+    }
+  }
+
+  List<Map<String, double>>? _serializeRects(Object? raw) {
+    if (raw is! List) {
+      return null;
+    }
+    final rects = <Map<String, double>>[];
+    for (final item in raw) {
+      if (item is Map) {
+        rects.add({
+          'left': (item['left'] as num?)?.toDouble() ?? 0,
+          'top': (item['top'] as num?)?.toDouble() ?? 0,
+          'right': (item['right'] as num?)?.toDouble() ?? 0,
+          'bottom': (item['bottom'] as num?)?.toDouble() ?? 0,
+        });
+      } else {
+        try {
+          final dynamic rect = item;
+          rects.add({
+            'left': (rect.left as num).toDouble(),
+            'top': (rect.top as num).toDouble(),
+            'right': (rect.right as num).toDouble(),
+            'bottom': (rect.bottom as num).toDouble(),
+          });
+        } catch (_) {
+          // Skip non-Rect entries without failing recognition.
+        }
+      }
+    }
+    return rects;
   }
 
   Future<String?> _persistRecognition({
@@ -276,7 +389,17 @@ class RecognitionNotifier extends Notifier<RecognitionState> {
     return null;
   }
 
+  /// Cancels any in-flight recognition request so stale results are ignored.
+  void cancelRecognition() {
+    if (!state.isRecognizing) {
+      return;
+    }
+    _activeRequestId++;
+    state = state.copyWith(isRecognizing: false);
+  }
+
   void reset() {
+    _activeRequestId++;
     state = const RecognitionState();
   }
 }
@@ -298,4 +421,44 @@ UnifiedResult selectPrimaryResult(RecognizeResponse response) {
     }
   }
   return response.results.values.first;
+}
+
+/// Detects the MIME type from image magic bytes with a file-extension fallback.
+String detectImageMimeType(Uint8List bytes, String imagePath) {
+  if (bytes.length >= 8 &&
+      bytes[0] == 0x89 &&
+      bytes[1] == 0x50 &&
+      bytes[2] == 0x4E &&
+      bytes[3] == 0x47 &&
+      bytes[4] == 0x0D &&
+      bytes[5] == 0x0A &&
+      bytes[6] == 0x1A &&
+      bytes[7] == 0x0A) {
+    return 'image/png';
+  }
+  if (bytes.length >= 12 &&
+      bytes[0] == 0x52 &&
+      bytes[1] == 0x49 &&
+      bytes[2] == 0x46 &&
+      bytes[3] == 0x46 &&
+      bytes[8] == 0x57 &&
+      bytes[9] == 0x45 &&
+      bytes[10] == 0x42 &&
+      bytes[11] == 0x50) {
+    return 'image/webp';
+  }
+  if (bytes.length >= 3 &&
+      bytes[0] == 0xFF &&
+      bytes[1] == 0xD8 &&
+      bytes[2] == 0xFF) {
+    return 'image/jpeg';
+  }
+  final lowerPath = imagePath.toLowerCase();
+  if (lowerPath.endsWith('.png')) {
+    return 'image/png';
+  }
+  if (lowerPath.endsWith('.webp')) {
+    return 'image/webp';
+  }
+  return 'image/jpeg';
 }

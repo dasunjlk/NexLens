@@ -32,6 +32,10 @@ local history without replacing login [HLD §7.2; SRS FR-04]. Abuse protection: 
 and temporary lockout [HLD §7.2; SRS NFR-29, FR-06]. Profile separation: every local record carries
 the Supabase user ID; queries and vector searches filter by it [HLD §7.3]. Proxy authorisation:
 valid Supabase token required; per-user request limits protect cost ceilings and quotas [HLD §7.3].
+The current proxy rate limiter is in-memory per process with periodic idle-key pruning (single-instance
+limitation; distributed rate limiting is required for SP04 T058). Proxy endpoints enforce
+`max_image_base64_length` (default 6 MiB) and the client omits `image_base64` during
+`deterministic_prefilter` unless escalating to `vision_classifier` or `equation` [SRS FR-22, IR-45].
 
 ## 4. Privacy of captured images
 

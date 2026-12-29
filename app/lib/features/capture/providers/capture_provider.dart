@@ -1,10 +1,24 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:camera/camera.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../domain/capture_mode.dart';
 import '../domain/image_processor.dart';
+
+typedef GalleryImagePicker = Future<String?> Function();
+
+final galleryImagePickerProvider = Provider<GalleryImagePicker>((ref) {
+  final picker = ImagePicker();
+  return () async {
+    final file = await picker.pickImage(source: ImageSource.gallery);
+    return file?.path;
+  };
+});
 
 class CaptureException implements Exception {
   final String message;
@@ -24,6 +38,7 @@ class CaptureState {
   final CameraController? controller;
   final bool isCameraInitialized;
   final String? cameraError;
+  final ImageQualityReport? qualityWarning;
 
   const CaptureState({
     this.activeMode = CaptureMode.single,
@@ -34,6 +49,7 @@ class CaptureState {
     this.controller,
     this.isCameraInitialized = false,
     this.cameraError,
+    this.qualityWarning,
   });
 
   CaptureState copyWith({
@@ -45,9 +61,11 @@ class CaptureState {
     CameraController? controller,
     bool? isCameraInitialized,
     String? cameraError,
+    ImageQualityReport? qualityWarning,
     bool clearCapturedImagePath = false,
     bool clearController = false,
     bool clearCameraError = false,
+    bool clearQualityWarning = false,
   }) {
     return CaptureState(
       activeMode: activeMode ?? this.activeMode,
@@ -60,18 +78,25 @@ class CaptureState {
       controller: clearController ? null : controller ?? this.controller,
       isCameraInitialized: isCameraInitialized ?? this.isCameraInitialized,
       cameraError: clearCameraError ? null : cameraError ?? this.cameraError,
+      qualityWarning: clearQualityWarning
+          ? null
+          : qualityWarning ?? this.qualityWarning,
     );
   }
 }
 
-class CaptureNotifier extends Notifier<CaptureState> {
+class CaptureNotifier extends Notifier<CaptureState>
+    with WidgetsBindingObserver {
   int _cameraRequestId = 0;
   bool _disposed = false;
+  bool _isPaused = false;
   CameraController? _activeController;
 
   @override
   CaptureState build() {
+    WidgetsBinding.instance.addObserver(this);
     ref.onDispose(() {
+      WidgetsBinding.instance.removeObserver(this);
       _disposed = true;
       _cameraRequestId++;
       final controller = _activeController;
@@ -80,6 +105,52 @@ class CaptureNotifier extends Notifier<CaptureState> {
     });
     unawaited(_initCamera());
     return const CaptureState();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (_disposed) return;
+    switch (state) {
+      case AppLifecycleState.inactive:
+      case AppLifecycleState.paused:
+      case AppLifecycleState.detached:
+      case AppLifecycleState.hidden:
+        unawaited(pauseCamera());
+      case AppLifecycleState.resumed:
+        unawaited(resumeCamera());
+    }
+  }
+
+  /// Releases the active camera controller when the app moves to the background.
+  Future<void> pauseCamera() async {
+    if (_disposed || _isPaused) return;
+    _isPaused = true;
+    _cameraRequestId++;
+    final controller = _activeController;
+    _activeController = null;
+    state = state.copyWith(
+      isCameraInitialized: false,
+      isFlashOn: false,
+      clearController: true,
+    );
+    if (controller != null) {
+      try {
+        await controller.dispose();
+      } catch (_) {
+        // Ignore disposal errors when backgrounding.
+      }
+    }
+  }
+
+  /// Re-initializes the camera when the app returns to the foreground.
+  Future<void> resumeCamera() async {
+    if (_disposed) return;
+    if (!_isPaused &&
+        (_activeController != null || state.isCameraInitialized)) {
+      return;
+    }
+    _isPaused = false;
+    await _initCamera();
   }
 
   Future<void> _initCamera() async {
@@ -178,6 +249,34 @@ class CaptureNotifier extends Notifier<CaptureState> {
     await _initCamera();
   }
 
+  /// Picks an image from the device gallery and processes it like a capture.
+  /// Returns `null` when the user cancels selection.
+  Future<String?> pickFromGallery() async {
+    if (state.isCapturing) {
+      throw const CaptureException('A capture is already in progress.');
+    }
+
+    final String? pickedPath;
+    try {
+      pickedPath = await ref.read(galleryImagePickerProvider)();
+    } on PlatformException {
+      throw const CaptureException('Unable to open gallery. Please try again.');
+    } on Exception {
+      throw const CaptureException('Unable to open gallery. Please try again.');
+    }
+
+    if (pickedPath == null || pickedPath.isEmpty || _disposed) {
+      return null;
+    }
+    return takePicture(pickedPath);
+  }
+
+  void clearQualityWarning() {
+    if (!_disposed && state.qualityWarning != null) {
+      state = state.copyWith(clearQualityWarning: true);
+    }
+  }
+
   Future<String> takePicture([String? rawPath]) async {
     if (state.isCapturing) {
       throw const CaptureException('A capture is already in progress.');
@@ -186,23 +285,36 @@ class CaptureNotifier extends Notifier<CaptureState> {
       isCapturing: true,
       clearCapturedImagePath: true,
       clearCameraError: true,
+      clearQualityWarning: true,
     );
 
     try {
-      late final String finalPath;
+      late final ProcessedCaptureResult processed;
       if (rawPath != null && rawPath.isNotEmpty) {
-        final processedFile = await ImageProcessor.process(rawPath);
-        finalPath = processedFile.path;
+        processed = await ImageProcessor.processWithQuality(rawPath);
       } else if (state.controller != null && state.isCameraInitialized) {
         final xFile = await state.controller!.takePicture();
-        final processedFile = await ImageProcessor.process(xFile.path);
-        finalPath = processedFile.path;
+        processed = await ImageProcessor.processWithQuality(xFile.path);
+        // Clean up the raw temp file created by the camera plugin.
+        try {
+          await File(xFile.path).delete();
+        } catch (_) {
+          // Best-effort cleanup of raw temp capture.
+        }
       } else {
         throw const CaptureException('Camera is not ready.');
       }
 
+      final finalPath = processed.file.path;
+      final qualityWarning = processed.quality.isAcceptable
+          ? null
+          : processed.quality;
       if (!_disposed) {
-        state = state.copyWith(capturedImagePath: finalPath);
+        state = state.copyWith(
+          capturedImagePath: finalPath,
+          qualityWarning: qualityWarning,
+          clearQualityWarning: qualityWarning == null,
+        );
       }
       return finalPath;
     } on CaptureException {

@@ -7,6 +7,7 @@ class OCRResult {
     List<String> lines = const [],
     List<Rect> regionBoxes = const [],
     List<String> detectedLanguages = const [],
+    this.isHandwritingDetected = false,
   }) : blocks = List.unmodifiable(blocks),
        lines = List.unmodifiable(lines),
        regionBoxes = List.unmodifiable(regionBoxes),
@@ -19,4 +20,5 @@ class OCRResult {
   final List<String> lines;
   final List<Rect> regionBoxes;
   final List<String> detectedLanguages;
+  final bool isHandwritingDetected;
 }

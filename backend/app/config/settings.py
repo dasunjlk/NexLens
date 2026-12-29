@@ -21,6 +21,7 @@ class ProxySettings(BaseSettings):
     supabase_anon_key: SecretStr | None = None
     supabase_auth_timeout_seconds: float = Field(default=10.0, gt=0)
     rate_limit_requests_per_minute: int = Field(default=30, gt=0)
+    max_image_base64_length: int = Field(default=6 * 1024 * 1024, gt=0)
     environment: str = "development"
     prefilter_threshold: float = Field(default=0.5, ge=0.0, le=1.0)
     prefilter_valid_barcode_confidence: float = Field(default=0.95, ge=0.0, le=1.0)

@@ -9,8 +9,6 @@ void main() {
     tester,
   ) async {
     RecognitionDomain? selected;
-    var generalTapped = false;
-    var cancelled = false;
 
     await tester.pumpWidget(
       MaterialApp(
@@ -26,8 +24,8 @@ void main() {
             ],
             showGeneralFallback: true,
             onDomainSelected: (domain) => selected = domain,
-            onGeneralDescription: () => generalTapped = true,
-            onCancel: () => cancelled = true,
+            onGeneralDescription: () {},
+            onCancel: () {},
           ),
         ),
       ),
@@ -36,25 +34,106 @@ void main() {
     expect(find.text('What are we looking at?'), findsOneWidget);
     expect(find.text('Packaged Product'), findsOneWidget);
     expect(find.text('45%'), findsOneWidget);
-    expect(find.text('barcode_hint'), findsOneWidget);
+    expect(find.text('barcode_hint'), findsNothing);
+    expect(find.text('Possible barcode detected.'), findsOneWidget);
     expect(find.text('Text'), findsOneWidget);
     expect(find.text('40%'), findsOneWidget);
-
-    await tester.tap(find.text('Packaged Product'));
-    expect(selected, RecognitionDomain.packagedProduct);
 
     await tester.tap(find.text('Choose another domain'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Prepared Food'), findsOneWidget);
-    expect(find.text('Flora & Fauna'), findsOneWidget);
+    expect(find.text('Prepared Food (Coming soon)'), findsOneWidget);
+    expect(find.text('Flora & Fauna (Coming soon)'), findsOneWidget);
     expect(find.text('Equation'), findsOneWidget);
 
     await tester.tap(find.text('Equation'));
     expect(selected, RecognitionDomain.equation);
+  });
+
+  testWidgets(
+    'UncertaintyDialog ignores duplicate taps after first selection',
+    (tester) async {
+      var selectionCount = 0;
+      var cancelled = false;
+      RecognitionDomain? selected;
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: UncertaintyDialog(
+              candidates: [
+                RouterCandidate(
+                  domain: RecognitionDomain.packagedProduct,
+                  confidence: 0.45,
+                ),
+                RouterCandidate(
+                  domain: RecognitionDomain.text,
+                  confidence: 0.40,
+                ),
+              ],
+              showGeneralFallback: true,
+              onDomainSelected: (domain) {
+                selectionCount++;
+                selected = domain;
+              },
+              onGeneralDescription: () {},
+              onCancel: () => cancelled = true,
+            ),
+          ),
+        ),
+      );
+
+      await tester.tap(find.text('Packaged Product'));
+      await tester.pump();
+      await tester.tap(find.text('Packaged Product'));
+      await tester.tap(find.text('Text'));
+      await tester.tap(find.text('Cancel'));
+
+      expect(selectionCount, 1);
+      expect(selected, RecognitionDomain.packagedProduct);
+      expect(cancelled, isFalse);
+    },
+  );
+
+  testWidgets('UncertaintyDialog invokes general description and cancel', (
+    tester,
+  ) async {
+    var generalTapped = false;
+    var cancelled = false;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: UncertaintyDialog(
+            candidates: [
+              RouterCandidate(domain: RecognitionDomain.text, confidence: 0.40),
+            ],
+            showGeneralFallback: true,
+            onDomainSelected: (_) {},
+            onGeneralDescription: () => generalTapped = true,
+            onCancel: () => cancelled = true,
+          ),
+        ),
+      ),
+    );
 
     await tester.tap(find.text('Use general description'));
     expect(generalTapped, isTrue);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: UncertaintyDialog(
+            key: const ValueKey('cancel-dialog'),
+            candidates: [
+              RouterCandidate(domain: RecognitionDomain.text, confidence: 0.40),
+            ],
+            onDomainSelected: (_) {},
+            onCancel: () => cancelled = true,
+          ),
+        ),
+      ),
+    );
 
     await tester.tap(find.text('Cancel'));
     expect(cancelled, isTrue);
@@ -79,12 +158,15 @@ void main() {
 
     expect(find.text('Text'), findsOneWidget);
     expect(find.text('Packaged Product'), findsOneWidget);
-    expect(find.text('Prepared Food'), findsOneWidget);
-    expect(find.text('Flora & Fauna'), findsOneWidget);
+    expect(find.text('Prepared Food (Coming soon)'), findsOneWidget);
+    expect(find.text('Flora & Fauna (Coming soon)'), findsOneWidget);
     expect(find.text('Equation'), findsOneWidget);
 
-    await tester.tap(find.text('Flora & Fauna'));
-    expect(selected, RecognitionDomain.floraFauna);
+    await tester.tap(find.text('Flora & Fauna (Coming soon)'));
+    expect(selected, isNull);
+
+    await tester.tap(find.text('Equation'));
+    expect(selected, RecognitionDomain.equation);
   });
 
   testWidgets('UncertaintyDialog shows ambiguous margin copy', (tester) async {
@@ -142,5 +224,52 @@ void main() {
 
     await tester.tap(find.text('Retake photo'));
     expect(dismissed, isTrue);
+  });
+
+  testWidgets('GeneralFallbackSheet renders loading, description, and error', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: GeneralFallbackSheet(
+            isLoading: true,
+            onChooseDomain: () {},
+            onDismiss: () {},
+          ),
+        ),
+      ),
+    );
+    expect(find.text('Generating general description...'), findsOneWidget);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: GeneralFallbackSheet(
+            descriptionText: 'A printed flyer on a wooden desk.',
+            onChooseDomain: () {},
+            onDismiss: () {},
+          ),
+        ),
+      ),
+    );
+    expect(find.text('General description'), findsOneWidget);
+    expect(find.text('A printed flyer on a wooden desk.'), findsOneWidget);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: GeneralFallbackSheet(
+            errorMessage: 'Offline — unable to generate a description.',
+            onChooseDomain: () {},
+            onDismiss: () {},
+          ),
+        ),
+      ),
+    );
+    expect(
+      find.text('Offline — unable to generate a description.'),
+      findsOneWidget,
+    );
   });
 }
