@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -439,6 +440,148 @@ void main() {
 
       expect(fakeService.callCount, 0);
       expect(find.text('Precomputed summary'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'renders at 360x640 without overflow, single-line tabs, and hides SP04 stubs',
+    (tester) async {
+      tester.view.physicalSize = const Size(360, 640);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(
+        ProviderScope(
+          child: MaterialApp(
+            home: Scaffold(
+              body: SingleChildScrollView(
+                padding: const EdgeInsets.all(16),
+                child: TextResultCard(result: _buildTextResult()),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+
+      for (final label in const [
+        'Transcript',
+        'Translation',
+        'Summary',
+        'Explain',
+      ]) {
+        final textFinder = find.text(label);
+        expect(textFinder, findsOneWidget);
+        final textWidget = tester.widget<Text>(textFinder);
+        expect(textWidget.maxLines, 1);
+        expect(textWidget.overflow, TextOverflow.ellipsis);
+        expect(tester.getSize(textFinder).height, lessThan(24));
+      }
+
+      expect(find.byKey(const Key('text-language-picker')), findsNothing);
+      expect(find.byIcon(Icons.keyboard_arrow_down), findsNothing);
+      expect(find.byKey(const Key('text-tts-player-bar')), findsNothing);
+      expect(find.byIcon(Icons.play_arrow_rounded), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'uses SelectableText for transcript, translation, summary, and explain',
+    (tester) async {
+      await tester.pumpWidget(
+        ProviderScope(
+          child: MaterialApp(
+            home: Scaffold(
+              body: SingleChildScrollView(
+                child: TextResultCard(
+                  result: UnifiedResult(
+                    domain: RecognitionDomain.text,
+                    label: 'Text',
+                    payload: const {
+                      'transcription': 'Selectable transcript',
+                      'translation': 'Selectable translation',
+                      'summary': 'Selectable summary',
+                      'explanation': 'Selectable explanation',
+                    },
+                    confidence: 1,
+                    dataSource: SourceAttribution(
+                      sourceName: 'On-device OCR',
+                      sourceType: 'on_device_ocr',
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byType(SelectableText), findsOneWidget);
+      expect(find.text('Selectable transcript'), findsOneWidget);
+
+      await tester.tap(find.text('Translation'));
+      await tester.pumpAndSettle();
+      expect(find.byType(SelectableText), findsOneWidget);
+      expect(find.text('Selectable translation'), findsOneWidget);
+
+      await tester.tap(find.text('Summary'));
+      await tester.pumpAndSettle();
+      expect(find.byType(SelectableText), findsOneWidget);
+      expect(find.text('Selectable summary'), findsOneWidget);
+
+      await tester.tap(find.text('Explain'));
+      await tester.pumpAndSettle();
+      expect(find.byType(SelectableText), findsOneWidget);
+      expect(find.text('Selectable explanation'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'copy button copies active tab text and shows snackbar feedback',
+    (tester) async {
+      String? copiedText;
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (methodCall) async {
+          if (methodCall.method == 'Clipboard.setData') {
+            final args = methodCall.arguments as Map<dynamic, dynamic>;
+            copiedText = args['text'] as String?;
+          }
+          return null;
+        },
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          null,
+        ),
+      );
+
+      await tester.pumpWidget(
+        ProviderScope(
+          child: MaterialApp(
+            home: Scaffold(
+              body: SingleChildScrollView(
+                child: TextResultCard(
+                  result: _buildTextResult(
+                    transcription: 'Water supply maintenance on Saturday.',
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const Key('text-copy-button')));
+      await tester.pump();
+
+      expect(copiedText, 'Water supply maintenance on Saturday.');
+      expect(find.text('Copied to clipboard'), findsOneWidget);
     },
   );
 }
