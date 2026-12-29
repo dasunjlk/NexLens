@@ -6,8 +6,10 @@ import '../../../core/theme/app_breakpoints.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../history/presentation/history_screen.dart';
 import '../../recognition/domain/recognition_state.dart';
+import '../../recognition/presentation/widgets/dev_domain_selector.dart';
 import '../../recognition/presentation/widgets/general_fallback_sheet.dart';
 import '../../recognition/presentation/widgets/uncertainty_dialog.dart';
+import '../../recognition/providers/dev_mode_provider.dart';
 import '../../recognition/providers/recognition_provider.dart';
 import '../../result/presentation/result_screen.dart';
 import '../../router/uncertainty_policy.dart';
@@ -77,11 +79,15 @@ class CaptureScreen extends ConsumerWidget {
           previous?.response != next.response) {
         _showGeneralFallbackSheet(context, ref, next);
       } else if (next.activeResult != null &&
-          previous?.activeResult != next.activeResult) {
+          previous?.activeResult != next.activeResult &&
+          (ModalRoute.of(context)?.isCurrent ?? true)) {
         Navigator.push(
           context,
           MaterialPageRoute(
-            builder: (_) => ResultScreen(result: next.activeResult!),
+            builder: (_) => ResultScreen(
+              result: next.activeResult!,
+              imagePath: next.capturedImagePath,
+            ),
           ),
         );
       }
@@ -476,14 +482,39 @@ class _LandscapeLayout extends StatelessWidget {
                         right: AppSpacing.md,
                         bottom: 12,
                       ),
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 360),
-                        child: ModeSelector(
-                          activeMode: state.activeMode,
-                          onModeSelected: notifier.setMode,
-                          compact: !large,
-                          large: large,
-                        ),
+                      child: Consumer(
+                        builder: (context, ref, _) {
+                          final devModeEnabled = ref.watch(
+                            devModeEnabledProvider,
+                          );
+                          return Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              if (devModeEnabled) ...[
+                                DevDomainSelector(
+                                  selectedDomain: ref.watch(
+                                    devManualDomainProvider,
+                                  ),
+                                  onDomainChanged: (domain) => ref
+                                      .read(devManualDomainProvider.notifier)
+                                      .selectDomain(domain),
+                                ),
+                                const SizedBox(height: AppSpacing.xs),
+                              ],
+                              ConstrainedBox(
+                                constraints: const BoxConstraints(
+                                  maxWidth: 360,
+                                ),
+                                child: ModeSelector(
+                                  activeMode: state.activeMode,
+                                  onModeSelected: notifier.setMode,
+                                  compact: !large,
+                                  large: large,
+                                ),
+                              ),
+                            ],
+                          );
+                        },
                       ),
                     ),
                   ),
@@ -542,6 +573,15 @@ class _BottomControlCluster extends ConsumerWidget {
                 ),
               ),
             ),
+            if (ref.watch(devModeEnabledProvider)) ...[
+              const SizedBox(height: AppSpacing.sm),
+              DevDomainSelector(
+                selectedDomain: ref.watch(devManualDomainProvider),
+                onDomainChanged: (domain) => ref
+                    .read(devManualDomainProvider.notifier)
+                    .selectDomain(domain),
+              ),
+            ],
             SizedBox(height: large ? AppSpacing.lg : AppSpacing.md),
             ShutterControls(
               large: large,
@@ -626,7 +666,12 @@ Future<void> _pickFromGallery(
   try {
     final path = await notifier.pickFromGallery();
     if (path != null && context.mounted) {
-      await ref.read(recognitionProvider.notifier).recognizeImage(path);
+      final overrideDomain = ref.read(devModeEnabledProvider)
+          ? ref.read(devManualDomainProvider)
+          : null;
+      await ref
+          .read(recognitionProvider.notifier)
+          .recognizeImage(path, overrideDomain: overrideDomain);
     }
   } on CaptureException catch (error) {
     if (context.mounted) {
@@ -658,7 +703,12 @@ Future<void> _capturePhoto(
   try {
     final path = await notifier.takePicture();
     if (context.mounted) {
-      await ref.read(recognitionProvider.notifier).recognizeImage(path);
+      final overrideDomain = ref.read(devModeEnabledProvider)
+          ? ref.read(devManualDomainProvider)
+          : null;
+      await ref
+          .read(recognitionProvider.notifier)
+          .recognizeImage(path, overrideDomain: overrideDomain);
     }
   } on CaptureException catch (error) {
     if (context.mounted) {

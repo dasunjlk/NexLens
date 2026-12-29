@@ -61,6 +61,8 @@ class UncertaintyDialog extends StatefulWidget {
   final VoidCallback? onGeneralDescription;
   final bool showGeneralFallback;
   final String? reason;
+  final String? title;
+  final String? subtitle;
   final Set<RecognitionDomain> unavailableDomains;
 
   const UncertaintyDialog({
@@ -71,6 +73,8 @@ class UncertaintyDialog extends StatefulWidget {
     this.onGeneralDescription,
     this.showGeneralFallback = false,
     this.reason,
+    this.title,
+    this.subtitle,
     this.unavailableDomains = const {
       RecognitionDomain.preparedFood,
       RecognitionDomain.floraFauna,
@@ -162,7 +166,7 @@ class _UncertaintyDialogState extends State<UncertaintyDialog> {
                       const SizedBox(width: AppSpacing.sm),
                       Expanded(
                         child: Text(
-                          'What are we looking at?',
+                          widget.title ?? 'What are we looking at?',
                           style: theme.textTheme.titleMedium?.copyWith(
                             fontWeight: FontWeight.bold,
                           ),
@@ -172,7 +176,7 @@ class _UncertaintyDialogState extends State<UncertaintyDialog> {
                   ),
                   const SizedBox(height: AppSpacing.xs + 2),
                   Text(
-                    _subtitleText(hasCandidates),
+                    widget.subtitle ?? _subtitleText(hasCandidates),
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,
                     ),

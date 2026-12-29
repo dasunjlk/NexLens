@@ -2,8 +2,15 @@ import 'package:material_ui/material_ui.dart';
 
 class ResultTopBar extends StatelessWidget implements PreferredSizeWidget {
   final VoidCallback? onBackPressed;
+  final VoidCallback? onSwitchDomain;
+  final bool isSwitchingDomain;
 
-  const ResultTopBar({super.key, this.onBackPressed});
+  const ResultTopBar({
+    super.key,
+    this.onBackPressed,
+    this.onSwitchDomain,
+    this.isSwitchingDomain = false,
+  });
 
   @override
   Size get preferredSize => const Size.fromHeight(kToolbarHeight);
@@ -27,6 +34,27 @@ class ResultTopBar extends StatelessWidget implements PreferredSizeWidget {
         ),
       ),
       centerTitle: false,
+      actions: [
+        if (onSwitchDomain != null)
+          PopupMenuButton<String>(
+            key: const Key('result-overflow-menu'),
+            enabled: !isSwitchingDomain,
+            tooltip: 'More options',
+            icon: const Icon(Icons.more_vert),
+            onSelected: (value) {
+              if (value == 'switch_domain') {
+                onSwitchDomain?.call();
+              }
+            },
+            itemBuilder: (_) => const [
+              PopupMenuItem<String>(
+                key: Key('result-switch-domain-item'),
+                value: 'switch_domain',
+                child: Text('Wrong type? Switch domain'),
+              ),
+            ],
+          ),
+      ],
     );
   }
 }

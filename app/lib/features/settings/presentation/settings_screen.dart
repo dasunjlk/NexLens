@@ -8,7 +8,10 @@ import '../../../core/theme/app_breakpoints.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/app_text_field.dart';
 import '../../../core/widgets/responsive_layout.dart';
+import '../../../domain/pipeline/contracts.dart';
 import '../../auth/providers/auth_provider.dart';
+import '../../recognition/presentation/widgets/dev_domain_selector.dart';
+import '../../recognition/providers/dev_mode_provider.dart';
 
 class UserPreferences {
   const UserPreferences({
@@ -98,6 +101,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   Widget build(BuildContext context) {
     final authState = ref.watch(authProvider);
     final prefs = ref.watch(preferencesProvider);
+    final devModeEnabled = ref.watch(devModeEnabledProvider);
+    final devManualDomain = ref.watch(devManualDomainProvider);
     final colors = Theme.of(context).colorScheme;
     final email = authState.session?.email ?? 'Signed in user';
 
@@ -179,6 +184,45 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           .read(preferencesProvider.notifier)
                           .setShowConfidenceScores(val),
               ),
+              if (devModeEnabled) ...[
+                const Divider(),
+                Text(
+                  'Developer Mode',
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                ListTile(
+                  key: const Key('settings-dev-manual-domain'),
+                  leading: const Icon(Icons.developer_mode_outlined),
+                  title: const Text('Manual domain baseline'),
+                  subtitle: Text(
+                    devManualDomain == null
+                        ? 'Automatic domain inference'
+                        : 'Manual override: ${DevDomainSelector.labelFor(devManualDomain)}',
+                  ),
+                  trailing: DropdownButton<RecognitionDomain?>(
+                    key: const Key('settings-dev-manual-domain-dropdown'),
+                    value: devManualDomain,
+                    onChanged: _busy
+                        ? null
+                        : (value) => ref
+                              .read(devManualDomainProvider.notifier)
+                              .selectDomain(value),
+                    items: [
+                      const DropdownMenuItem<RecognitionDomain?>(
+                        value: null,
+                        child: Text('Auto'),
+                      ),
+                      ...RecognitionDomain.values.map(
+                        (domain) => DropdownMenuItem<RecognitionDomain?>(
+                          value: domain,
+                          child: Text(DevDomainSelector.labelFor(domain)),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
               const Divider(),
               ListTile(
                 key: const Key('settings-sign-out'),
