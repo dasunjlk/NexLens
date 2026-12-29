@@ -4,16 +4,17 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../domain/pipeline/contracts.dart';
 import '../../domain/mock_result_data.dart';
+import 'result_empty_state.dart';
 
 class EquationResultCard extends StatelessWidget {
-  final MockEquationData data;
+  final MockEquationData? data;
   final UnifiedResult? result;
   final FutureOr<void> Function(String edited)? onEditExpression;
   final bool isSolving;
 
   const EquationResultCard({
     super.key,
-    this.data = MockEquationData.sample,
+    this.data,
     this.result,
     this.onEditExpression,
     this.isSolving = false,
@@ -36,12 +37,15 @@ class EquationResultCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final liveData = result != null
+        ? MockEquationData.fromResult(result!)
+        : data;
+    if (liveData == null) {
+      return const ResultEmptyState();
+    }
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final outlineColor = colorScheme.outlineVariant;
-    final liveData = result == null
-        ? data
-        : MockEquationData.fromResult(result!);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

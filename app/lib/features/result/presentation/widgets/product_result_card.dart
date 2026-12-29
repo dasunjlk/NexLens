@@ -2,24 +2,24 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../domain/pipeline/contracts.dart';
 import '../../domain/mock_result_data.dart';
+import 'result_empty_state.dart';
 
 class ProductResultCard extends StatelessWidget {
-  final MockProductData data;
+  final MockProductData? data;
   final UnifiedResult? result;
 
-  const ProductResultCard({
-    super.key,
-    this.data = MockProductData.sample,
-    this.result,
-  });
+  const ProductResultCard({super.key, this.data, this.result});
 
   @override
   Widget build(BuildContext context) {
+    final liveData = result != null
+        ? MockProductData.fromResult(result!)
+        : data;
+    if (liveData == null) {
+      return const ResultEmptyState();
+    }
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    final liveData = result == null
-        ? data
-        : MockProductData.fromResult(result!);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [

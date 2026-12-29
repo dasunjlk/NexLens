@@ -7,6 +7,7 @@ import '../../../../core/widgets/loading_indicator.dart';
 import '../../../../domain/pipeline/contracts.dart';
 import '../../../text/pipeline/providers/text_pipeline_providers.dart';
 import '../../domain/mock_result_data.dart';
+import 'result_empty_state.dart';
 
 /// Feature flags for SP04 capabilities (T056 Translation, T059 TTS).
 /// Configured via `--dart-define` and disabled by default until SP04.
@@ -20,14 +21,10 @@ const bool _kEnableTtsPlayer = bool.fromEnvironment(
 );
 
 class TextResultCard extends ConsumerStatefulWidget {
-  final MockTextData data;
+  final MockTextData? data;
   final UnifiedResult? result;
 
-  const TextResultCard({
-    super.key,
-    this.data = MockTextData.sample,
-    this.result,
-  });
+  const TextResultCard({super.key, this.data, this.result});
 
   @override
   ConsumerState<TextResultCard> createState() => _TextResultCardState();
@@ -72,10 +69,11 @@ class _TextResultCardState extends ConsumerState<TextResultCard> {
     }
   }
 
-  MockTextData _resolvedData() {
-    return widget.result == null
-        ? widget.data
-        : MockTextData.fromResult(widget.result!);
+  MockTextData? _resolvedData() {
+    if (widget.result != null) {
+      return MockTextData.fromResult(widget.result!);
+    }
+    return widget.data;
   }
 
   String? _sourceText(MockTextData data) {
@@ -117,7 +115,8 @@ class _TextResultCardState extends ConsumerState<TextResultCard> {
 
   void _ensureSummaryLoaded() {
     final data = _resolvedData();
-    if (_effectiveSummary(data) != null ||
+    if (data == null ||
+        _effectiveSummary(data) != null ||
         _isLoadingSummary ||
         _summaryError != null) {
       return;
@@ -165,7 +164,8 @@ class _TextResultCardState extends ConsumerState<TextResultCard> {
 
   void _ensureExplanationLoaded() {
     final data = _resolvedData();
-    if (_effectiveExplanation(data) != null ||
+    if (data == null ||
+        _effectiveExplanation(data) != null ||
         _isLoadingExplanation ||
         _explanationError != null) {
       return;
@@ -229,10 +229,13 @@ class _TextResultCardState extends ConsumerState<TextResultCard> {
 
   @override
   Widget build(BuildContext context) {
+    final data = _resolvedData();
+    if (data == null) {
+      return const ResultEmptyState();
+    }
     final theme = Theme.of(context);
     final surfaceColor = theme.colorScheme.surface;
     final dividerColor = theme.colorScheme.outlineVariant;
-    final data = _resolvedData();
     final warnings = widget.result?.warnings ?? const <String>[];
     final copyText = _contentForSelectedTab(data);
 
