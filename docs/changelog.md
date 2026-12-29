@@ -8,7 +8,7 @@ also delivered with the APK [SRS §2.6 Release notes].
 ### Added
 - Added `VectorStore`, `HistoryVectorEntry`, `VectorSearchMatch`, `VectorSourceType`, L2 normalization/cosine similarity helpers, and `InMemoryVectorStore` (`app/lib/data/local/vector_store.dart`).
 - Added `ObjectBoxVectorStore` and `HistoryVectorRecord` entity with 384-dimensional HNSW cosine index (`app/lib/data/local/objectbox_vector_store.dart`, `app/lib/objectbox.g.dart`, `app/lib/objectbox-model.json`) plus `vectorStoreProvider` and `textEmbeddingServiceProvider` (`app/lib/data/local/vector_store_provider.dart`) (HLD §4.2, §5.4).
-- Added `TextEmbeddingService`, `EmbeddingConfig`, `buildIndexableTextFromResult`, `LiteRtTextEmbeddingService` (WordPiece + `tflite_flutter`), and `HashingFallbackTextEmbeddingService` (`app/lib/ml/text_embedding_service.dart`) (AI/ML §4.4, §5).
+- Added `TextEmbeddingService`, `EmbeddingConfig`, `buildIndexableTextFromResult`, `LiteRtTextEmbeddingService` (WordPiece + `tflite_flutter`), `HashingFallbackTextEmbeddingService` (`app/lib/ml/text_embedding_service.dart`), and bundled INT8 MiniLM assets (`app/assets/models/minilm_l6_v2_int8.tflite`, `app/assets/models/minilm_vocab.txt`) (AI/ML §4.4, §5).
 - Added `HistorySemanticIndex` (`app/lib/features/history/data/history_semantic_index.dart`) supporting per-profile indexing, capture deletion, model-version stale vector rebuild (`SRS DR-05`), and top-*k* similarity search.
 - Added unit tests in `app/test/data/local/vector_store_test.dart`, `app/test/ml/text_embedding_service_test.dart`, and `app/test/features/history/history_semantic_index_test.dart`, plus `docs/learning/T039_Study_Note.md`.
 

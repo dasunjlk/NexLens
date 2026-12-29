@@ -47,5 +47,5 @@ interfaces: [none]
 
 ## 4. Open Notes
 
-- Bundling the pre-trained INT8 MiniLM `.tflite` + `vocab.txt` asset in `app/assets/models/` remains gated on the APK size budget (`HLD OI-10`); `SRS DR-05` stale-version rebuild will re-index existing entries automatically once bundled.
+- Bundled `app/assets/models/minilm_l6_v2_int8.tflite` (23.7 MB, `NeuML/all-MiniLM-L6-v2-litert`, Apache-2.0) and `app/assets/models/minilm_vocab.txt` (`sentence-transformers/all-MiniLM-L6-v2`, Apache-2.0), within the `≤ 25 MB` model budget (`AI/ML §5`).
 - ObjectBox stores vectors in app-private storage (not SQLCipher-encrypted); confirm acceptability under `SRS NFR-18` during the `T071` security review.

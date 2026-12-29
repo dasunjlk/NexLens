@@ -150,20 +150,58 @@ class LiteRtTextEmbeddingService implements TextEmbeddingService {
       return List<double>.filled(config.dimensions, 0.0, growable: false);
     }
 
-    final encoded = _encodeWordPiece(trimmed, _vocab, config.maxSequenceLength);
+    final inputTensors = _interpreter.getInputTensors();
+    final outputTensors = _interpreter.getOutputTensors();
+    final firstInputShape = inputTensors.isNotEmpty
+        ? inputTensors.first.shape
+        : <int>[1, config.maxSequenceLength];
+    final batchSize = firstInputShape.isNotEmpty && firstInputShape[0] > 0
+        ? firstInputShape[0]
+        : 1;
+    final seqLen = firstInputShape.length > 1 && firstInputShape[1] > 0
+        ? firstInputShape[1]
+        : config.maxSequenceLength;
 
-    final inputIds = Int32List.fromList(encoded.inputIds);
-    final attentionMask = Int32List.fromList(encoded.attentionMask);
-    final outputBuffer = Float32List(
-      config.maxSequenceLength * config.dimensions,
-    );
+    final encoded = _encodeWordPiece(trimmed, _vocab, seqLen);
+    final inputIds = Int32List(batchSize * seqLen);
+    final attentionMask = Int32List(batchSize * seqLen);
+    final tokenTypeIds = Int32List(batchSize * seqLen);
+    for (var i = 0; i < seqLen; i++) {
+      inputIds[i] = encoded.inputIds[i];
+      attentionMask[i] = encoded.attentionMask[i];
+    }
 
     final inputs = <Object>[
-      inputIds.reshape([1, config.maxSequenceLength]),
-      attentionMask.reshape([1, config.maxSequenceLength]),
+      inputIds.reshape([batchSize, seqLen]),
+      attentionMask.reshape([batchSize, seqLen]),
     ];
+    if (inputTensors.length >= 3) {
+      inputs.add(tokenTypeIds.reshape([batchSize, seqLen]));
+    }
+
+    final outShape = outputTensors.isNotEmpty
+        ? outputTensors.first.shape
+        : <int>[batchSize, seqLen, config.dimensions];
+
+    if (outShape.length == 2) {
+      final dims = outShape[1] > 0 ? outShape[1] : config.dimensions;
+      final outputBuffer = Float32List(batchSize * dims);
+      final outputs = <int, Object>{
+        0: outputBuffer.reshape([batchSize, dims]),
+      };
+      _interpreter.runForMultipleInputs(inputs, outputs);
+      return normalizeL2(outputBuffer.sublist(0, dims));
+    }
+
+    final outSeqLen = outShape.length > 1 && outShape[1] > 0
+        ? outShape[1]
+        : seqLen;
+    final dims = outShape.length > 2 && outShape[2] > 0
+        ? outShape[2]
+        : config.dimensions;
+    final outputBuffer = Float32List(batchSize * outSeqLen * dims);
     final outputs = <int, Object>{
-      0: outputBuffer.reshape([1, config.maxSequenceLength, config.dimensions]),
+      0: outputBuffer.reshape([batchSize, outSeqLen, dims]),
     };
 
     _interpreter.runForMultipleInputs(inputs, outputs);
@@ -171,8 +209,8 @@ class LiteRtTextEmbeddingService implements TextEmbeddingService {
     final pooled = _meanPool(
       outputBuffer,
       encoded.attentionMask,
-      config.maxSequenceLength,
-      config.dimensions,
+      outSeqLen,
+      dims,
     );
     return normalizeL2(pooled);
   }
