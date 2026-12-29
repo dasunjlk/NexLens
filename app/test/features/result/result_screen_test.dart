@@ -9,6 +9,7 @@ import 'package:nexlens/core/theme/app_theme.dart';
 import 'package:nexlens/domain/pipeline/contracts.dart';
 import 'package:nexlens/features/recognition/data/recognition_api_client.dart';
 import 'package:nexlens/features/recognition/providers/recognition_provider.dart';
+import 'package:nexlens/features/result/domain/mock_result_data.dart';
 import 'package:nexlens/features/result/presentation/result_screen.dart';
 import 'package:nexlens/features/result/presentation/widgets/equation_result_card.dart';
 
@@ -603,6 +604,90 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
       expect(find.byIcon(Icons.chevron_right), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'EquationResultCard renders long step math without overflow at 360x640',
+    (tester) async {
+      tester.view.physicalSize = const Size(360, 640);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: SingleChildScrollView(
+              padding: const EdgeInsets.all(16),
+              child: EquationResultCard(
+                result: UnifiedResult(
+                  domain: RecognitionDomain.equation,
+                  label: 'x^4 + 4*x^3*y + 6*x^2*y^2 + 4*x*y^3 + y^4 = 0',
+                  payload: const {
+                    'parsed_expression': 'x = 12/(2*y + 3)',
+                    'answer': 'x = 12/(2*y + 3)',
+                    'steps': [
+                      {
+                        'step': 1,
+                        'detail': 'Expand polynomial expression completely',
+                        'math': 'x^4+4*x^3*y+6*x^2*y^2+4*x*y^3+y^4=0',
+                      },
+                      {
+                        'step': 2,
+                        'detail': 'Isolate variable on the left side',
+                        'math': 'x = 12/(2*y + 3) + (4*z - 7)/(5*w + 1)',
+                      },
+                    ],
+                  },
+                  confidence: 0.95,
+                  dataSource: SourceAttribution(
+                    sourceName: 'SymPy',
+                    sourceType: 'symbolic_solver',
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(find.text('Step 1'), findsOneWidget);
+      expect(find.text('Step 2'), findsOneWidget);
+      expect(find.text('x^4+4*x^3*y+6*x^2*y^2+4*x*y^3+y^4=0'), findsOneWidget);
+    },
+  );
+
+  test(
+    'MockEquationData.fromResult formats integer step fallback as Step N',
+    () {
+      final result = UnifiedResult(
+        domain: RecognitionDomain.equation,
+        label: 'x = 2',
+        payload: const {
+          'parsed_expression': '2*x = 4',
+          'answer': 'x = 2',
+          'steps': [
+            {'step': 2, 'math': 'x = 2'},
+            {'step': '3', 'math': 'y = 4'},
+            {'step': '   ', 'math': 'z = 1'},
+          ],
+        },
+        confidence: 0.97,
+        dataSource: SourceAttribution(
+          sourceName: 'SymPy',
+          sourceType: 'symbolic_solver',
+        ),
+      );
+
+      final data = MockEquationData.fromResult(result);
+
+      expect(data.solutionSteps, hasLength(3));
+      expect(data.solutionSteps[0]['step'], 'Step 2');
+      expect(data.solutionSteps[0]['math'], 'x = 2');
+      expect(data.solutionSteps[1]['step'], 'Step 3');
+      expect(data.solutionSteps[2]['step'], 'Solution step');
     },
   );
 }
