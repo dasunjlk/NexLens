@@ -9,8 +9,76 @@ import 'package:nexlens/core/theme/app_theme.dart';
 import 'package:nexlens/domain/pipeline/contracts.dart';
 import 'package:nexlens/features/recognition/data/recognition_api_client.dart';
 import 'package:nexlens/features/recognition/providers/recognition_provider.dart';
+import 'package:nexlens/features/result/domain/mock_result_data.dart';
 import 'package:nexlens/features/result/presentation/result_screen.dart';
 import 'package:nexlens/features/result/presentation/widgets/equation_result_card.dart';
+import 'package:nexlens/features/result/presentation/widgets/flora_fauna_result_card.dart';
+import 'package:nexlens/features/result/presentation/widgets/food_result_card.dart';
+import 'package:nexlens/features/result/presentation/widgets/product_result_card.dart';
+import 'package:nexlens/features/result/presentation/widgets/text_result_card.dart';
+
+UnifiedResult _productFixture() {
+  return UnifiedResult(
+    domain: RecognitionDomain.packagedProduct,
+    label: 'Oat Biscuits 200 g',
+    payload: const {
+      'lookup_type': 'product',
+      'barcode': '4006381333931',
+      'name': 'Oat Biscuits 200 g',
+      'brand': 'Oatie Crunch',
+      'nutrition': {
+        'energy-kcal_100g': 452,
+        'sugars_100g': 18,
+        'proteins_100g': 6,
+        'sodium_100g': 0.4,
+      },
+    },
+    confidence: 0.95,
+    dataSource: SourceAttribution(
+      sourceName: 'Open Food Facts',
+      sourceType: 'database',
+    ),
+  );
+}
+
+UnifiedResult _textFixture() {
+  return UnifiedResult(
+    domain: RecognitionDomain.text,
+    label: 'Sample notice',
+    payload: const {
+      'transcription': 'Fixture notice text for testing.',
+      'detected_languages': ['English'],
+    },
+    confidence: 0.98,
+    dataSource: SourceAttribution(
+      sourceName: 'On-device OCR',
+      sourceType: 'on_device_ocr',
+    ),
+  );
+}
+
+UnifiedResult _equationFixture() {
+  return UnifiedResult(
+    domain: RecognitionDomain.equation,
+    label: 'x + 2 = 5',
+    payload: const {
+      'parsed_expression': 'x + 2 = 5',
+      'answer': 'x = 3',
+      'steps': [
+        {
+          'title': 'Subtract 2',
+          'detail': 'Subtract 2 from both sides.',
+          'math': 'x = 3',
+        },
+      ],
+    },
+    confidence: 0.96,
+    dataSource: SourceAttribution(
+      sourceName: 'SymPy',
+      sourceType: 'symbolic_solver',
+    ),
+  );
+}
 
 void main() {
   testWidgets('ResultScreen renders domain cards without overflow on phone', (
@@ -22,7 +90,7 @@ void main() {
 
     // Product Domain
     await tester.pumpWidget(
-      const MaterialApp(home: ResultScreen(domain: ResultDomain.product)),
+      MaterialApp(home: ResultScreen(result: _productFixture())),
     );
     await tester.pumpAndSettle();
     expect(find.text('Result'), findsOneWidget);
@@ -31,8 +99,8 @@ void main() {
 
     // Text Domain
     await tester.pumpWidget(
-      const ProviderScope(
-        child: MaterialApp(home: ResultScreen(domain: ResultDomain.text)),
+      ProviderScope(
+        child: MaterialApp(home: ResultScreen(result: _textFixture())),
       ),
     );
     await tester.pumpAndSettle();
@@ -41,26 +109,59 @@ void main() {
 
     // Equation Domain
     await tester.pumpWidget(
-      const MaterialApp(home: ResultScreen(domain: ResultDomain.equation)),
+      MaterialApp(home: ResultScreen(result: _equationFixture())),
     );
     await tester.pumpAndSettle();
     expect(find.text('Looks right — Solve'), findsOneWidget);
 
-    // Food Domain
+    // Food Domain with explicit fixture
     await tester.pumpWidget(
-      const MaterialApp(home: ResultScreen(domain: ResultDomain.food)),
+      const MaterialApp(
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: FoodResultCard(
+              data: MockFoodData(
+                title: 'Fixture Dish',
+                domainLabel: 'Prepared food',
+                alternatives: ['Alt Dish'],
+                estimatedIngredients: ['Rice'],
+              ),
+            ),
+          ),
+        ),
+      ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('Likely: Chicken kottu'), findsOneWidget);
+    expect(find.text('Fixture Dish'), findsOneWidget);
     expect(find.text('ESTIMATED NUTRITION'), findsOneWidget);
 
-    // Flora Domain
+    // Flora Domain with explicit fixture
     await tester.pumpWidget(
-      const MaterialApp(home: ResultScreen(domain: ResultDomain.flora)),
+      const MaterialApp(
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: FloraFaunaResultCard(
+              data: MockFloraData(
+                domainLabel: 'Flora',
+                provider: 'Pl@ntNet',
+                speciesMatches: [
+                  {
+                    'name': 'Fixture plant',
+                    'percentage': 0.5,
+                    'percentText': '50%',
+                  },
+                ],
+                careNote: 'Fixture care note.',
+                taxonomy: 'Family: Fixture · Genus: Plant',
+              ),
+            ),
+          ),
+        ),
+      ),
     );
     await tester.pumpAndSettle();
     expect(find.text('Top matches shown.'), findsOneWidget);
-    expect(find.text('Family: Araceae · Genus: Monstera'), findsOneWidget);
+    expect(find.text('Family: Fixture · Genus: Plant'), findsOneWidget);
   });
 
   testWidgets('ResultScreen renders cleanly on tablet viewport', (
@@ -71,13 +172,61 @@ void main() {
     addTearDown(tester.view.reset);
 
     await tester.pumpWidget(
-      const MaterialApp(home: ResultScreen(domain: ResultDomain.product)),
+      MaterialApp(home: ResultScreen(result: _productFixture())),
     );
     await tester.pumpAndSettle();
 
     expect(find.text('Result'), findsOneWidget);
     expect(find.text('Oat Biscuits 200 g'), findsOneWidget);
   });
+
+  testWidgets(
+    'ResultScreen and result cards render empty state instead of mock data when result is null',
+    (tester) async {
+      await tester.pumpWidget(const MaterialApp(home: ResultScreen()));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('result-empty-state')), findsOneWidget);
+      expect(find.text('No result available'), findsOneWidget);
+      expect(find.text('Oat Biscuits 200 g'), findsNothing);
+
+      await tester.pumpWidget(
+        const MaterialApp(home: Scaffold(body: ProductResultCard())),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('result-empty-state')), findsOneWidget);
+      expect(find.text('Oat Biscuits 200 g'), findsNothing);
+
+      await tester.pumpWidget(
+        const ProviderScope(
+          child: MaterialApp(home: Scaffold(body: TextResultCard())),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('result-empty-state')), findsOneWidget);
+      expect(find.textContaining('water supply'), findsNothing);
+
+      await tester.pumpWidget(
+        const MaterialApp(home: Scaffold(body: EquationResultCard())),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('result-empty-state')), findsOneWidget);
+      expect(find.text('∫₀³ x² dx'), findsNothing);
+
+      await tester.pumpWidget(
+        const MaterialApp(home: Scaffold(body: FoodResultCard())),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('result-empty-state')), findsOneWidget);
+      expect(find.textContaining('Chicken kottu'), findsNothing);
+
+      await tester.pumpWidget(
+        const MaterialApp(home: Scaffold(body: FloraFaunaResultCard())),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('result-empty-state')), findsOneWidget);
+      expect(find.textContaining('Monstera deliciosa'), findsNothing);
+    },
+  );
 
   testWidgets('ResultScreen binds live text, equation and product results', (
     tester,
@@ -561,7 +710,7 @@ void main() {
           theme: AppTheme.lightTheme,
           darkTheme: darkTheme,
           themeMode: ThemeMode.dark,
-          home: const ResultScreen(domain: ResultDomain.product),
+          home: ResultScreen(result: _productFixture()),
         ),
       );
       await tester.pumpAndSettle();
@@ -583,7 +732,7 @@ void main() {
             theme: AppTheme.lightTheme,
             darkTheme: darkTheme,
             themeMode: ThemeMode.dark,
-            home: const ResultScreen(domain: ResultDomain.text),
+            home: ResultScreen(result: _textFixture()),
           ),
         ),
       );
@@ -597,7 +746,7 @@ void main() {
           theme: AppTheme.lightTheme,
           darkTheme: darkTheme,
           themeMode: ThemeMode.dark,
-          home: const ResultScreen(domain: ResultDomain.equation),
+          home: ResultScreen(result: _equationFixture()),
         ),
       );
       await tester.pumpAndSettle();

@@ -1,14 +1,19 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../domain/mock_result_data.dart';
+import 'result_empty_state.dart';
 
 class FloraFaunaResultCard extends StatelessWidget {
-  final MockFloraData data;
+  final MockFloraData? data;
 
-  const FloraFaunaResultCard({super.key, this.data = MockFloraData.sample});
+  const FloraFaunaResultCard({super.key, this.data});
 
   @override
   Widget build(BuildContext context) {
+    final data = this.data;
+    if (data == null) {
+      return const ResultEmptyState();
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
