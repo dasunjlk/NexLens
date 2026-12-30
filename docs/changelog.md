@@ -3,6 +3,12 @@
 App releases are tagged `v<sprint>` at sprint end [Sprint Plan §1]; release notes per release are
 also delivered with the APK [SRS §2.6 Release notes].
 
+## [Unreleased] — SP03 (T042, #55)
+
+- Added `FoodPipeline` (`backend/app/services/food_pipeline.py`) for `PREPARED_FOOD` recognition returning `dish_name`, `confidence`, `ingredients`, `dietary_notes`, representative `recipe`, and `warnings` in `UnifiedResult.payload`.
+- Fixed unconditional `application.state.pipeline_degraded = True` startup bug in `backend/app/main.py` by moving it inside the `EquationPipeline` `except` block.
+- Added `recipe` parsing to `FoodRecognitionResult` (`app/lib/features/food/models/food_recognition_result.dart`) and expanded backend unit tests (`backend/tests/test_food_pipeline.py`).
+
 ## [Unreleased] — SP02 Hotfix (BUG-036, #204)
 
 ### Added
