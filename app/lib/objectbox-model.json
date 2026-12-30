@@ -1,0 +1,68 @@
+{
+  "_note1": "KEEP THIS FILE! Check it into a version control system (VCS) like git.",
+  "_note2": "ObjectBox manages crucial IDs for your object model. See docs for details.",
+  "_note3": "If you have VCS merge conflicts, you must resolve them according to ObjectBox docs.",
+  "entities": [
+    {
+      "id": "1:6028917991130392474",
+      "lastPropertyId": "7:210466370384783212",
+      "name": "HistoryVectorRecord",
+      "properties": [
+        {
+          "id": "1:2634421468758330965",
+          "name": "id",
+          "type": 6,
+          "flags": 1
+        },
+        {
+          "id": "2:2465123241252076009",
+          "name": "profileId",
+          "indexId": "1:5606190091186322945",
+          "type": 9,
+          "flags": 2048
+        },
+        {
+          "id": "3:2588636972632315576",
+          "name": "sourceRecordId",
+          "indexId": "2:2789416492805402062",
+          "type": 6,
+          "flags": 8
+        },
+        {
+          "id": "4:4532417385873779931",
+          "name": "sourceType",
+          "type": 9
+        },
+        {
+          "id": "5:2452868444685719568",
+          "name": "embeddingVector",
+          "indexId": "3:8560024028084327890",
+          "type": 28,
+          "flags": 8
+        },
+        {
+          "id": "6:7635630754719819014",
+          "name": "modelVersion",
+          "type": 9
+        },
+        {
+          "id": "7:210466370384783212",
+          "name": "updatedAt",
+          "type": 10
+        }
+      ],
+      "relations": []
+    }
+  ],
+  "lastEntityId": "1:6028917991130392474",
+  "lastIndexId": "3:8560024028084327890",
+  "lastRelationId": "0:0",
+  "lastSequenceId": "0:0",
+  "modelVersion": 5,
+  "modelVersionParserMinimum": 5,
+  "retiredEntityUids": [],
+  "retiredIndexUids": [],
+  "retiredPropertyUids": [],
+  "retiredRelationUids": [],
+  "version": 1
+}

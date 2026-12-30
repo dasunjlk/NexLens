@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../data/local/database_provider.dart';
+import '../../../data/local/vector_store_provider.dart';
 import '../../history/data/history_repository.dart';
 import '../data/auth_repository.dart';
 
@@ -63,6 +64,8 @@ final localUserDataCleanerProvider = Provider<LocalUserDataCleaner>((ref) {
   return (String userId) async {
     final db = await ref.read(appDatabaseProvider.future);
     await db.deleteAllDataForUser(userId);
+    final vectorStore = await ref.read(vectorStoreProvider.future);
+    await vectorStore.deleteAllForProfile(userId);
   };
 });
 

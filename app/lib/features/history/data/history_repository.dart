@@ -8,6 +8,7 @@ import '../../../domain/pipeline/contracts.dart';
 import '../../auth/data/auth_repository.dart';
 import '../../router/uncertainty_policy.dart' as policy;
 import '../domain/history_item.dart';
+import 'history_semantic_index.dart';
 
 /// Resolves the local user identifier used to isolate on-device history records.
 String resolveLocalUserId(AuthSession? session) {
@@ -39,9 +40,25 @@ String resolveLocalUserId(AuthSession? session) {
 
 /// Repository for reading, persisting, and deleting on-device recognition history.
 class HistoryRepository {
-  const HistoryRepository({required this.database});
+  const HistoryRepository({
+    required this.database,
+    this.semanticIndex,
+    this.semanticIndexLoader,
+  });
 
   final db.AppDatabase database;
+  final HistorySemanticIndex? semanticIndex;
+  final Future<HistorySemanticIndex?> Function()? semanticIndexLoader;
+
+  Future<HistorySemanticIndex?> _resolveSemanticIndex() async {
+    if (semanticIndex != null) {
+      return semanticIndex;
+    }
+    if (semanticIndexLoader != null) {
+      return semanticIndexLoader!();
+    }
+    return null;
+  }
 
   Future<int> saveRecognition({
     required String userId,
@@ -50,9 +67,9 @@ class HistoryRepository {
     int width = 0,
     int height = 0,
     double? qualityScore,
-  }) {
-    return database.transaction(() async {
-      final captureId = await database.insertCapture(
+  }) async {
+    final captureId = await database.transaction(() async {
+      final insertedCaptureId = await database.insertCapture(
         db.CapturesCompanion.insert(
           userId: userId,
           imagePath: imagePath,
@@ -64,7 +81,7 @@ class HistoryRepository {
 
       await database.insertResult(
         db.RecognitionResultsCompanion.insert(
-          captureId: captureId,
+          captureId: insertedCaptureId,
           domain: result.domain?.wireValue ?? 'unresolved',
           confidence: result.confidence,
           entity: Value(result.entity),
@@ -75,8 +92,23 @@ class HistoryRepository {
         ),
       );
 
-      return captureId;
+      return insertedCaptureId;
     });
+
+    try {
+      final index = await _resolveSemanticIndex();
+      if (index != null) {
+        await index.indexResult(
+          userId: userId,
+          captureId: captureId,
+          result: result,
+        );
+      }
+    } catch (e) {
+      debugPrint('Semantic vector indexing skipped for capture $captureId: $e');
+    }
+
+    return captureId;
   }
 
   Future<int> saveRoutingDecisionLog({
@@ -133,8 +165,16 @@ class HistoryRepository {
     return List<HistoryItem>.unmodifiable(items);
   }
 
-  Future<void> deleteHistoryItem(int captureId, String userId) {
-    return database.deleteCaptureAndRelated(captureId, userId);
+  Future<void> deleteHistoryItem(int captureId, String userId) async {
+    await database.deleteCaptureAndRelated(captureId, userId);
+    try {
+      final index = await _resolveSemanticIndex();
+      if (index != null) {
+        await index.removeCapture(userId: userId, captureId: captureId);
+      }
+    } catch (e) {
+      debugPrint('Semantic vector deletion skipped for capture $captureId: $e');
+    }
   }
 
   UnifiedResult _decodeUnifiedResult(db.RecognitionResult row) {

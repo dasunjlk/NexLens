@@ -27,6 +27,20 @@ subprojects {
             force("androidx.concurrent:concurrent-futures-ktx:1.2.0")
         }
     }
+    if (project.name != "app") {
+        tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
+            compilerOptions.jvmTarget.set(
+                project.provider {
+                    val javaTask =
+                        project.tasks.withType<JavaCompile>().firstOrNull()
+                    val compat = javaTask?.sourceCompatibility ?: "11"
+                    org.jetbrains.kotlin.gradle.dsl.JvmTarget.fromTarget(
+                        JavaVersion.toVersion(compat).toString(),
+                    )
+                },
+            )
+        }
+    }
 }
 
 tasks.register<Delete>("clean") {
