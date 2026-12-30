@@ -79,10 +79,10 @@ it shows its embedded snapshot).
 | T036 | SP03 | Router baseline evaluation run 1 | Review | Dasun | 2 | T022, T023, T024, T025, T009 | `Task/T036-router-eval-run1` | Evaluation |
 | T037 | SP03 | Training data preparation and augmentation | Blocked | Dasun | 2 | T025, T044 | `Task/T037-training-data-prep` | AI models |
 | T038 | SP03 | Domain classifier v0 | Blocked | Dasun | 3 | T025, T037 (SS) | `Task/T038-classifier-v0` | AI models |
-| T039 | SP03 | Local vector store and history embeddings | Review | Isira | 3 | T013, T035 | `Task/T039-semantic-store` | Mobile local data |
+| T039 | SP03 | Local vector store and history embeddings | Review | Pawani | 3 | T013, T035 | `Task/T039-semantic-store` | Mobile local data |
 | T040 | SP03 | Offer enrichment | Blocked | Pawani | 2 | T028 | `Task/T040-offer-enrichment` | Product data |
 | T041 | SP03 | Product fixtures and tests | Blocked | Pawani | 2 | T026, T027 | `Task/T041-product-tests` | Testing |
-| T042 | SP03 | Food pipeline | Blocked | Varminsiva | 2 | T014, T031 | `Task/T042-food-pipeline` | Food pipeline |
+| T042 | SP03 | Food pipeline | Done | Varminsiva | 2 | T014, T031 | `Task/T042-food-pipeline` | Food pipeline |
 | T043 | SP03 | Flora and fauna pipeline | Blocked | Varminsiva | 2 | T014, T031 | `Task/T043-flora-fauna-pipeline` | Flora and fauna pipeline |
 | T044 | SP03 | Consent flow and training-image upload | Blocked | Varminsiva | 2 | T015 | `Task/T044-training-upload` | Privacy and security |
 | T045 | SP03 | Per-request cost and latency logging | Blocked | Varminsiva | 1 | T031 | `Task/T045-cost-tracking` | Backend API |

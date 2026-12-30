@@ -38,7 +38,7 @@ IR-47].
 ### `POST /v1/recognize` (Task T031)
 
 - **Request (`RecognizeRequest`)**: Accepts input payload/context and optional domain/routing parameters validated via Pydantic schemas in `backend/app/schemas/proxy.py`.
-- **Orchestration**: Evaluates router strategies, applies `UncertaintyPolicy` fallback handling when confidence is below threshold, honors manual domain overrides when provided, and dispatches `RecognitionDomain.EQUATION` requests to `EquationPipeline` (wired with `gemini_client`).
+- **Orchestration**: Evaluates router strategies, applies `UncertaintyPolicy` fallback handling when confidence is below threshold, honors manual domain overrides when provided, and dispatches `RecognitionDomain.EQUATION` requests to `EquationPipeline` and `RecognitionDomain.PREPARED_FOOD` requests to `FoodPipeline` (both wired with `gemini_client`). For `PREPARED_FOOD`, `UnifiedResult.payload` includes `dish_name`, `ingredients`, `dietary_notes`, `recipe`, `is_estimate_only`, and `disclaimer`.
 - **Response (`RecognizeResponse` / `UnifiedResult`)**: Returns structured recognition results or structured proxy error responses (`ProxyErrorResponse`).
 
 ## 2. External service interfaces

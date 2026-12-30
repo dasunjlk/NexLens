@@ -62,6 +62,17 @@ def create_app(
         logger.critical("Failed to register EquationPipeline: %s", exc, exc_info=True)
         application.state.equation_pipeline_error = str(exc)
         application.state.pipeline_degraded = True
+    try:
+        from app.services.food_pipeline import FoodPipeline
+
+        food_pipeline = FoodPipeline(gemini_client=application.state.gemini_client)
+        pipeline_registry.register(
+            food_pipeline, domain=RecognitionDomain.PREPARED_FOOD
+        )
+    except Exception as exc:
+        logger.critical("Failed to register FoodPipeline: %s", exc, exc_info=True)
+        application.state.food_pipeline_error = str(exc)
+        application.state.pipeline_degraded = True
     application.state.pipeline_registry = pipeline_registry
 
     application.state.uncertainty_policy = UncertaintyPolicy(

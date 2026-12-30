@@ -17,6 +17,12 @@ also delivered with the APK [SRS §2.6 Release notes].
 - Updated `localUserDataCleanerProvider` (`app/lib/features/auth/providers/auth_provider.dart`) to purge all profile vectors on account deletion (SRS FR-07; HLD §7.4).
 - Added `objectbox`, `objectbox_flutter_libs`, `tflite_flutter`, and `objectbox_generator` to `app/pubspec.yaml`.
 
+## [Unreleased] — SP03 (T042, #55)
+
+- Added `FoodPipeline` (`backend/app/services/food_pipeline.py`) for `PREPARED_FOOD` recognition returning `dish_name`, `confidence`, `ingredients`, `dietary_notes`, representative `recipe`, and `warnings` in `UnifiedResult.payload`.
+- Fixed unconditional `application.state.pipeline_degraded = True` startup bug in `backend/app/main.py` by moving it inside the `EquationPipeline` `except` block.
+- Added `recipe` parsing to `FoodRecognitionResult` (`app/lib/features/food/models/food_recognition_result.dart`) and expanded backend unit tests (`backend/tests/test_food_pipeline.py`).
+
 ## [Unreleased] — SP02 Hotfix (BUG-036, #204)
 
 ### Added
