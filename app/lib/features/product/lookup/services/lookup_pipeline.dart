@@ -4,6 +4,8 @@ import '../../../../domain/pipeline/contracts.dart';
 import '../../../../domain/pipeline/pipeline.dart';
 import '../../barcode/services/barcode_decoder_service.dart';
 import '../../barcode/validators/checksum_validator.dart';
+import '../../enrichment/services/offer_enrichment_service.dart';
+import '../../enrichment/sources/mock_offer_source.dart';
 import '../interfaces/lookup_provider.dart';
 import '../models/book_info.dart';
 import '../models/food_product.dart';
@@ -35,6 +37,7 @@ class LookupPipeline implements CommonPipeline {
     LookupProvider? productLookupProvider,
     LookupProvider? publicationLookupProvider,
     CachedLookupRepository? cachedLookupRepository,
+    OfferEnrichmentService? offerEnrichmentService,
     this.barcodeDecoder,
     String pipelineId = 'product_publication_pipeline',
     String version = '0.1.0',
@@ -54,6 +57,9 @@ class LookupPipeline implements CommonPipeline {
                cachedLookupRepository,
              ),
            ),
+       _offerEnrichmentService =
+           offerEnrichmentService ??
+           OfferEnrichmentService(provider: MockOfferSource()),
        _metadata = PipelineMetadata(
          pipelineId: pipelineId,
          supportedDomains: const [RecognitionDomain.packagedProduct],
@@ -68,6 +74,7 @@ class LookupPipeline implements CommonPipeline {
 
   final LookupProvider productProvider;
   final LookupProvider publicationProvider;
+  final OfferEnrichmentService _offerEnrichmentService;
   final BarcodeDecoderService? barcodeDecoder;
   final PipelineMetadata _metadata;
 
@@ -159,8 +166,15 @@ class LookupPipeline implements CommonPipeline {
     );
 
     final (entity, label, resultPayload) = _buildPayload(result);
+    final offers = result.type == LookupType.product
+        ? await _offerEnrichmentService.fetchOffers(result.barcode)
+        : null;
     final payload = {
       ...resultPayload,
+      if (offers != null)
+        'offers': offers.success
+            ? offers.offers.map((offer) => offer.toJson()).toList()
+            : const [],
       'fetched_at': outcome.fetchedAt?.toIso8601String(),
       'is_cached': outcome.isCached,
       'is_stale': outcome.isStale,

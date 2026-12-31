@@ -12,6 +12,10 @@ import 'package:nexlens/domain/pipeline/contracts.dart';
 import 'package:nexlens/domain/pipeline/pipeline_registry.dart';
 import 'package:nexlens/features/product/barcode/models/barcode_results.dart';
 import 'package:nexlens/features/product/barcode/services/barcode_decoder_service.dart';
+import 'package:nexlens/features/product/enrichment/models/offer.dart';
+import 'package:nexlens/features/product/enrichment/models/offer_result.dart';
+import 'package:nexlens/features/product/enrichment/providers/offer_provider.dart';
+import 'package:nexlens/features/product/enrichment/services/offer_enrichment_service.dart';
 import 'package:nexlens/features/product/lookup/clients/open_food_facts.dart';
 import 'package:nexlens/features/product/lookup/clients/open_library.dart';
 import 'package:nexlens/features/product/lookup/interfaces/lookup_provider.dart';
@@ -52,6 +56,31 @@ class _FakeBarcodeDecoderService implements BarcodeDecoderService {
 
   @override
   Future<void> dispose() async {}
+}
+
+class _RecordingOfferProvider implements OfferProvider {
+  _RecordingOfferProvider(this.result);
+
+  final OfferResult result;
+  int calls = 0;
+  String? productIdentifier;
+
+  @override
+  Future<OfferResult> fetchOffers(String productIdentifier) async {
+    calls++;
+    this.productIdentifier = productIdentifier;
+    return result;
+  }
+}
+
+class _ThrowingOfferProvider implements OfferProvider {
+  int calls = 0;
+
+  @override
+  Future<OfferResult> fetchOffers(String productIdentifier) async {
+    calls++;
+    throw Exception('Offer source unavailable');
+  }
 }
 
 LookupPipeline _httpBackedPipeline(
@@ -181,6 +210,151 @@ void main() {
       expect(result.tierUsed, 'open_food_facts_barcode');
       expect(result.dataSource?.sourceName, 'Open Food Facts');
       expect(result.payload['nutrition'], {'energy-kcal_100g': 539});
+    });
+
+    test('enriches a recognised product exactly once', () async {
+      final offerProvider = _RecordingOfferProvider(
+        OfferResult.successful(
+          offers: [
+            const Offer(
+              storeName: 'Demo Store',
+              price: 3.5,
+              currency: 'USD',
+              productUrl: 'https://example.com/product',
+              sourceIdentifier: 'mock',
+            ),
+          ],
+        ),
+      );
+      final pipeline = LookupPipeline(
+        productProvider: _RecordingProvider(
+          LookupOutcome(
+            data: LookupResult(
+              barcode: '5449000000996',
+              type: LookupType.product,
+              data: const FoodProduct(name: 'Cola'),
+              sourceName: 'Open Food Facts',
+            ),
+          ),
+        ),
+        publicationProvider: _RecordingProvider(const LookupOutcome()),
+        offerEnrichmentService: OfferEnrichmentService(provider: offerProvider),
+      );
+
+      final result = await pipeline.recognize(
+        PipelineInput(
+          imageReference: '/tmp/cola.jpg',
+          context: ContextEnvelope(metadata: {'barcode': '5449000000996'}),
+        ),
+      );
+
+      expect(result.unresolved, isFalse);
+      expect(offerProvider.calls, 1);
+      expect(offerProvider.productIdentifier, '5449000000996');
+      expect(result.payload['offers'], [
+        {
+          'store_name': 'Demo Store',
+          'price': 3.5,
+          'currency': 'USD',
+          'product_url': 'https://example.com/product',
+          'source_identifier': 'mock',
+        },
+      ]);
+    });
+
+    test('uses the mock offer fixture for matching products', () async {
+      final pipeline = LookupPipeline(
+        productProvider: _RecordingProvider(
+          LookupOutcome(
+            data: LookupResult(
+              barcode: '5449000000996',
+              type: LookupType.product,
+              data: const FoodProduct(name: 'Cola'),
+              sourceName: 'Open Food Facts',
+            ),
+          ),
+        ),
+        publicationProvider: _RecordingProvider(const LookupOutcome()),
+      );
+
+      final result = await pipeline.recognize(
+        PipelineInput(
+          imageReference: '/tmp/cola.jpg',
+          context: ContextEnvelope(metadata: {'barcode': '5449000000996'}),
+        ),
+      );
+
+      expect(result.payload['offers'], [
+        {
+          'store_name': 'Demo Store',
+          'price': 3.5,
+          'currency': 'USD',
+          'product_url': 'https://example.com/product',
+          'source_identifier': 'mock',
+        },
+      ]);
+    });
+
+    test('recognised product without matching offers is retained', () async {
+      final pipeline = LookupPipeline(
+        productProvider: _RecordingProvider(
+          LookupOutcome(
+            data: LookupResult(
+              barcode: '5449000000996',
+              type: LookupType.product,
+              data: const FoodProduct(name: 'Cola'),
+              sourceName: 'Open Food Facts',
+            ),
+          ),
+        ),
+        publicationProvider: _RecordingProvider(const LookupOutcome()),
+        offerEnrichmentService: OfferEnrichmentService(
+          provider: _RecordingOfferProvider(
+            OfferResult.successful(offers: const []),
+          ),
+        ),
+      );
+
+      final result = await pipeline.recognize(
+        PipelineInput(
+          imageReference: '/tmp/cola.jpg',
+          context: ContextEnvelope(metadata: {'barcode': '5449000000996'}),
+        ),
+      );
+
+      expect(result.unresolved, isFalse);
+      expect(result.label, 'Cola');
+      expect(result.payload['offers'], isEmpty);
+    });
+
+    test('failed offer enrichment does not fail product recognition', () async {
+      final offerProvider = _ThrowingOfferProvider();
+      final pipeline = LookupPipeline(
+        productProvider: _RecordingProvider(
+          LookupOutcome(
+            data: LookupResult(
+              barcode: '5449000000996',
+              type: LookupType.product,
+              data: const FoodProduct(name: 'Cola'),
+              sourceName: 'Open Food Facts',
+            ),
+          ),
+        ),
+        publicationProvider: _RecordingProvider(const LookupOutcome()),
+        offerEnrichmentService: OfferEnrichmentService(provider: offerProvider),
+      );
+
+      final result = await pipeline.recognize(
+        PipelineInput(
+          imageReference: '/tmp/cola.jpg',
+          context: ContextEnvelope(metadata: {'barcode': '5449000000996'}),
+        ),
+      );
+
+      expect(result.unresolved, isFalse);
+      expect(result.label, 'Cola');
+      expect(result.payload['offers'], isEmpty);
+      expect(offerProvider.calls, 1);
     });
 
     test('decodes barcode from image via BarcodeDecoderService and resolves publication', () async {
@@ -391,6 +565,62 @@ void main() {
         );
       },
     );
+
+    testWidgets('product card renders offers only when present', (
+      tester,
+    ) async {
+      final withOffers = UnifiedResult(
+        domain: RecognitionDomain.packagedProduct,
+        label: 'Cola',
+        payload: {
+          'lookup_type': 'product',
+          'name': 'Cola',
+          'offers': [
+            {
+              'store_name': 'Demo Store',
+              'price': 3.5,
+              'currency': 'USD',
+              'product_url': 'https://example.com/product',
+              'source_identifier': 'mock',
+            },
+          ],
+        },
+        confidence: 0.95,
+        dataSource: SourceAttribution(
+          sourceName: 'Open Food Facts',
+          sourceType: 'database',
+        ),
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(body: ProductResultCard(result: withOffers)),
+        ),
+      );
+
+      expect(find.text('OFFERS'), findsOneWidget);
+      expect(find.text('Demo Store'), findsOneWidget);
+      expect(find.text('USD 3.50'), findsOneWidget);
+      expect(find.text('Cola'), findsOneWidget);
+
+      final withoutOffers = UnifiedResult(
+        domain: RecognitionDomain.packagedProduct,
+        label: 'No offers',
+        payload: {'lookup_type': 'product', 'name': 'No offers', 'offers': []},
+        confidence: 0.95,
+        dataSource: SourceAttribution(
+          sourceName: 'Open Food Facts',
+          sourceType: 'database',
+        ),
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(body: ProductResultCard(result: withoutOffers)),
+        ),
+      );
+
+      expect(find.text('OFFERS'), findsNothing);
+      expect(find.text('No offers'), findsOneWidget);
+    });
 
     test(
       'selects the valid barcode when multiple barcodes are decoded',
