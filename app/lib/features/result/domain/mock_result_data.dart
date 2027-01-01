@@ -1,4 +1,5 @@
 import '../../../domain/pipeline/contracts.dart';
+import '../../product/enrichment/models/offer.dart';
 
 String? _string(Object? value) {
   if (value is String && value.trim().isNotEmpty) return value.trim();
@@ -44,6 +45,7 @@ class MockProductData {
   final String? imageUrl;
   final bool isPublication;
   final bool isStale;
+  final List<Offer> offers;
 
   const MockProductData({
     required this.title,
@@ -59,6 +61,7 @@ class MockProductData {
     this.imageUrl,
     this.isPublication = false,
     this.isStale = false,
+    this.offers = const [],
   });
 
   static const sample = MockProductData(
@@ -77,6 +80,18 @@ class MockProductData {
   factory MockProductData.fromResult(UnifiedResult result) {
     final payload = result.payload;
     final isPublication = payload['lookup_type'] == 'publication';
+    final rawOffers = payload['offers'];
+    final offers = <Offer>[];
+    if (rawOffers is List) {
+      for (final rawOffer in rawOffers) {
+        if (rawOffer is! Map) continue;
+        try {
+          offers.add(Offer.fromJson(Map<String, Object?>.from(rawOffer)));
+        } on FormatException {
+          continue;
+        }
+      }
+    }
     final nutrition = payload['nutrition'];
     final nutritionMap = nutrition is Map
         ? Map<String, Object?>.from(nutrition)
@@ -111,6 +126,7 @@ class MockProductData {
         imageUrl: _string(payload['cover_url']),
         isPublication: true,
         isStale: payload['is_stale'] == true,
+        offers: offers,
       );
     }
 
@@ -131,6 +147,7 @@ class MockProductData {
       prices: const {},
       imageUrl: _string(payload['image_url']),
       isStale: payload['is_stale'] == true,
+      offers: offers,
     );
   }
 }

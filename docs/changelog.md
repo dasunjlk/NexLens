@@ -17,6 +17,16 @@ also delivered with the APK [SRS §2.6 Release notes].
 - Updated `localUserDataCleanerProvider` (`app/lib/features/auth/providers/auth_provider.dart`) to purge all profile vectors on account deletion (SRS FR-07; HLD §7.4).
 - Added `objectbox`, `objectbox_flutter_libs`, `tflite_flutter`, and `objectbox_generator` to `app/pubspec.yaml`.
 
+## [Unreleased] — SP03 (T040)
+
+### Added
+- Integrated the existing `OfferEnrichmentService` and fixture-backed `MockOfferSource` into `LookupPipeline` after successful product recognition; enrichment failures leave recognition successful with an empty offers list.
+- Added an Offers section to `ProductResultCard` that appears only when offers are present, without changing existing product details.
+- Added lookup and widget tests for fixture offers, empty offers, provider failure, exactly-once invocation, and existing recognition behavior; documented the work in `docs/learning/T040_Study_Note.md`.
+
+### Changed
+- Added JSON conversion to the existing `Offer` model and mapped serialized offer payloads into the product result view.
+
 ## [Unreleased] — SP03 (T042, #55)
 
 - Added `FoodPipeline` (`backend/app/services/food_pipeline.py`) for `PREPARED_FOOD` recognition returning `dish_name`, `confidence`, `ingredients`, `dietary_notes`, representative `recipe`, and `warnings` in `UnifiedResult.payload`.
