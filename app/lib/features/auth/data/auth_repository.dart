@@ -17,16 +17,19 @@ class AuthSession {
   const AuthSession({
     required this.accessToken,
     required this.refreshToken,
+    this.userId,
     this.email,
   });
 
   final String accessToken;
   final String refreshToken;
+  final String? userId;
   final String? email;
 
   Map<String, dynamic> toJson() => <String, dynamic>{
     'access_token': accessToken,
     'refresh_token': refreshToken,
+    'user_id': userId,
     'email': email,
   };
 
@@ -39,6 +42,7 @@ class AuthSession {
     return AuthSession(
       accessToken: access,
       refreshToken: refresh,
+      userId: json['user_id'] as String?,
       email: json['email'] as String?,
     );
   }
@@ -169,11 +173,16 @@ class SupabaseAuthRepository implements AuthRepository {
   );
 
   @override
-  Future<AuthSession> refreshSession(String refreshToken) => _authenticate(
-    path: '/auth/v1/token?grant_type=refresh_token',
-    body: <String, dynamic>{'refresh_token': refreshToken},
-    fallbackError: 'Session expired. Please sign in again.',
-  );
+  Future<AuthSession> refreshSession(String refreshToken) async {
+    final stored = await _storage.read();
+    return _authenticate(
+      path: '/auth/v1/token?grant_type=refresh_token',
+      body: <String, dynamic>{'refresh_token': refreshToken},
+      fallbackUserId: stored?.userId,
+      fallbackEmail: stored?.email,
+      fallbackError: 'Session expired. Please sign in again.',
+    );
+  }
 
   @override
   Future<void> signOut(String? accessToken) async {
@@ -220,6 +229,7 @@ class SupabaseAuthRepository implements AuthRepository {
     if (body.isEmpty) {
       throw const AuthException('No credential changes provided.');
     }
+    final existing = await _storage.read();
     final payload = await _sendJsonRequest(
       method: 'PUT',
       path: '/auth/v1/user',
@@ -227,10 +237,19 @@ class SupabaseAuthRepository implements AuthRepository {
       body: body,
       fallbackError: 'Unable to update credentials.',
     );
+    final payloadUser = payload['user'] as Map<String, dynamic>?;
     final updatedSession = AuthSession(
       accessToken: (payload['access_token'] as String?) ?? accessToken,
       refreshToken: (payload['refresh_token'] as String?) ?? refreshToken,
-      email: (payload['email'] as String?) ?? email,
+      userId:
+          (payload['id'] as String?) ??
+          (payloadUser?['id'] as String?) ??
+          existing?.userId,
+      email:
+          (payload['email'] as String?) ??
+          (payloadUser?['email'] as String?) ??
+          email ??
+          existing?.email,
     );
     await _storage.write(updatedSession);
     return updatedSession;
@@ -252,6 +271,7 @@ class SupabaseAuthRepository implements AuthRepository {
     required String path,
     required Map<String, dynamic> body,
     required String fallbackError,
+    String? fallbackUserId,
     String? fallbackEmail,
   }) async {
     final payload = await _sendJsonRequest(
@@ -270,6 +290,7 @@ class SupabaseAuthRepository implements AuthRepository {
     final session = AuthSession(
       accessToken: accessToken,
       refreshToken: refreshToken,
+      userId: (user?['id'] as String?) ?? fallbackUserId,
       email: (user?['email'] as String?) ?? fallbackEmail,
     );
     await _storage.write(session);
