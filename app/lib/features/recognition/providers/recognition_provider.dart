@@ -12,6 +12,8 @@ import '../../../domain/pipeline/contracts.dart';
 import '../../auth/providers/auth_provider.dart';
 import '../../history/providers/history_provider.dart';
 import '../../product/barcode/services/barcode_decoder_service.dart';
+import '../../product/lookup/clients/open_food_facts.dart';
+import '../../product/lookup/clients/open_library.dart';
 import '../../product/lookup/repositories/cached_lookup_repository.dart';
 import '../../product/lookup/services/lookup_pipeline.dart';
 import '../../router/uncertainty_policy.dart';
@@ -62,7 +64,15 @@ final recognitionLookupPipelineProvider = FutureProvider<LookupPipeline>((
   ref,
 ) async {
   final database = await ref.watch(appDatabaseProvider.future);
-  final repository = CachedLookupRepository(database: database);
+  final openFoodFactsClient = OpenFoodFactsClient();
+  ref.onDispose(openFoodFactsClient.close);
+  final openLibraryClient = OpenLibraryClient();
+  ref.onDispose(openLibraryClient.close);
+  final repository = CachedLookupRepository(
+    database: database,
+    openFoodFactsClient: openFoodFactsClient,
+    openLibraryClient: openLibraryClient,
+  );
   return LookupPipeline(
     cachedLookupRepository: repository,
     barcodeDecoder: ref.read(recognitionBarcodeDecoderProvider),
@@ -387,6 +397,62 @@ class RecognitionNotifier extends Notifier<RecognitionState> {
       }
     }
     return null;
+  }
+
+  /// Re-runs symbolic solving for a user-edited equation expression,
+  /// flagging `user_edited: true` so the backend skips OCR/Vision parsing.
+  Future<UnifiedResult> solveEditedEquation(String expression) async {
+    final trimmed = expression.trim();
+    if (trimmed.isEmpty) {
+      throw ArgumentError.value(
+        expression,
+        'expression',
+        'Edited equation expression must not be empty.',
+      );
+    }
+
+    final client = ref.read(recognitionApiClientProvider);
+    final input = PipelineInput(
+      imageReference: state.capturedImagePath ?? 'user_edited_equation',
+      context: ContextEnvelope(
+        textContext: trimmed,
+        metadata: const {'user_edited': true},
+      ),
+    );
+
+    final response = await client.recognize(
+      RecognizeRequest(
+        input: input,
+        overrideDomain: RecognitionDomain.equation,
+      ),
+    );
+
+    final result =
+        response.results[RecognitionDomain.equation.wireValue] ??
+        (response.results.isNotEmpty ? selectPrimaryResult(response) : null);
+    if (result == null) {
+      final errors = response.errors.entries
+          .map((entry) => '${entry.key}: ${entry.value}')
+          .join('; ');
+      throw RecognitionApiException(
+        errors.isEmpty
+            ? 'Equation solving completed without returning a result.'
+            : 'Equation solving failed: $errors',
+      );
+    }
+    if (result.unresolved) {
+      final detail = result.warnings.isEmpty
+          ? result.label ?? 'The equation could not be solved.'
+          : result.warnings.join(' ');
+      throw RecognitionApiException(detail);
+    }
+
+    state = state.copyWith(
+      response: response,
+      activeResult: result,
+      clearError: true,
+    );
+    return result;
   }
 
   /// Cancels any in-flight recognition request so stale results are ignored.

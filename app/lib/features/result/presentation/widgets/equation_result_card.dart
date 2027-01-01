@@ -1,26 +1,51 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../domain/pipeline/contracts.dart';
 import '../../domain/mock_result_data.dart';
+import 'result_empty_state.dart';
 
 class EquationResultCard extends StatelessWidget {
-  final MockEquationData data;
+  final MockEquationData? data;
   final UnifiedResult? result;
+  final FutureOr<void> Function(String edited)? onEditExpression;
+  final bool isSolving;
 
   const EquationResultCard({
     super.key,
-    this.data = MockEquationData.sample,
+    this.data,
     this.result,
+    this.onEditExpression,
+    this.isSolving = false,
   });
+
+  Future<void> _showEditDialog(
+    BuildContext context,
+    String initialExpression,
+  ) async {
+    final edited = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) =>
+          _EquationEditDialog(initialExpression: initialExpression),
+    );
+
+    if (edited != null && edited.isNotEmpty) {
+      await onEditExpression?.call(edited);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
+    final liveData = result != null
+        ? MockEquationData.fromResult(result!)
+        : data;
+    if (liveData == null) {
+      return const ResultEmptyState();
+    }
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final outlineColor = colorScheme.outlineVariant;
-    final liveData = result == null
-        ? data
-        : MockEquationData.fromResult(result!);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -72,14 +97,23 @@ class EquationResultCard extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               OutlinedButton.icon(
-                onPressed: () {},
-                icon: Icon(
-                  Icons.edit_outlined,
-                  size: 16,
-                  color: colorScheme.onSurface,
-                ),
+                key: const Key('equation-edit-button'),
+                onPressed: isSolving
+                    ? null
+                    : () => _showEditDialog(context, liveData.expression),
+                icon: isSolving
+                    ? const SizedBox(
+                        width: 16,
+                        height: 16,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : Icon(
+                        Icons.edit_outlined,
+                        size: 16,
+                        color: colorScheme.onSurface,
+                      ),
                 label: Text(
-                  'Edit',
+                  isSolving ? 'Solving...' : 'Edit',
                   style: TextStyle(color: colorScheme.onSurface, fontSize: 13),
                 ),
                 style: OutlinedButton.styleFrom(
@@ -164,17 +198,20 @@ class EquationResultCard extends StatelessWidget {
                     ],
                   ),
                 ),
-                const SizedBox(width: 8),
-                Text(
-                  s['math'] ?? '',
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.bold,
-                    color: colorScheme.primary,
+                if ((s['math'] ?? '').isNotEmpty) ...[
+                  const SizedBox(width: 8),
+                  Flexible(
+                    child: Text(
+                      s['math']!,
+                      textAlign: TextAlign.end,
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.bold,
+                        color: colorScheme.primary,
+                      ),
+                    ),
                   ),
-                ),
-                const SizedBox(width: 4),
-                const Icon(Icons.chevron_right, size: 18, color: Colors.grey),
+                ],
               ],
             ),
           ),
@@ -213,6 +250,73 @@ class EquationResultCard extends StatelessWidget {
               ),
             ],
           ),
+        ),
+      ],
+    );
+  }
+}
+
+class _EquationEditDialog extends StatefulWidget {
+  final String initialExpression;
+
+  const _EquationEditDialog({required this.initialExpression});
+
+  @override
+  State<_EquationEditDialog> createState() => _EquationEditDialogState();
+}
+
+class _EquationEditDialogState extends State<_EquationEditDialog> {
+  late final TextEditingController _controller;
+  String? _validationError;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: widget.initialExpression);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    final trimmed = _controller.text.trim();
+    if (trimmed.isEmpty) {
+      setState(() {
+        _validationError = 'Please enter an expression.';
+      });
+      return;
+    }
+    Navigator.pop(context, trimmed);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Edit expression'),
+      content: TextField(
+        key: const Key('equation-edit-input'),
+        controller: _controller,
+        autofocus: true,
+        textInputAction: TextInputAction.done,
+        onSubmitted: (_) => _submit(),
+        decoration: InputDecoration(
+          labelText: 'Expression',
+          hintText: 'e.g. 3x + 3 = 9',
+          errorText: _validationError,
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          key: const Key('equation-edit-submit'),
+          onPressed: _submit,
+          child: const Text('Solve'),
         ),
       ],
     );

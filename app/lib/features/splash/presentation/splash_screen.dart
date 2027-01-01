@@ -72,8 +72,11 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: theme.scaffoldBackgroundColor,
       body: SafeArea(
         child: LayoutBuilder(
           builder: (context, constraints) {
@@ -99,9 +102,9 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                     Text(
                       'NexLens',
                       textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.displayLarge?.copyWith(
+                      style: theme.textTheme.displayLarge?.copyWith(
                         fontWeight: FontWeight.bold,
-                        color: Colors.black,
+                        color: colorScheme.onSurface,
                         fontSize: titleSize,
                       ),
                     ),
@@ -115,8 +118,9 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                             borderRadius: BorderRadius.circular(3),
                             child: LinearProgressIndicator(
                               value: _animation.value,
-                              color: const Color(0xFF000000),
-                              backgroundColor: const Color(0xFFE2E8F0),
+                              color: colorScheme.onSurface,
+                              backgroundColor:
+                                  colorScheme.surfaceContainerHighest,
                               minHeight: 6,
                             ),
                           );

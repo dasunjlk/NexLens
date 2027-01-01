@@ -42,6 +42,8 @@ class MockProductData {
   final String sodiumG;
   final Map<String, String> prices;
   final String? imageUrl;
+  final String? ingredients;
+  final String? publisher;
   final bool isPublication;
   final bool isStale;
 
@@ -57,22 +59,11 @@ class MockProductData {
     required this.sodiumG,
     required this.prices,
     this.imageUrl,
+    this.ingredients,
+    this.publisher,
     this.isPublication = false,
     this.isStale = false,
   });
-
-  static const sample = MockProductData(
-    title: 'Oat Biscuits 200 g',
-    brand: 'Oatie Crunch',
-    barcode: '4006381333931',
-    provider: 'Open Food Facts',
-    age: '2 d ago',
-    energyKcal: '452 kcal',
-    sugarG: '18 g',
-    proteinG: '6 g',
-    sodiumG: '0.4 g',
-    prices: {'Keells': 'Rs 380', 'Cargills': 'Rs 395'},
-  );
 
   factory MockProductData.fromResult(UnifiedResult result) {
     final payload = result.payload;
@@ -109,6 +100,7 @@ class MockProductData {
         sodiumG: '-',
         prices: const {},
         imageUrl: _string(payload['cover_url']),
+        publisher: _string(payload['publisher']),
         isPublication: true,
         isStale: payload['is_stale'] == true,
       );
@@ -130,6 +122,7 @@ class MockProductData {
       sodiumG: nutritionValue('sodium_100g', ' g'),
       prices: const {},
       imageUrl: _string(payload['image_url']),
+      ingredients: _string(payload['ingredients']),
       isStale: payload['is_stale'] == true,
     );
   }
@@ -158,14 +151,6 @@ class MockTextData {
     this.explanation = '',
   });
 
-  static const sample = MockTextData(
-    domainLabel: 'Text',
-    provider: 'On-device OCR',
-    selectedLanguagePair: 'Sinhala — English',
-    contentText: 'Notice to all residents: the water supply will be interrupted on Saturday, 14 November, between 9:00 and 15:00 for maintenance on the main pipeline. Please store enough water in advance. Thank you for your cooperation.',
-    audioTimestamp: '0:08 / 0:24',
-  );
-
   factory MockTextData.fromResult(UnifiedResult result) {
     final payload = result.payload;
     final transcription =
@@ -186,11 +171,8 @@ class MockTextData {
       translation:
           _string(payload['translation']) ??
           'Translation unavailable for this result.',
-      summary:
-          _string(payload['summary']) ?? 'Summary unavailable for this result.',
-      explanation:
-          _string(payload['explanation']) ??
-          'Explanation unavailable for this result.',
+      summary: _string(payload['summary']) ?? '',
+      explanation: _string(payload['explanation']) ?? '',
     );
   }
 }
@@ -210,17 +192,6 @@ class MockEquationData {
     required this.answer,
   });
 
-  static const sample = MockEquationData(
-    domainLabel: 'Equation',
-    provider: 'Printed',
-    expression: '∫₀³ x² dx',
-    solutionSteps: [
-      {'step': 'Step 1: Find antiderivative', 'math': 'x³/3'},
-      {'step': 'Step 2: Evaluate bounds', 'math': '27/3 - 0'},
-    ],
-    answer: '9',
-  );
-
   factory MockEquationData.fromResult(UnifiedResult result) {
     final payload = result.payload;
     final expression =
@@ -235,9 +206,13 @@ class MockEquationData {
       for (final rawStep in rawSteps) {
         if (rawStep is Map) {
           final step = Map<String, Object?>.from(rawStep);
+          final stepValue = step['step'];
+          final stepText = stepValue is String
+              ? _string(stepValue)
+              : stepValue?.toString();
           final title =
               _string(step['title']) ??
-              (_string(step['step']) == null ? null : 'Step ${step['step']}');
+              (stepText == null ? null : 'Step $stepText');
           final detail = _string(step['detail']);
           final math = _string(step['math']);
           steps.add({
@@ -280,13 +255,6 @@ class MockFoodData {
       'Protein': 'Approx. 31 g',
     },
   });
-
-  static const sample = MockFoodData(
-    title: 'Likely: Chicken kottu',
-    domainLabel: 'Prepared food',
-    alternatives: ['Fried rice', 'Biryani'],
-    estimatedIngredients: ['Roti', 'Chicken', 'Egg', 'Leeks'],
-  );
 }
 
 class MockFloraData {
@@ -303,15 +271,4 @@ class MockFloraData {
     required this.careNote,
     this.taxonomy = 'Family: Araceae · Genus: Monstera',
   });
-
-  static const sample = MockFloraData(
-    domainLabel: 'Flora',
-    provider: 'Pl@ntNet',
-    speciesMatches: [
-      {'name': 'Monstera deliciosa', 'percentage': 0.46, 'percentText': '46%'},
-      {'name': 'Philodendron', 'percentage': 0.30, 'percentText': '30%'},
-      {'name': 'Epipremnum', 'percentage': 0.14, 'percentText': '14%'},
-    ],
-    careNote: 'Care: bright indirect light; water when top 2–3 cm of soil is dry. Toxic to pets if chewed. Not a guide to what is safe to eat or touch.',
-  );
 }

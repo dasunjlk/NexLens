@@ -2,22 +2,24 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../domain/pipeline/contracts.dart';
 import '../../domain/mock_result_data.dart';
+import 'result_empty_state.dart';
 
 class ProductResultCard extends StatelessWidget {
-  final MockProductData data;
+  final MockProductData? data;
   final UnifiedResult? result;
 
-  const ProductResultCard({
-    super.key,
-    this.data = MockProductData.sample,
-    this.result,
-  });
+  const ProductResultCard({super.key, this.data, this.result});
 
   @override
   Widget build(BuildContext context) {
-    final liveData = result == null
-        ? data
-        : MockProductData.fromResult(result!);
+    final liveData = result != null
+        ? MockProductData.fromResult(result!)
+        : data;
+    if (liveData == null) {
+      return const ResultEmptyState();
+    }
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -27,33 +29,34 @@ class ProductResultCard extends StatelessWidget {
           width: double.infinity,
           clipBehavior: Clip.antiAlias,
           decoration: BoxDecoration(
-            color: Colors.amber.shade100,
+            color: colorScheme.secondaryContainer,
             borderRadius: BorderRadius.circular(16),
           ),
           child: liveData.imageUrl?.isNotEmpty == true
               ? Image.network(
                   liveData.imageUrl!,
                   fit: BoxFit.cover,
-                  errorBuilder: (_, _, _) => _buildPlaceholderBanner(),
+                  errorBuilder: (_, _, _) =>
+                      _buildPlaceholderBanner(colorScheme),
                 )
-              : _buildPlaceholderBanner(),
+              : _buildPlaceholderBanner(colorScheme),
         ),
         const SizedBox(height: 16),
 
         // Product Title & Badges
         Text(
           liveData.title,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 22,
             fontWeight: FontWeight.bold,
-            color: Colors.black87,
+            color: colorScheme.onSurface,
           ),
         ),
         const SizedBox(height: 6),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
           decoration: BoxDecoration(
-            color: Colors.grey.shade200,
+            color: colorScheme.surfaceContainerHighest,
             borderRadius: BorderRadius.circular(12),
           ),
           child: Text(
@@ -61,7 +64,7 @@ class ProductResultCard extends StatelessWidget {
             style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w500,
-              color: Colors.grey.shade800,
+              color: colorScheme.onSurfaceVariant,
             ),
           ),
         ),
@@ -70,13 +73,13 @@ class ProductResultCard extends StatelessWidget {
           liveData.age.isNotEmpty && liveData.age != '-'
               ? '${liveData.provider} · ${liveData.age}'
               : liveData.provider,
-          style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+          style: TextStyle(fontSize: 12, color: colorScheme.onSurfaceVariant),
         ),
         if (liveData.isStale) ...[
           const SizedBox(height: 6),
-          const Text(
+          Text(
             'Showing cached information. This data may be outdated.',
-            style: TextStyle(fontSize: 12, color: Colors.deepOrange),
+            style: TextStyle(fontSize: 12, color: colorScheme.error),
           ),
         ],
         const SizedBox(height: 4),
@@ -84,9 +87,17 @@ class ProductResultCard extends StatelessWidget {
           liveData.barcode.isNotEmpty
               ? '${liveData.brand} · ${liveData.barcode}'
               : liveData.brand,
-          style: Theme.of(context).textTheme.bodyMedium,
+          style: theme.textTheme.bodyMedium?.copyWith(
+            color: colorScheme.onSurface,
+          ),
         ),
         const SizedBox(height: 20),
+
+        if (liveData.isPublication &&
+            (liveData.publisher?.isNotEmpty ?? false)) ...[
+          _buildInfoSection(colorScheme, 'PUBLISHER', liveData.publisher!),
+          const SizedBox(height: 20),
+        ],
 
         if (!liveData.isPublication) ...[
           // Nutrition Metrics (2x2 Grid on Mobile, 4-in-1 Row on Tablet)
@@ -96,17 +107,35 @@ class ProductResultCard extends StatelessWidget {
                 return Row(
                   children: [
                     Expanded(
-                      child: _buildMetricBox('Energy', liveData.energyKcal),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(child: _buildMetricBox('Sugar', liveData.sugarG)),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: _buildMetricBox('Protein', liveData.proteinG),
+                      child: _buildMetricBox(
+                        colorScheme,
+                        'Energy',
+                        liveData.energyKcal,
+                      ),
                     ),
                     const SizedBox(width: 8),
                     Expanded(
-                      child: _buildMetricBox('Sodium', liveData.sodiumG),
+                      child: _buildMetricBox(
+                        colorScheme,
+                        'Sugar',
+                        liveData.sugarG,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: _buildMetricBox(
+                        colorScheme,
+                        'Protein',
+                        liveData.proteinG,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: _buildMetricBox(
+                        colorScheme,
+                        'Sodium',
+                        liveData.sodiumG,
+                      ),
                     ),
                   ],
                 );
@@ -116,11 +145,19 @@ class ProductResultCard extends StatelessWidget {
                   Row(
                     children: [
                       Expanded(
-                        child: _buildMetricBox('Energy', liveData.energyKcal),
+                        child: _buildMetricBox(
+                          colorScheme,
+                          'Energy',
+                          liveData.energyKcal,
+                        ),
                       ),
                       const SizedBox(width: 12),
                       Expanded(
-                        child: _buildMetricBox('Sugar', liveData.sugarG),
+                        child: _buildMetricBox(
+                          colorScheme,
+                          'Sugar',
+                          liveData.sugarG,
+                        ),
                       ),
                     ],
                   ),
@@ -128,11 +165,19 @@ class ProductResultCard extends StatelessWidget {
                   Row(
                     children: [
                       Expanded(
-                        child: _buildMetricBox('Protein', liveData.proteinG),
+                        child: _buildMetricBox(
+                          colorScheme,
+                          'Protein',
+                          liveData.proteinG,
+                        ),
                       ),
                       const SizedBox(width: 12),
                       Expanded(
-                        child: _buildMetricBox('Sodium', liveData.sodiumG),
+                        child: _buildMetricBox(
+                          colorScheme,
+                          'Sodium',
+                          liveData.sodiumG,
+                        ),
                       ),
                     ],
                   ),
@@ -141,15 +186,23 @@ class ProductResultCard extends StatelessWidget {
             },
           ),
           const SizedBox(height: 24),
+          if (liveData.ingredients?.isNotEmpty ?? false) ...[
+            _buildInfoSection(
+              colorScheme,
+              'INGREDIENTS',
+              liveData.ingredients!,
+            ),
+            const SizedBox(height: 24),
+          ],
         ],
 
         if (liveData.prices.isNotEmpty)
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: colorScheme.surface,
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: Colors.grey.shade200),
+              border: Border.all(color: colorScheme.outlineVariant),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -160,7 +213,7 @@ class ProductResultCard extends StatelessWidget {
                     fontSize: 11,
                     fontWeight: FontWeight.bold,
                     letterSpacing: 0.8,
-                    color: Colors.grey.shade600,
+                    color: colorScheme.onSurfaceVariant,
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -172,16 +225,18 @@ class ProductResultCard extends StatelessWidget {
                       children: [
                         Text(
                           e.key,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w500,
+                            color: colorScheme.onSurface,
                           ),
                         ),
                         Text(
                           e.value,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.bold,
+                            color: colorScheme.onSurface,
                           ),
                         ),
                       ],
@@ -195,28 +250,38 @@ class ProductResultCard extends StatelessWidget {
     );
   }
 
-  Widget _buildMetricBox(String label, String value) {
+  Widget _buildInfoSection(
+    ColorScheme colorScheme,
+    String heading,
+    String content,
+  ) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: colorScheme.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.grey.shade200),
+        border: Border.all(color: colorScheme.outlineVariant),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            label,
-            style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            value,
-            style: const TextStyle(
-              fontSize: 16,
+            heading,
+            style: TextStyle(
+              fontSize: 11,
               fontWeight: FontWeight.bold,
-              color: Colors.black87,
+              letterSpacing: 0.8,
+              color: colorScheme.onSurfaceVariant,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            content,
+            style: TextStyle(
+              fontSize: 14,
+              height: 1.4,
+              color: colorScheme.onSurface,
             ),
           ),
         ],
@@ -224,13 +289,42 @@ class ProductResultCard extends StatelessWidget {
     );
   }
 
-  Widget _buildPlaceholderBanner() {
+  Widget _buildMetricBox(ColorScheme colorScheme, String label, String value) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+      decoration: BoxDecoration(
+        color: colorScheme.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: colorScheme.outlineVariant),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            style: TextStyle(fontSize: 12, color: colorScheme.onSurfaceVariant),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            value,
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.bold,
+              color: colorScheme.onSurface,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPlaceholderBanner(ColorScheme colorScheme) {
     return Container(
       alignment: Alignment.center,
       child: Icon(
         Icons.inventory_2_outlined,
         size: 64,
-        color: Colors.amber.shade800,
+        color: colorScheme.onSecondaryContainer,
       ),
     );
   }

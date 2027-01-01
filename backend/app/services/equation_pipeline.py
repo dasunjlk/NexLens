@@ -288,11 +288,40 @@ def _validate_expression_complexity(expr_text: str) -> None:
             )
 
 
+def _format_solution(sol: Any) -> str:
+    """Format a SymPy solution, approximating CRootOf numerically."""
+    if isinstance(sol, sp.Basic) and sol.has(sp.CRootOf):
+        numeric = sp.N(sol, 6)
+        re_val, im_val = numeric.as_real_imag()
+        if abs(float(im_val)) < 1e-10:
+            return f"{float(re_val):.6g}"
+        sign = "+" if float(im_val) >= 0 else "-"
+        return f"{float(re_val):.6g} {sign} {abs(float(im_val)):.6g}i"
+    return _format_math_display(sol)
+
+
+def _select_target_symbol(
+    symbols: list[sp.Symbol],
+    solve_for: str | None = None,
+) -> sp.Symbol:
+    """Choose the variable to solve for, preferring explicit solve_for then x/y/z."""
+    if solve_for:
+        for sym in symbols:
+            if sym.name == solve_for:
+                return sym
+    for preferred in ("x", "y", "z"):
+        for sym in symbols:
+            if sym.name == preferred:
+                return sym
+    return symbols[0]
+
+
 def _solve_normalized_expression_worker(
     raw_expression: str,
     normalized: str,
     transforms: Any,
     confirm_only: bool = False,
+    solve_for: str | None = None,
 ) -> dict[str, Any]:
     steps: list[dict[str, Any]] = [
         {
@@ -305,6 +334,96 @@ def _solve_normalized_expression_worker(
             "math": normalized,
         }
     ]
+
+    if "=" in normalized and ("," in normalized or ";" in normalized):
+        raw_parts = [p.strip() for p in re.split(r"[,;]", normalized) if p.strip()]
+        if len(raw_parts) < 2 or len(raw_parts) > 4:
+            raise ValueError(
+                "System of equations must contain between 2 and 4 equations."
+            )
+
+        equations: list[sp.Eq] = []
+        parsed_parts: list[str] = []
+        for eq_text in raw_parts:
+            eq_sides = eq_text.split("=")
+            if len(eq_sides) != 2 or not eq_sides[0].strip() or not eq_sides[1].strip():
+                raise ValueError(
+                    "Each equation in a system must have exactly one '=' with both sides non-empty"
+                )
+            lhs_text = eq_sides[0].strip()
+            rhs_text = eq_sides[1].strip()
+            _validate_expression_complexity(lhs_text)
+            _validate_expression_complexity(rhs_text)
+            lhs_expr = _safe_parse_expr(
+                lhs_text,
+                transformations=transforms,
+                allowed_vars=_DEFAULT_ALLOWED_VARS,
+            )
+            rhs_expr = _safe_parse_expr(
+                rhs_text,
+                transformations=transforms,
+                allowed_vars=_DEFAULT_ALLOWED_VARS,
+            )
+            equations.append(sp.Eq(lhs_expr, rhs_expr))
+            parsed_parts.append(
+                f"{_format_math_display(lhs_expr)} = {_format_math_display(rhs_expr)}"
+            )
+
+        parsed_str = "; ".join(parsed_parts)
+        symbols = sorted(
+            {sym for eq in equations for sym in eq.free_symbols},
+            key=lambda s: s.name,
+        )
+        steps[0][
+            "detail"
+        ] = f"Parsed system '{parsed_str}'. Confirm these equations before reviewing the solution."
+        steps[0]["math"] = parsed_str
+
+        if confirm_only:
+            return {
+                "raw_expression": raw_expression,
+                "parsed_expression": parsed_str,
+                "confirmation_prompt": f"Confirm system: {parsed_str}",
+                "awaiting_confirmation": True,
+                "variables": [s.name for s in symbols],
+                "solutions": [],
+                "answer": None,
+                "steps": steps,
+            }
+
+        sols = sp.solve(equations, symbols, dict=True)
+        formatted_sets: list[str] = []
+        for sol_map in sols:
+            assignments = [
+                f"{sym.name} = {_format_solution(sol_map[sym])}"
+                for sym in symbols
+                if sym in sol_map
+            ]
+            if assignments:
+                formatted_sets.append(", ".join(assignments))
+
+        answer_str = (
+            " ; ".join(formatted_sets)
+            if formatted_sets
+            else "No symbolic solution found"
+        )
+        steps.append(
+            {
+                "step": 2,
+                "title": "Solve system of equations",
+                "detail": f"Solved for {', '.join(s.name for s in symbols)}.",
+                "math": answer_str,
+            }
+        )
+        return {
+            "raw_expression": raw_expression,
+            "parsed_expression": parsed_str,
+            "confirmation_prompt": f"Confirm system: {parsed_str}",
+            "variables": [s.name for s in symbols],
+            "solutions": formatted_sets,
+            "answer": answer_str,
+            "steps": steps,
+        }
 
     if "=" in normalized:
         parts = normalized.split("=")
@@ -380,9 +499,9 @@ def _solve_normalized_expression_worker(
                 "steps": steps,
             }
 
-        target_symbol = symbols[0]
+        target_symbol = _select_target_symbol(symbols, solve_for)
         sols = sp.solve(equation, target_symbol)
-        formatted_sols = [_format_math_display(s) for s in sols]
+        formatted_sols = [_format_solution(s) for s in sols]
         steps.append(
             {
                 "step": 3,
@@ -487,6 +606,7 @@ def _run_solver_with_timeout(
     normalized: str,
     *,
     confirm_only: bool = False,
+    solve_for: str | None = None,
 ) -> dict[str, Any]:
     ctx = multiprocessing.get_context("spawn")
     executor = concurrent.futures.ProcessPoolExecutor(max_workers=1, mp_context=ctx)
@@ -497,6 +617,7 @@ def _run_solver_with_timeout(
             normalized,
             _SYMPY_TRANSFORMS,
             confirm_only,
+            solve_for,
         )
         return future.result(timeout=_SOLVE_TIMEOUT_SECONDS)
     except concurrent.futures.TimeoutError as exc:
@@ -567,10 +688,17 @@ class EquationPipeline(BasePipeline):
         confirm_only = bool(metadata.get("confirm_only")) or (
             metadata.get("solve") is False
         )
+        raw_solve_for = metadata.get("solve_for")
+        solve_for = (
+            raw_solve_for.strip()
+            if isinstance(raw_solve_for, str) and raw_solve_for.strip()
+            else None
+        )
         try:
             solve_data = self._parse_and_solve(
                 raw_expression,
                 confirm_only=confirm_only,
+                solve_for=solve_for,
             )
         except (
             UnsafeExpressionError,
@@ -792,17 +920,26 @@ class EquationPipeline(BasePipeline):
         raw_expression: str,
         *,
         confirm_only: bool = False,
+        solve_for: str | None = None,
     ) -> dict[str, Any]:
         normalized = _normalize_math_text(raw_expression)
-        _validate_expression_complexity(normalized)
-        if "=" in normalized:
-            for side in normalized.split("="):
-                if side.strip():
-                    _validate_expression_complexity(side.strip())
+        if "=" in normalized and ("," in normalized or ";" in normalized):
+            for eq_text in re.split(r"[,;]", normalized):
+                if eq_text.strip():
+                    for side in eq_text.split("="):
+                        if side.strip():
+                            _validate_expression_complexity(side.strip())
+        else:
+            _validate_expression_complexity(normalized)
+            if "=" in normalized:
+                for side in normalized.split("="):
+                    if side.strip():
+                        _validate_expression_complexity(side.strip())
         return _run_solver_with_timeout(
             raw_expression,
             normalized,
             confirm_only=confirm_only,
+            solve_for=solve_for,
         )
 
     @staticmethod

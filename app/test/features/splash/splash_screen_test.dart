@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nexlens/core/theme/app_theme.dart';
 import 'package:nexlens/features/auth/data/auth_repository.dart';
 import 'package:nexlens/features/auth/providers/auth_provider.dart';
 import 'package:nexlens/features/splash/presentation/splash_screen.dart';
@@ -115,5 +116,51 @@ void main() {
 
     expect(find.text('Capture Route'), findsOneWidget);
     expect(find.text('Login Route'), findsNothing);
+  });
+
+  testWidgets('SplashScreen respects dark theme colorScheme', (tester) async {
+    tester.view.physicalSize = const Size(400, 800);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final darkTheme = AppTheme.darkTheme;
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          authRepositoryProvider.overrideWithValue(_FakeAuthRepository()),
+        ],
+        child: MaterialApp(
+          theme: AppTheme.lightTheme,
+          darkTheme: darkTheme,
+          themeMode: ThemeMode.dark,
+          home: const SplashScreen(),
+          routes: {
+            '/login': (_) => const Scaffold(body: Text('Login Route')),
+            '/capture': (_) => const Scaffold(body: Text('Capture Route')),
+          },
+        ),
+      ),
+    );
+
+    final scaffold = tester.widget<Scaffold>(find.byType(Scaffold));
+    expect(scaffold.backgroundColor, darkTheme.scaffoldBackgroundColor);
+
+    final title = tester.widget<Text>(find.text('NexLens'));
+    expect(title.style?.color, darkTheme.colorScheme.onSurface);
+
+    final progress = tester.widget<LinearProgressIndicator>(
+      find.byType(LinearProgressIndicator),
+    );
+    expect(progress.color, darkTheme.colorScheme.onSurface);
+    expect(
+      progress.backgroundColor,
+      darkTheme.colorScheme.surfaceContainerHighest,
+    );
+
+    await tester.pump(const Duration(milliseconds: 2500));
+    await tester.pumpAndSettle();
+    expect(find.text('Login Route'), findsOneWidget);
   });
 }

@@ -77,7 +77,10 @@ class HistoryScreen extends ConsumerWidget {
   void _openDetail(BuildContext context, HistoryItem item) {
     Navigator.push(
       context,
-      MaterialPageRoute(builder: (_) => ResultScreen(result: item.result)),
+      MaterialPageRoute(
+        builder: (_) =>
+            ResultScreen(result: item.result, imagePath: item.imagePath),
+      ),
     );
   }
 

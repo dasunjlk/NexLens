@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -7,6 +8,41 @@ import 'package:nexlens/features/router/uncertainty_policy.dart';
 
 void main() {
   group('RecognitionApiClient', () {
+    test('requires HTTPS for base URLs in release mode', () {
+      if (kReleaseMode) {
+        expect(
+          () => RecognitionApiClient(baseUrl: 'http://example.com'),
+          throwsArgumentError,
+        );
+      } else {
+        expect(
+          () => RecognitionApiClient(baseUrl: 'http://example.com'),
+          returnsNormally,
+        );
+      }
+    });
+
+    test('accepts HTTPS base URLs in release mode', () {
+      expect(
+        () => RecognitionApiClient(baseUrl: 'https://api.example.com'),
+        returnsNormally,
+      );
+    });
+
+    test('allows localhost HTTP base URLs only outside release mode', () {
+      if (kReleaseMode) {
+        expect(
+          () => RecognitionApiClient(baseUrl: 'http://localhost:8000'),
+          throwsArgumentError,
+        );
+      } else {
+        expect(
+          () => RecognitionApiClient(baseUrl: 'http://localhost:8000'),
+          returnsNormally,
+        );
+      }
+    });
+
     test('recognize parses auto_dispatch response successfully', () async {
       final mockClient = MockClient((request) async {
         expect(request.headers['authorization'], 'Bearer test-access-token');
