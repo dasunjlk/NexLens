@@ -62,6 +62,19 @@ def create_app(
         logger.critical("Failed to register EquationPipeline: %s", exc, exc_info=True)
         application.state.equation_pipeline_error = str(exc)
         application.state.pipeline_degraded = True
+    try:
+        from app.services.flora_fauna_pipeline import FloraFaunaPipeline
+
+        flora_fauna_pipeline = FloraFaunaPipeline(
+            gemini_client=application.state.gemini_client
+        )
+        pipeline_registry.register(
+            flora_fauna_pipeline, domain=RecognitionDomain.FLORA_FAUNA
+        )
+    except Exception as exc:
+        logger.critical("Failed to register FloraFaunaPipeline: %s", exc, exc_info=True)
+        application.state.flora_fauna_pipeline_error = str(exc)
+        application.state.pipeline_degraded = True
     application.state.pipeline_registry = pipeline_registry
 
     application.state.uncertainty_policy = UncertaintyPolicy(
