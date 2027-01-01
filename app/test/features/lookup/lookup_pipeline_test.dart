@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -107,6 +108,12 @@ Future<UnifiedResult> _recognizeProduct(http.Client client) {
   );
 }
 
+String _readLookupFixture(String name) =>
+    File('test/features/product/lookup/fixtures/$name').readAsStringSync();
+
+Map<String, dynamic> _readLookupJsonFixture(String name) =>
+    jsonDecode(_readLookupFixture(name)) as Map<String, dynamic>;
+
 void main() {
   group('LookupPipeline', () {
     test('routes valid ISBN-13 barcodes to publication lookup', () async {
@@ -179,6 +186,7 @@ void main() {
             data: const FoodProduct(
               name: 'Nutella',
               brand: 'Ferrero',
+              imageUrl: 'https://example.com/nutella.jpg',
               ingredients: 'Sugar, Palm Oil, Hazelnuts',
               nutrition: {'energy-kcal_100g': 539},
             ),
@@ -187,6 +195,7 @@ void main() {
             sourceType: 'database',
             licence: 'Database ODbL 1.0; contents DBCL 1.0',
           ),
+          fetchedAt: DateTime.utc(2026, 12, 1),
         ),
       );
       final pipeline = LookupPipeline(
@@ -209,7 +218,13 @@ void main() {
       expect(result.entity, 'Nutella');
       expect(result.tierUsed, 'open_food_facts_barcode');
       expect(result.dataSource?.sourceName, 'Open Food Facts');
+      expect(result.payload['barcode'], '3017620422003');
+      expect(result.payload['brand'], 'Ferrero');
+      expect(result.payload['image_url'], 'https://example.com/nutella.jpg');
       expect(result.payload['nutrition'], {'energy-kcal_100g': 539});
+      expect(result.payload['fetched_at'], '2026-12-01T00:00:00.000Z');
+      expect(result.payload['is_cached'], isFalse);
+      expect(result.payload['is_stale'], isFalse);
     });
 
     test('enriches a recognised product exactly once', () async {
@@ -754,15 +769,7 @@ void main() {
       () async {
         final mockClient = MockClient(
           (_) async => http.Response(
-            jsonEncode({
-              'status': 1,
-              'product': {
-                'product_name': 'Oat Milk',
-                'brands': 'Oatly',
-                'ingredients_text': 'Water, Oats',
-                'nutriments': {'sugars_100g': 4.1},
-              },
-            }),
+            _readLookupFixture('open_food_facts_product.json'),
             200,
           ),
         );
@@ -770,18 +777,30 @@ void main() {
           client: OpenFoodFactsClient(client: mockClient),
         );
 
-        final result = await provider.lookup(' 7394376616013 ');
+        final result = await provider.lookup(' 1234567890123 ');
 
-        expect(result, isNotNull);
+        expect(result.data, isNotNull);
         expect(result.data!.type, LookupType.product);
+        expect(result.data!.barcode, '1234567890123');
         expect(result.data!.sourceName, 'Open Food Facts');
         expect(
           result.data!.sourceUrl,
-          'https://world.openfoodfacts.org/product/7394376616013',
+          'https://world.openfoodfacts.org/product/1234567890123',
         );
+        expect(result.data!.sourceType, 'database');
+        expect(result.data!.licence, 'Database ODbL 1.0; contents DBCL 1.0');
+        expect(result.fetchedAt, isNotNull);
+        expect(result.isCached, isFalse);
+        expect(result.isStale, isFalse);
         final product = result.data!.data as FoodProduct;
-        expect(product.name, 'Oat Milk');
-        expect(product.nutrition?['sugars_100g'], 4.1);
+        expect(product.name, 'Peanut Butter Crunchy');
+        expect(product.brand, 'Example Foods');
+        expect(
+          product.imageUrl,
+          'https://images.openfoodfacts.org/images/products/123/456/789/0123/front_en.400.jpg',
+        );
+        expect(product.ingredients, 'Peanuts, palm oil, salt');
+        expect(product.nutrition?['sugars_100g'], 2.3);
       },
     );
 
@@ -789,49 +808,132 @@ void main() {
       'PublicationLookupProvider maps Open Library response and attribution',
       () async {
         final mockClient = MockClient(
-          (_) async => http.Response(
-            jsonEncode({
-              'title': 'Clean Architecture',
-              'authors': [
-                {'name': 'Robert C. Martin'},
-              ],
-              'publishers': ['Prentice Hall'],
-              'publish_date': '2017',
-            }),
-            200,
-          ),
+          (_) async =>
+              http.Response(_readLookupFixture('open_library_book.json'), 200),
         );
         final provider = PublicationLookupProvider(
           client: OpenLibraryClient(client: mockClient),
         );
 
-        final result = await provider.lookup('978-0-13-449416-6');
+        final result = await provider.lookup('978-0-547-92822-7');
 
-        expect(result, isNotNull);
+        expect(result.data, isNotNull);
         expect(result.data!.type, LookupType.publication);
-        expect(result.data!.barcode, '9780134494166');
+        expect(result.data!.barcode, '9780547928227');
         expect(result.data!.sourceName, 'Open Library');
         expect(
           result.data!.sourceUrl,
-          'https://openlibrary.org/isbn/9780134494166',
+          'https://openlibrary.org/isbn/9780547928227',
         );
+        expect(result.fetchedAt, isNotNull);
+        expect(result.isCached, isFalse);
+        expect(result.isStale, isFalse);
         final book = result.data!.data as BookInfo;
-        expect(book.title, 'Clean Architecture');
-        expect(book.authors, ['Robert C. Martin']);
+        expect(book.title, 'The Hobbit');
+        expect(book.authors, ['J. R. R. Tolkien']);
+        expect(book.publisher, 'Allen & Unwin');
+        expect(
+          book.coverUrl,
+          'https://covers.openlibrary.org/b/id/12345-L.jpg',
+        );
+      },
+    );
+
+    test(
+      'ProductLookupProvider reports missing and malformed products',
+      () async {
+        final empty = await ProductLookupProvider().lookup('  ');
+        expect(empty.data, isNull);
+        expect(empty.failure?.type.name, 'cacheMiss');
+
+        final missingProvider = ProductLookupProvider(
+          client: OpenFoodFactsClient(
+            client: MockClient(
+              (_) async => http.Response(
+                _readLookupFixture('open_food_facts_not_found.json'),
+                200,
+              ),
+            ),
+          ),
+        );
+        final missing = await missingProvider.lookup('1234567890123');
+
+        expect(missing.data, isNull);
+        expect(missing.failure?.type.name, 'cacheMiss');
+        expect(missing.isCached, isFalse);
+        expect(missing.isStale, isFalse);
+
+        final malformedProvider = ProductLookupProvider(
+          client: OpenFoodFactsClient(
+            client: MockClient(
+              (_) async => http.Response(
+                _readLookupFixture('malformed_response.txt'),
+                200,
+              ),
+            ),
+          ),
+        );
+        final malformed = await malformedProvider.lookup('1234567890123');
+
+        expect(malformed.data, isNull);
+        expect(malformed.failure?.type.name, 'unknown');
+
+        final malformedProductProvider = ProductLookupProvider(
+          client: OpenFoodFactsClient(
+            client: MockClient(
+              (_) async => http.Response(
+                _readLookupFixture('malformed_product_response.json'),
+                200,
+              ),
+            ),
+          ),
+        );
+        final malformedProduct = await malformedProductProvider.lookup(
+          '1234567890123',
+        );
+
+        expect(malformedProduct.data, isNull);
+        expect(malformedProduct.failure?.type.name, 'unknown');
+      },
+    );
+
+    test(
+      'PublicationLookupProvider reports not found and service failures',
+      () async {
+        final empty = await PublicationLookupProvider().lookup('  ');
+        expect(empty.data, isNull);
+        expect(empty.failure?.type.name, 'cacheMiss');
+
+        final missingProvider = PublicationLookupProvider(
+          client: OpenLibraryClient(
+            client: MockClient((_) async => http.Response('{}', 404)),
+          ),
+        );
+        final missing = await missingProvider.lookup('9780547928227');
+
+        expect(missing.data, isNull);
+        expect(missing.failure?.type.name, 'cacheMiss');
+
+        final unavailableProvider = PublicationLookupProvider(
+          client: OpenLibraryClient(
+            client: MockClient(
+              (_) async => http.Response(
+                _readLookupFixture('server_error_response.json'),
+                500,
+              ),
+            ),
+          ),
+        );
+        final unavailable = await unavailableProvider.lookup('9780547928227');
+
+        expect(unavailable.data, isNull);
+        expect(unavailable.failure?.type.name, 'serverError');
       },
     );
   });
 
   group('LookupPipeline cache integration', () {
     const barcode = '1234567890128';
-    const cachedResponse = {
-      'status': 1,
-      'product': {'product_name': 'Cached Product'},
-    };
-    const freshResponse = {
-      'status': 1,
-      'product': {'product_name': 'Fresh Product'},
-    };
 
     late AppDatabase database;
 
@@ -866,9 +968,37 @@ void main() {
       );
     }
 
+    test(
+      'repository rejects empty identifiers and unsupported providers',
+      () async {
+        final repository = CachedLookupRepository(
+          database: database,
+          openFoodFactsClient: OpenFoodFactsClient(
+            client: MockClient((_) async {
+              fail('Invalid lookups must not make an HTTP request.');
+            }),
+          ),
+        );
+
+        final empty = await repository.lookup(
+          '  ',
+          CachedLookupRepository.openFoodFactsProvider,
+        );
+        final unsupported = await repository.lookup(
+          'identifier',
+          'unsupported',
+        );
+
+        expect(empty.isSuccess, isFalse);
+        expect(empty.failure?.type.name, 'cacheMiss');
+        expect(unsupported.isSuccess, isFalse);
+        expect(unsupported.failure?.type.name, 'unknown');
+      },
+    );
+
     test('valid cache returns without calling the API', () async {
       await cacheResponse(
-        cachedResponse,
+        _readLookupJsonFixture('open_food_facts_product.json'),
         expiresAt: DateTime.now().add(const Duration(days: 1)),
       );
       var requests = 0;
@@ -881,7 +1011,10 @@ void main() {
 
       final result = await pipeline.lookup(barcode);
 
-      expect((result.data?.data as FoodProduct?)?.name, 'Cached Product');
+      expect(
+        (result.data?.data as FoodProduct?)?.name,
+        'Peanut Butter Crunchy',
+      );
       expect(result.isCached, isTrue);
       expect(result.fetchedAt, isNotNull);
       expect(requests, 0);
@@ -892,19 +1025,105 @@ void main() {
       final pipeline = createPipeline(
         MockClient((_) async {
           requests++;
-          return http.Response(jsonEncode(freshResponse), 200);
+          return http.Response(
+            _readLookupFixture('open_food_facts_product.json'),
+            200,
+          );
         }),
       );
 
       final result = await pipeline.lookup(barcode);
 
-      expect((result.data?.data as FoodProduct?)?.name, 'Fresh Product');
+      expect(
+        (result.data?.data as FoodProduct?)?.name,
+        'Peanut Butter Crunchy',
+      );
       expect(requests, 1);
+    });
+
+    test('API not-found response remains a cache miss', () async {
+      final pipeline = createPipeline(
+        MockClient(
+          (_) async => http.Response(
+            _readLookupFixture('open_food_facts_not_found.json'),
+            200,
+          ),
+        ),
+      );
+
+      final result = await pipeline.lookup(barcode);
+
+      expect(result.data, isNull);
+      expect(result.failure?.type.name, 'cacheMiss');
+      expect(result.isCached, isFalse);
+      expect(result.isStale, isFalse);
+    });
+
+    test('corrupt cache entry is discarded before fresh lookup', () async {
+      await database.saveApiCache(
+        ApiCachesCompanion.insert(
+          cacheKey: barcode,
+          provider: CachedLookupRepository.openFoodFactsProvider,
+          responseJson: '{malformed',
+          expiresAt: DateTime.now().add(const Duration(days: 1)),
+        ),
+      );
+      var requests = 0;
+      final pipeline = createPipeline(
+        MockClient((_) async {
+          requests++;
+          return http.Response(
+            _readLookupFixture('open_food_facts_product.json'),
+            200,
+          );
+        }),
+      );
+
+      final result = await pipeline.lookup(barcode);
+
+      expect(
+        (result.data?.data as FoodProduct?)?.name,
+        'Peanut Butter Crunchy',
+      );
+      expect(result.isCached, isFalse);
+      expect(requests, 1);
+    });
+
+    test('cached publication lookup returns the shared book fixture', () async {
+      const isbn = '9780547928227';
+      await database.saveApiCache(
+        ApiCachesCompanion.insert(
+          cacheKey: isbn,
+          provider: CachedLookupRepository.openLibraryProvider,
+          responseJson: _readLookupFixture('open_library_book.json'),
+          expiresAt: DateTime.now().add(const Duration(days: 1)),
+        ),
+      );
+      final pipeline = createPipeline(
+        MockClient((_) async {
+          fail(
+            'A valid publication cache entry must not make an HTTP request.',
+          );
+        }),
+      );
+
+      final result = await pipeline.lookup(isbn);
+
+      expect(result.data?.type, LookupType.publication);
+      expect((result.data?.data as BookInfo?)?.title, 'The Hobbit');
+      expect(result.isCached, isTrue);
+      expect(result.isStale, isFalse);
+      expect(result.fetchedAt, isNotNull);
     });
 
     test('successful API response updates the cache', () async {
       final pipeline = createPipeline(
-        MockClient((_) async => http.Response(jsonEncode(freshResponse), 200)),
+        MockClient(
+          (_) async => http.Response(
+            _readLookupFixture('open_food_facts_product.json'),
+            200,
+          ),
+        ),
       );
 
       await pipeline.lookup(barcode);
@@ -914,21 +1133,32 @@ void main() {
         provider: CachedLookupRepository.openFoodFactsProvider,
       );
       expect(cache, isNotNull);
-      expect(jsonDecode(cache!.responseJson), freshResponse);
+      expect(
+        jsonDecode(cache!.responseJson),
+        _readLookupJsonFixture('open_food_facts_product.json'),
+      );
     });
 
     test('API failure returns stale cache', () async {
       await cacheResponse(
-        cachedResponse,
+        _readLookupJsonFixture('open_food_facts_product.json'),
         expiresAt: DateTime.now().subtract(const Duration(minutes: 1)),
       );
       final pipeline = createPipeline(
-        MockClient((_) async => http.Response('{}', 503)),
+        MockClient(
+          (_) async => http.Response(
+            _readLookupFixture('server_error_response.json'),
+            503,
+          ),
+        ),
       );
 
       final result = await pipeline.lookup(barcode);
 
-      expect((result.data?.data as FoodProduct?)?.name, 'Cached Product');
+      expect(
+        (result.data?.data as FoodProduct?)?.name,
+        'Peanut Butter Crunchy',
+      );
       expect(result.isStale, isTrue);
       expect(result.isCached, isTrue);
       expect(result.fetchedAt, isNotNull);
@@ -939,11 +1169,16 @@ void main() {
       'stale cache fallback reaches UnifiedResult with timestamp and warning',
       () async {
         await cacheResponse(
-          cachedResponse,
+          _readLookupJsonFixture('open_food_facts_product.json'),
           expiresAt: DateTime.now().subtract(const Duration(minutes: 1)),
         );
         final pipeline = createPipeline(
-          MockClient((_) async => http.Response('{}', 503)),
+          MockClient(
+            (_) async => http.Response(
+              _readLookupFixture('server_error_response.json'),
+              503,
+            ),
+          ),
         );
 
         final result = await pipeline.recognize(
@@ -954,7 +1189,7 @@ void main() {
         );
 
         expect(result.unresolved, isFalse);
-        expect(result.payload['name'], 'Cached Product');
+        expect(result.payload['name'], 'Peanut Butter Crunchy');
         expect(result.payload['is_cached'], isTrue);
         expect(result.payload['is_stale'], isTrue);
         expect(result.payload['fetched_at'], isA<String>());

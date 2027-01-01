@@ -27,6 +27,15 @@ also delivered with the APK [SRS §2.6 Release notes].
 ### Changed
 - Added JSON conversion to the existing `Offer` model and mapped serialized offer payloads into the product result view.
 
+## [Unreleased] — SP03 (T041)
+
+### Added
+- Added reusable Product Lane fixtures for not-found, empty, malformed, and server-error responses; reused the existing product and book fixtures across provider and cache tests.
+- Expanded Open Food Facts/Open Library client, provider, pipeline, and cache tests for request failures, parsed model/source metadata, cache states, and stale fallback; documented the work in `docs/learning/T041_Study_Note.md`.
+
+### Changed
+- No production behavior changed.
+
 ## [Unreleased] — SP03 (T042, #55)
 
 - Added `FoodPipeline` (`backend/app/services/food_pipeline.py`) for `PREPARED_FOOD` recognition returning `dish_name`, `confidence`, `ingredients`, `dietary_notes`, representative `recipe`, and `warnings` in `UnifiedResult.payload`.

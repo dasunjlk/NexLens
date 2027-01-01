@@ -1,0 +1,7 @@
+{
+  "status": 1,
+  "product": {
+    "product_name": "Malformed Product",
+    "brands": 42
+  }
+}
