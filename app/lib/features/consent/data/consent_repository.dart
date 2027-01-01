@@ -1,5 +1,7 @@
 import 'dart:convert';
+
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+
 import '../models/consent_record.dart';
 
 abstract class ConsentRemoteDataSource {
@@ -8,10 +10,8 @@ abstract class ConsentRemoteDataSource {
 }
 
 class ConsentRepository {
-  ConsentRepository({
-    FlutterSecureStorage? storage,
-    this._remote,
-  })  : _storage = storage ?? const FlutterSecureStorage();
+  ConsentRepository({FlutterSecureStorage? storage, this._remote})
+    : _storage = storage ?? const FlutterSecureStorage();
 
   static const _trainingConsentKey = 'nexlens_training_consent_v1';
   static const _privacyNoticeKey = 'nexlens_privacy_notice_v1';
@@ -20,9 +20,9 @@ class ConsentRepository {
   final ConsentRemoteDataSource? _remote;
 
   String _keyForScope(ConsentScope scope) => switch (scope) {
-        ConsentScope.trainingContribution => _trainingConsentKey,
-        ConsentScope.privacyNotice => _privacyNoticeKey,
-      };
+    ConsentScope.trainingContribution => _trainingConsentKey,
+    ConsentScope.privacyNotice => _privacyNoticeKey,
+  };
 
   Future<ConsentRecord?> getCachedConsent(ConsentScope scope) async {
     final raw = await _storage.read(key: _keyForScope(scope));
@@ -55,8 +55,9 @@ class ConsentRepository {
       grantedAt: DateTime.now().toUtc(),
     );
 
-    final persisted =
-        _remote != null ? await _remote.insertConsent(record) : record;
+    final persisted = _remote != null
+        ? await _remote.insertConsent(record)
+        : record;
     await _storage.write(
       key: _keyForScope(scope),
       value: jsonEncode(persisted.toJson()),
@@ -66,8 +67,9 @@ class ConsentRepository {
 
   Future<ConsentRecord> revokeConsent(ConsentRecord activeRecord) async {
     final revoked = activeRecord.copyWithRevoked(DateTime.now().toUtc());
-    final persisted =
-        _remote != null ? await _remote.updateConsent(revoked) : revoked;
+    final persisted = _remote != null
+        ? await _remote.updateConsent(revoked)
+        : revoked;
     await _storage.write(
       key: _keyForScope(activeRecord.scope),
       value: jsonEncode(persisted.toJson()),

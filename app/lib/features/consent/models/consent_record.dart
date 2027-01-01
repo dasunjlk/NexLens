@@ -1,4 +1,4 @@
-﻿enum ConsentScope {
+enum ConsentScope {
   trainingContribution('training_contribution'),
   privacyNotice('privacy_notice');
 
@@ -41,10 +41,10 @@ class ConsentRecord {
     required this.grantedAt,
     this.revokedAt,
   }) : assert(
-          (granted && revokedAt == null) || (!granted && revokedAt != null),
-          'Violates chk_consent_revocation_state: granted=true requires '
-          'revokedAt==null; granted=false requires revokedAt!=null.',
-        );
+         (granted && revokedAt == null) || (!granted && revokedAt != null),
+         'Violates chk_consent_revocation_state: granted=true requires '
+         'revokedAt==null; granted=false requires revokedAt!=null.',
+       );
 
   final String id;
   final String userId;
@@ -57,14 +57,14 @@ class ConsentRecord {
   bool get isActive => granted && revokedAt == null;
 
   ConsentRecord copyWithRevoked(DateTime timestamp) => ConsentRecord(
-        id: id,
-        userId: userId,
-        scope: scope,
-        policyVersion: policyVersion,
-        granted: false,
-        grantedAt: grantedAt,
-        revokedAt: timestamp.toUtc(),
-      );
+    id: id,
+    userId: userId,
+    scope: scope,
+    policyVersion: policyVersion,
+    granted: false,
+    grantedAt: grantedAt,
+    revokedAt: timestamp.toUtc(),
+  );
 
   factory ConsentRecord.fromJson(Map<String, dynamic> json) {
     return ConsentRecord(
@@ -81,14 +81,14 @@ class ConsentRecord {
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'user_id': userId,
-        'consent_scope': scope.wireValue,
-        'policy_version': policyVersion,
-        'granted': granted,
-        'granted_at': grantedAt.toUtc().toIso8601String(),
-        'revoked_at': revokedAt?.toUtc().toIso8601String(),
-      };
+    'id': id,
+    'user_id': userId,
+    'consent_scope': scope.wireValue,
+    'policy_version': policyVersion,
+    'granted': granted,
+    'granted_at': grantedAt.toUtc().toIso8601String(),
+    'revoked_at': revokedAt?.toUtc().toIso8601String(),
+  };
 }
 
 class TrainingContribution {
@@ -117,10 +117,10 @@ class TrainingContribution {
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'user_id': userId,
-        'consent_id': consentId,
-        'domain': domain.wireValue,
-        'storage_path': storagePath,
-      };
+    'id': id,
+    'user_id': userId,
+    'consent_id': consentId,
+    'domain': domain.wireValue,
+    'storage_path': storagePath,
+  };
 }

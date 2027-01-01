@@ -1,4 +1,5 @@
 import 'dart:typed_data';
+
 import '../models/consent_record.dart';
 import 'consent_repository.dart';
 

@@ -1,4 +1,5 @@
-﻿import 'dart:typed_data';
+import 'dart:typed_data';
+
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nexlens/features/consent/data/consent_repository.dart';
@@ -17,8 +18,7 @@ class _InMemorySecureStorage extends FlutterSecureStorage {
     WebOptions? webOptions,
     MacOsOptions? mOptions,
     WindowsOptions? wOptions,
-  }) async =>
-      _data[key];
+  }) async => _data[key];
 
   @override
   Future<void> write({
@@ -159,28 +159,31 @@ void main() {
       expect(client.lastBucket, isNull);
     });
 
-    test('uploads with user-prefixed path when active consent exists', () async {
-      final active = await repo.grantConsent(
-        id: 'consent-1',
-        userId: 'user-1',
-        scope: ConsentScope.trainingContribution,
-        policyVersion: 'v1.0',
-      );
+    test(
+      'uploads with user-prefixed path when active consent exists',
+      () async {
+        final active = await repo.grantConsent(
+          id: 'consent-1',
+          userId: 'user-1',
+          scope: ConsentScope.trainingContribution,
+          policyVersion: 'v1.0',
+        );
 
-      final result = await service.uploadOptedInImage(
-        contributionId: 'contrib-3',
-        userId: 'user-1',
-        domain: TrainingDomain.floraFauna,
-        fileName: 'hibiscus flower.jpg',
-        metadataFreeBytes: Uint8List.fromList([7, 8, 9]),
-        contentType: 'image/jpeg',
-      );
+        final result = await service.uploadOptedInImage(
+          contributionId: 'contrib-3',
+          userId: 'user-1',
+          domain: TrainingDomain.floraFauna,
+          fileName: 'hibiscus flower.jpg',
+          metadataFreeBytes: Uint8List.fromList([7, 8, 9]),
+          contentType: 'image/jpeg',
+        );
 
-      expect(client.lastBucket, 'training-images');
-      expect(client.lastPath, 'user-1/flora_fauna/hibiscus_flower.jpg');
-      expect(result.consentId, active.id);
-      expect(result.storagePath, 'user-1/flora_fauna/hibiscus_flower.jpg');
-    });
+        expect(client.lastBucket, 'training-images');
+        expect(client.lastPath, 'user-1/flora_fauna/hibiscus_flower.jpg');
+        expect(result.consentId, active.id);
+        expect(result.storagePath, 'user-1/flora_fauna/hibiscus_flower.jpg');
+      },
+    );
 
     test('rejects empty image payload even with active consent', () async {
       await repo.grantConsent(

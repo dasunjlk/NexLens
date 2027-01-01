@@ -183,7 +183,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               Builder(
                 builder: (context) {
                   final consentAsync = ref.watch(trainingConsentProvider);
-                  final isGranted = consentAsync.asData?.value?.isActive ?? false;
+                  final isGranted =
+                      consentAsync.asData?.value?.isActive ?? false;
                   final userId = authState.session?.email ?? '';
                   return SwitchListTile(
                     key: const Key('settings-pref-training-consent'),
@@ -195,7 +196,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     onChanged: (_busy || consentAsync.isLoading)
                         ? null
                         : (val) async {
-                            final notifier = ref.read(trainingConsentProvider.notifier);
+                            final notifier = ref.read(
+                              trainingConsentProvider.notifier,
+                            );
                             if (val) {
                               if (userId.isEmpty) return;
                               final confirmed = await showDialog<bool>(
@@ -208,11 +211,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                   ),
                                   actions: [
                                     TextButton(
-                                      onPressed: () => Navigator.pop(dialogContext, false),
+                                      onPressed: () =>
+                                          Navigator.pop(dialogContext, false),
                                       child: const Text('Decline'),
                                     ),
                                     FilledButton(
-                                      onPressed: () => Navigator.pop(dialogContext, true),
+                                      onPressed: () =>
+                                          Navigator.pop(dialogContext, true),
                                       child: const Text('Agree'),
                                     ),
                                   ],
@@ -373,7 +378,3 @@ class _UpdatePasswordDialogState extends State<_UpdatePasswordDialog> {
     );
   }
 }
-
-
-
-

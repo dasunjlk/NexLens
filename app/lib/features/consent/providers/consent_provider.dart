@@ -1,5 +1,6 @@
-﻿import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+
 import '../data/consent_repository.dart';
 import '../models/consent_record.dart';
 
@@ -50,5 +51,5 @@ class TrainingConsentNotifier extends AsyncNotifier<ConsentRecord?> {
 
 final trainingConsentProvider =
     AsyncNotifierProvider<TrainingConsentNotifier, ConsentRecord?>(
-  TrainingConsentNotifier.new,
-);
+      TrainingConsentNotifier.new,
+    );
