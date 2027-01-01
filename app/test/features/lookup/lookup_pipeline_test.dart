@@ -24,6 +24,7 @@ import 'package:nexlens/features/product/lookup/providers/product_lookup_provide
 import 'package:nexlens/features/product/lookup/providers/publication_lookup_provider.dart';
 import 'package:nexlens/features/product/lookup/repositories/cached_lookup_repository.dart';
 import 'package:nexlens/features/product/lookup/services/lookup_pipeline.dart';
+import 'package:nexlens/features/result/presentation/widgets/barcode_payload_result_card.dart';
 import 'package:nexlens/features/result/presentation/widgets/product_result_card.dart';
 
 class _RecordingProvider implements LookupProvider {
@@ -116,6 +117,152 @@ void main() {
     test('routes ISBN-10 barcodes to publication lookup', () {
       expect(LookupPipeline.isIsbn('0-8044-2957-X'), isTrue);
     });
+
+    test(
+      'routes recognized retail and ISBN formats to their lookup provider',
+      () async {
+        final cases = [
+          (
+            value: '96385074',
+            format: 'ean8',
+            category: BarcodeCategory.retail,
+            isPublication: false,
+          ),
+          (
+            value: '04252614',
+            format: 'upce',
+            category: BarcodeCategory.retail,
+            isPublication: false,
+          ),
+          (
+            value: '0306406152',
+            format: 'ean13',
+            category: BarcodeCategory.publication,
+            isPublication: true,
+          ),
+          (
+            value: '9780306406157',
+            format: 'ean13',
+            category: BarcodeCategory.publication,
+            isPublication: true,
+          ),
+        ];
+
+        for (final testCase in cases) {
+          final product = _RecordingProvider(const LookupOutcome());
+          final publication = _RecordingProvider(const LookupOutcome());
+          final pipeline = LookupPipeline(
+            productProvider: product,
+            publicationProvider: publication,
+            barcodeDecoder: _FakeBarcodeDecoderService([
+              BarcodeResult(
+                value: testCase.value,
+                format: testCase.format,
+                isValid: true,
+                category: testCase.category,
+              ),
+            ]),
+          );
+
+          await pipeline.recognize(
+            PipelineInput(imageReference: '/tmp/${testCase.format}.jpg'),
+          );
+
+          expect(
+            product.lookedUpBarcode,
+            testCase.isPublication ? isNull : testCase.value,
+          );
+          expect(
+            publication.lookedUpBarcode,
+            testCase.isPublication ? testCase.value : isNull,
+          );
+        }
+      },
+    );
+
+    test(
+      'QR and industrial payloads are displayed without product lookup',
+      () async {
+        final cases = [
+          (
+            value: 'https://example.test',
+            format: 'qrCode',
+            category: BarcodeCategory.qr,
+            payloadType: 'url',
+          ),
+          (
+            value: 'plain text',
+            format: 'qrCode',
+            category: BarcodeCategory.qr,
+            payloadType: 'text',
+          ),
+          (
+            value: 'WIFI:T:WPA;S:Office;P:secret;;',
+            format: 'qrCode',
+            category: BarcodeCategory.qr,
+            payloadType: 'wifi',
+          ),
+          (
+            value: 'BEGIN:VCARD\nFN:Example\nEND:VCARD',
+            format: 'qrCode',
+            category: BarcodeCategory.qr,
+            payloadType: 'contactInfo',
+          ),
+          (
+            value: 'code128-value',
+            format: 'code128',
+            category: BarcodeCategory.other,
+            payloadType: 'text',
+          ),
+          (
+            value: 'code39-value',
+            format: 'code39',
+            category: BarcodeCategory.other,
+            payloadType: 'text',
+          ),
+          (
+            value: 'matrix-value',
+            format: 'dataMatrix',
+            category: BarcodeCategory.other,
+            payloadType: 'text',
+          ),
+          (
+            value: 'pdf417-value',
+            format: 'pdf417',
+            category: BarcodeCategory.other,
+            payloadType: 'text',
+          ),
+        ];
+
+        for (final testCase in cases) {
+          final product = _RecordingProvider(const LookupOutcome());
+          final publication = _RecordingProvider(const LookupOutcome());
+          final pipeline = LookupPipeline(
+            productProvider: product,
+            publicationProvider: publication,
+            barcodeDecoder: _FakeBarcodeDecoderService([
+              BarcodeResult(
+                value: testCase.value,
+                format: testCase.format,
+                isValid: true,
+                category: testCase.category,
+                payloadType: testCase.payloadType,
+              ),
+            ]),
+          );
+
+          final result = await pipeline.recognize(
+            PipelineInput(imageReference: '/tmp/${testCase.format}.jpg'),
+          );
+
+          expect(product.lookedUpBarcode, isNull);
+          expect(publication.lookedUpBarcode, isNull);
+          expect(result.payload['lookup_type'], 'barcode_payload');
+          expect(result.payload['decoded_value'], testCase.value);
+          expect(result.payload['payload_type'], testCase.payloadType);
+        }
+      },
+    );
 
     test('routes non-ISBN barcodes to product lookup', () async {
       final publication = _RecordingProvider(const LookupOutcome());
@@ -391,6 +538,39 @@ void main() {
         );
       },
     );
+
+    testWidgets('QR URL payload is displayed as inert selectable text', (
+      tester,
+    ) async {
+      final result = UnifiedResult(
+        domain: RecognitionDomain.packagedProduct,
+        label: 'QR code content',
+        entity: 'https://example.test',
+        payload: {
+          'lookup_type': 'barcode_payload',
+          'barcode_category': 'qr',
+          'format': 'qrCode',
+          'payload_type': 'url',
+          'decoded_value': 'https://example.test',
+        },
+        confidence: 0.98,
+        dataSource: SourceAttribution(
+          sourceName: 'On-device barcode scanner',
+          sourceType: 'device',
+        ),
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(body: BarcodePayloadResultCard(result: result)),
+        ),
+      );
+
+      expect(find.text('https://example.test'), findsOneWidget);
+      expect(find.byType(SelectableText), findsOneWidget);
+      expect(find.byType(TextButton), findsNothing);
+      expect(find.byType(ElevatedButton), findsNothing);
+    });
 
     test(
       'selects the valid barcode when multiple barcodes are decoded',

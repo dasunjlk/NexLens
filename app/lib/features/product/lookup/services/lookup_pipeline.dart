@@ -2,6 +2,7 @@ import 'package:google_mlkit_barcode_scanning/google_mlkit_barcode_scanning.dart
 
 import '../../../../domain/pipeline/contracts.dart';
 import '../../../../domain/pipeline/pipeline.dart';
+import '../../barcode/models/barcode_results.dart';
 import '../../barcode/services/barcode_decoder_service.dart';
 import '../../barcode/validators/checksum_validator.dart';
 import '../interfaces/lookup_provider.dart';
@@ -94,11 +95,34 @@ class LookupPipeline implements CommonPipeline {
 
   Future<LookupOutcome> lookupBarcode(String barcode) => lookup(barcode);
 
+  UnifiedResult _buildDecodedPayloadResult(BarcodeResult barcode) {
+    final isQr = barcode.category == BarcodeCategory.qr;
+    return UnifiedResult(
+      domain: RecognitionDomain.packagedProduct,
+      entity: barcode.value,
+      label: isQr ? 'QR code content' : 'Decoded barcode',
+      payload: {
+        'lookup_type': 'barcode_payload',
+        'barcode_category': barcode.category.name,
+        'format': barcode.format,
+        'payload_type': barcode.payloadType ?? 'text',
+        'decoded_value': barcode.value,
+      },
+      confidence: 0.98,
+      dataSource: SourceAttribution(
+        sourceName: 'On-device barcode scanner',
+        sourceType: 'device',
+      ),
+      tierUsed: 'barcode_decode',
+      uncertainty: 0.02,
+    );
+  }
+
   @override
   Future<UnifiedResult> recognize(PipelineInput input) async {
     final resolution = await _resolveBarcode(input);
-    final barcode = resolution.barcode;
-    if (barcode == null) {
+    final decodedBarcode = resolution.barcode;
+    if (decodedBarcode == null) {
       final invalidChecksum = resolution.invalidDetected;
       return UnifiedResult(
         domain: null,
@@ -119,6 +143,12 @@ class LookupPipeline implements CommonPipeline {
             'No barcode found in input.',
         ],
       );
+    }
+    final barcode = decodedBarcode.value;
+
+    if (decodedBarcode.category == BarcodeCategory.qr ||
+        decodedBarcode.category == BarcodeCategory.other) {
+      return _buildDecodedPayloadResult(decodedBarcode);
     }
 
     final outcome = await lookup(barcode);
@@ -250,7 +280,7 @@ class LookupPipeline implements CommonPipeline {
     );
   }
 
-  Future<({String? barcode, bool invalidDetected})> _resolveBarcode(
+  Future<({BarcodeResult? barcode, bool invalidDetected})> _resolveBarcode(
     PipelineInput input,
   ) async {
     final validator = ChecksumValidator();
@@ -259,7 +289,18 @@ class LookupPipeline implements CommonPipeline {
     if (metaBarcode is String && metaBarcode.trim().isNotEmpty) {
       final value = metaBarcode.trim();
       if (validator.validate(value)) {
-        return (barcode: value, invalidDetected: false);
+        final category = isIsbn(value)
+            ? BarcodeCategory.publication
+            : BarcodeCategory.retail;
+        return (
+          barcode: BarcodeResult(
+            value: value,
+            format: _inferFormat(value),
+            isValid: true,
+            category: category,
+          ),
+          invalidDetected: false,
+        );
       }
       invalidDetected = true;
     }
@@ -271,15 +312,44 @@ class LookupPipeline implements CommonPipeline {
           final candidate = item['value'];
           if (candidate is String && candidate.trim().isNotEmpty) {
             final value = candidate.trim();
-            if (item['is_valid'] == true && validator.validate(value)) {
-              return (barcode: value, invalidDetected: invalidDetected);
+            final format = item['format'] is String
+                ? item['format'] as String
+                : _inferFormat(value);
+            final category =
+                _parseCategory(item['barcode_category']) ??
+                (isIsbn(value)
+                    ? BarcodeCategory.publication
+                    : BarcodeCategory.retail);
+            final payloadType = item['payload_type'] is String
+                ? item['payload_type'] as String
+                : null;
+            final barcode = BarcodeResult(
+              value: value,
+              format: format,
+              isValid: item['is_valid'] == true,
+              category: category,
+              payloadType: payloadType,
+            );
+            if (barcode.isValid && _isValidBarcode(barcode, validator)) {
+              return (barcode: barcode, invalidDetected: invalidDetected);
             }
             invalidDetected = true;
           }
         } else if (item is String && item.trim().isNotEmpty) {
           final value = item.trim();
           if (validator.validate(value)) {
-            return (barcode: value, invalidDetected: invalidDetected);
+            final category = isIsbn(value)
+                ? BarcodeCategory.publication
+                : BarcodeCategory.retail;
+            return (
+              barcode: BarcodeResult(
+                value: value,
+                format: _inferFormat(value),
+                isValid: true,
+                category: category,
+              ),
+              invalidDetected: invalidDetected,
+            );
           }
           invalidDetected = true;
         }
@@ -299,16 +369,47 @@ class LookupPipeline implements CommonPipeline {
         if (value.isEmpty) {
           continue;
         }
-        if (barcode.isValid && validator.validate(value)) {
-          return (barcode: value, invalidDetected: invalidDetected);
+        if (barcode.isValid && _isValidBarcode(barcode, validator)) {
+          return (barcode: barcode, invalidDetected: invalidDetected);
         }
         invalidDetected = true;
       }
+
       return (barcode: null, invalidDetected: invalidDetected);
     } on Exception {
       return (barcode: null, invalidDetected: invalidDetected);
     }
   }
+
+  bool _isValidBarcode(BarcodeResult barcode, ChecksumValidator validator) {
+    return switch (barcode.category) {
+      BarcodeCategory.retail =>
+        barcode.format == 'unknown'
+            ? validator.validate(barcode.value)
+            : validator.validateRetail(barcode.value, barcode.format),
+      BarcodeCategory.publication =>
+        validator.validateISBN10(barcode.value) ||
+            validator.validateISBN13(barcode.value),
+      BarcodeCategory.qr ||
+      BarcodeCategory.other => barcode.value.trim().isNotEmpty,
+    };
+  }
+
+  BarcodeCategory? _parseCategory(Object? value) {
+    for (final category in BarcodeCategory.values) {
+      if (category.name == value) {
+        return category;
+      }
+    }
+    return null;
+  }
+
+  String _inferFormat(String value) => switch (value.length) {
+    8 => 'ean8',
+    12 => 'upca',
+    13 => 'ean13',
+    _ => 'unknown',
+  };
 
   String? _resolveImagePath(PipelineInput input) {
     final candidates = [

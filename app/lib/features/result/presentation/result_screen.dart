@@ -6,6 +6,7 @@ import '../../../core/widgets/responsive_layout.dart';
 import '../../../domain/pipeline/contracts.dart';
 import '../../recognition/presentation/widgets/uncertainty_dialog.dart';
 import '../../recognition/providers/recognition_provider.dart';
+import 'widgets/barcode_payload_result_card.dart';
 import 'widgets/bottom_chat_bar.dart';
 import 'widgets/equation_result_card.dart';
 import 'widgets/flora_fauna_result_card.dart';
@@ -242,6 +243,9 @@ class _ResultScreenState extends State<ResultScreen> {
     final activeDomain = activeResult?.domain;
     if (activeResult == null || activeDomain == null) {
       return const ResultEmptyState();
+    }
+    if (activeResult.payload['lookup_type'] == 'barcode_payload') {
+      return BarcodePayloadResultCard(result: activeResult);
     }
 
     switch (activeDomain) {

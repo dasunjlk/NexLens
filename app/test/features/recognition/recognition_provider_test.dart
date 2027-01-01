@@ -83,7 +83,12 @@ void main() {
         expect(ocrMeta['block_boxes'], anyOf(isNull, isEmpty));
         expect(ocrMeta['detected_languages'], anyOf(isNull, isEmpty));
         expect(request.input.context.metadata['barcodes'], [
-          {'value': '4006381333931', 'format': 'ean13', 'is_valid': true},
+          {
+            'value': '4006381333931',
+            'format': 'ean13',
+            'is_valid': true,
+            'barcode_category': 'retail',
+          },
         ]);
       } finally {
         container.dispose();

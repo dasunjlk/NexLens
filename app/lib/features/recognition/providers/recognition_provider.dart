@@ -156,6 +156,9 @@ class RecognitionNotifier extends Notifier<RecognitionState> {
                 'value': barcode.value,
                 'format': barcode.format,
                 'is_valid': barcode.isValid,
+                'barcode_category': barcode.category.name,
+                if (barcode.payloadType != null)
+                  'payload_type': barcode.payloadType,
               },
             )
             .toList(growable: false),

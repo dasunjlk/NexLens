@@ -14,11 +14,11 @@ import 'package:nexlens/features/recognition/providers/recognition_provider.dart
 import 'package:nexlens/features/result/domain/mock_result_data.dart';
 import 'package:nexlens/features/result/presentation/result_screen.dart';
 import 'package:nexlens/features/result/presentation/widgets/equation_result_card.dart';
-import 'package:nexlens/features/router/uncertainty_policy.dart';
 import 'package:nexlens/features/result/presentation/widgets/flora_fauna_result_card.dart';
 import 'package:nexlens/features/result/presentation/widgets/food_result_card.dart';
 import 'package:nexlens/features/result/presentation/widgets/product_result_card.dart';
 import 'package:nexlens/features/result/presentation/widgets/text_result_card.dart';
+import 'package:nexlens/features/router/uncertainty_policy.dart';
 
 UnifiedResult _productFixture() {
   return UnifiedResult(
