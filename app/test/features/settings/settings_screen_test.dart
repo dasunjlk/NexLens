@@ -1,4 +1,4 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+﻿import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -147,9 +147,13 @@ void main() {
       await tester.pumpAndSettle();
       expect(repo.updatedPassword, 'StrongPass1');
 
-      await tester.ensureVisible(
-        find.byKey(const Key('settings-delete-account')),
+      final deleteTile = find.byKey(const Key('settings-delete-account'));
+      await tester.scrollUntilVisible(
+        deleteTile,
+        240,
+        scrollable: find.byType(Scrollable).first,
       );
+      await tester.ensureVisible(deleteTile);
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('settings-delete-account')));
       await tester.pumpAndSettle();
@@ -162,3 +166,4 @@ void main() {
     },
   );
 }
+

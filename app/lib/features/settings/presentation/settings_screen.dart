@@ -9,6 +9,7 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/app_text_field.dart';
 import '../../../core/widgets/responsive_layout.dart';
 import '../../auth/providers/auth_provider.dart';
+import '../../consent/providers/consent_provider.dart';
 
 class UserPreferences {
   const UserPreferences({
@@ -179,6 +180,58 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           .read(preferencesProvider.notifier)
                           .setShowConfidenceScores(val),
               ),
+              Builder(
+                builder: (context) {
+                  final consentAsync = ref.watch(trainingConsentProvider);
+                  final isGranted = consentAsync.asData?.value?.isActive ?? false;
+                  final userId = authState.session?.email ?? '';
+                  return SwitchListTile(
+                    key: const Key('settings-pref-training-consent'),
+                    title: const Text('Contribute images for model training'),
+                    subtitle: const Text(
+                      'Opt-in only; EXIF metadata stripped before upload. Revoke anytime.',
+                    ),
+                    value: isGranted,
+                    onChanged: (_busy || consentAsync.isLoading)
+                        ? null
+                        : (val) async {
+                            final notifier = ref.read(trainingConsentProvider.notifier);
+                            if (val) {
+                              if (userId.isEmpty) return;
+                              final confirmed = await showDialog<bool>(
+                                context: context,
+                                builder: (dialogContext) => AlertDialog(
+                                  title: const Text('Training image consent'),
+                                  content: const Text(
+                                    'Share metadata-free images to help improve NexLens '
+                                    'recognition models. You can revoke consent anytime.',
+                                  ),
+                                  actions: [
+                                    TextButton(
+                                      onPressed: () => Navigator.pop(dialogContext, false),
+                                      child: const Text('Decline'),
+                                    ),
+                                    FilledButton(
+                                      onPressed: () => Navigator.pop(dialogContext, true),
+                                      child: const Text('Agree'),
+                                    ),
+                                  ],
+                                ),
+                              );
+                              if (confirmed == true) {
+                                await notifier.grant(
+                                  id: 'consent-',
+                                  userId: userId,
+                                  policyVersion: 'v1.0',
+                                );
+                              }
+                            } else {
+                              await notifier.revoke();
+                            }
+                          },
+                  );
+                },
+              ),
               const Divider(),
               ListTile(
                 key: const Key('settings-sign-out'),
@@ -320,3 +373,7 @@ class _UpdatePasswordDialogState extends State<_UpdatePasswordDialog> {
     );
   }
 }
+
+
+
+
