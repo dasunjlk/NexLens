@@ -1,4 +1,6 @@
 import logging
+import re
+import time
 from math import ceil
 from uuid import uuid4
 
@@ -10,6 +12,7 @@ from app.config import ProxySettings, get_settings
 from app.routers import router
 from app.schemas.proxy import ProxyErrorCode, ProxyErrorResponse
 from app.services import GeminiClient
+from app.services.cost_tracking import CostTracker
 from app.services.gemini_client import GeminiClientError
 from app.services.pipeline import PipelineRegistry
 from app.services.prefilter_router import PrefilterConfig, register_prefilter_strategy
@@ -78,6 +81,48 @@ def create_app(
     application.state.uncertainty_policy = UncertaintyPolicy(
         config=UncertaintyPolicyConfig.from_settings(app_settings)
     )
+    cost_tracker = CostTracker()
+    application.state.cost_tracker = cost_tracker
+
+    @application.middleware("http")
+    async def track_cost_and_latency(request: Request, call_next):
+        request_id = _resolve_request_id(request)
+        request.state.request_id = request_id
+        start = time.perf_counter()
+        status_code = 500
+        response = None
+        try:
+            response = await call_next(request)
+            status_code = response.status_code
+            return response
+        except Exception:
+            status_code = 500
+            raise
+        finally:
+            latency_ms = (time.perf_counter() - start) * 1000.0
+            model = getattr(request.state, "usage_model", None)
+            prompt_tokens = int(getattr(request.state, "prompt_tokens", 0) or 0)
+            completion_tokens = int(getattr(request.state, "completion_tokens", 0) or 0)
+            total_tokens_raw = getattr(request.state, "total_tokens", None)
+            total_tokens = (
+                int(total_tokens_raw)
+                if total_tokens_raw is not None
+                else prompt_tokens + completion_tokens
+            )
+            cost_tracker.record(
+                request_id=request_id,
+                method=request.method,
+                path=request.url.path,
+                status_code=status_code,
+                latency_ms=latency_ms,
+                model=model,
+                prompt_tokens=prompt_tokens,
+                completion_tokens=completion_tokens,
+                total_tokens=total_tokens,
+            )
+            if response is not None:
+                response.headers["X-Request-ID"] = request_id
+                response.headers["X-Response-Time-Ms"] = f"{latency_ms:.3f}"
 
     application.include_router(router)
 
@@ -136,6 +181,16 @@ def create_app(
         )
 
     return application
+
+
+_REQUEST_ID_PATTERN = re.compile(r"^[A-Za-z0-9._-]{1,128}$")
+
+
+def _resolve_request_id(request: Request) -> str:
+    candidate = (request.headers.get("X-Request-ID") or "").strip()
+    if candidate and _REQUEST_ID_PATTERN.match(candidate):
+        return candidate
+    return uuid4().hex
 
 
 def _http_error_details(status_code: int) -> tuple[ProxyErrorCode, str]:

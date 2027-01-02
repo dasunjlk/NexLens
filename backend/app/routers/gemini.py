@@ -35,4 +35,10 @@ async def generate(
             headers={"Retry-After": str(max(1, ceil(retry_after)))},
         )
 
-    return await request.app.state.gemini_client.generate(payload)
+    response = await request.app.state.gemini_client.generate(payload)
+    usage = getattr(response, "usage", None)
+    request.state.usage_model = getattr(response, "model", None)
+    request.state.prompt_tokens = int(getattr(usage, "prompt_tokens", 0) or 0)
+    request.state.completion_tokens = int(getattr(usage, "completion_tokens", 0) or 0)
+    request.state.total_tokens = int(getattr(usage, "total_tokens", 0) or 0)
+    return response
