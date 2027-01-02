@@ -1,9 +1,10 @@
+from fastapi.testclient import TestClient
+
 from app.config import ProxySettings
 from app.main import create_app
 from app.schemas.proxy import GeminiGenerateResponse, GeminiUsage
 from app.services.auth import AuthenticatedUser, require_authenticated_user
 from app.services.cost_tracking import CostTracker, estimate_cost_usd
-from fastapi.testclient import TestClient
 
 
 def test_estimate_cost_usd_known_and_unknown_models() -> None:
