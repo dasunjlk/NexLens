@@ -137,7 +137,7 @@ async def recognize(
             payload,
         )
 
-    return RecognizeResponse(
+    response = RecognizeResponse(
         action=decision.action,
         router_output=decision.router_output,
         prompt_candidates=decision.prompt_candidates,
@@ -148,3 +148,8 @@ async def recognize(
         router_warnings=router_warnings,
         degraded_reason=degraded_reason,
     )
+    request.state.usage_model = getattr(decision.router_output, "model_version", None)
+    request.state.prompt_tokens = 0
+    request.state.completion_tokens = 0
+    request.state.total_tokens = 0
+    return response
